@@ -14,6 +14,7 @@ export default function SetupAccount() {
 
   const [loading, setLoading] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [roleLocked, setRoleLocked] = useState(false);
 
   const [preview, setPreview] = useState("");
 
@@ -31,10 +32,14 @@ export default function SetupAccount() {
       try {
         const user = await getCurrentUser();
 
+        console.log("User returned from API:", user);
+
         if (!user) {
           router.push("/login");
           return;
         }
+
+        setRoleLocked(!!user.role);
 
         setForm({
           role: user.role || "",
@@ -145,7 +150,7 @@ export default function SetupAccount() {
       localStorage.setItem("user", JSON.stringify(data.user));
 
       if (data.user.role === "artisan") {
-        router.push("/artisan/setup");
+        router.push("/artisan/dashboard");
       } else {
         router.push("/dashboard/client");
       }
@@ -208,10 +213,6 @@ export default function SetupAccount() {
 
           {!form.role && (
             <div>
-              <label className="block mb-2 text-sm text-white/70">
-                I want to join as
-              </label>
-
               <select
                 name="role"
                 value={form.role}
@@ -247,14 +248,7 @@ export default function SetupAccount() {
 
             <div>
               <p className="font-medium">Profile Picture</p>
-
               <p className="text-sm text-white/40">JPG, PNG or WEBP</p>
-
-              {uploadingImage && (
-                <p className="text-xs text-purple-400 mt-1">
-                  Uploading image...
-                </p>
-              )}
             </div>
 
             <input

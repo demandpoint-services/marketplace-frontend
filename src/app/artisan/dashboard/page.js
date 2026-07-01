@@ -15,18 +15,45 @@ export default function ArtisanDashboard() {
   }, []);
 
   const fetchBookings = async () => {
-    const token = localStorage.getItem("token");
+    try {
+      const token = localStorage.getItem("token");
 
-    const res = await fetch(`${API}/bookings/artisan`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+      if (!token) {
+        console.log("No token found");
+        setBookings([]);
+        return;
+      }
 
-    const data = await res.json();
-    setBookings(data);
+      const res = await fetch(`${API}/bookings/artisan`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await res.json();
+
+      console.log("Bookings response:", data);
+
+      if (!res.ok) {
+        console.error(data.message);
+        setBookings([]);
+        return;
+      }
+
+      setBookings(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error(err);
+      setBookings([]);
+    }
   };
 
-  const pending = bookings.filter((b) => b.status === "pending");
-  const completed = bookings.filter((b) => b.status === "completed");
+  const pending = Array.isArray(bookings)
+    ? bookings.filter((b) => b.status === "pending")
+    : [];
+
+  const completed = Array.isArray(bookings)
+    ? bookings.filter((b) => b.status === "completed")
+    : [];
 
   return (
     <div className="min-h-screen bg-black text-white relative">

@@ -108,7 +108,7 @@ export default function RegisterPage() {
 
         <button
           disabled={loading}
-          className="w-full bg-[#7C3BFF] hover:bg-[#6a2ee6] disabled:opacity-70 disabled:cursor-not-allowed text-white py-3 rounded-xl font-medium transition flex items-center justify-center gap-2"
+          className="cursor-pointer w-full bg-[#7C3BFF] hover:bg-[#6a2ee6] disabled:opacity-70 disabled:cursor-not-allowed text-white py-3 rounded-xl font-medium transition flex items-center justify-center gap-2"
         >
           {loading ? (
             <>
