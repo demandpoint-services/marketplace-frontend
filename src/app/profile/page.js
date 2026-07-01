@@ -2,19 +2,58 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getCurrentUser } from "@/lib/api";
+import { API_URL, getCurrentUser, deleteMyAccount } from "@/lib/api";
 
 export default function ProfilePage() {
   const router = useRouter();
 
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     document.cookie = "token=; Max-Age=0; path=/";
     window.location.href = "/";
+    // Refresh Next.js router cache
+    router.replace("/");
+    router.refresh();
+  };
+
+  const handleDeleteAccount = async () => {
+    try {
+      setDeleting(true);
+
+      const token = localStorage.getItem("token");
+
+      const res = await fetch(`${API_URL}/users/me`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.message || "Failed to delete account");
+        return;
+      }
+
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      document.cookie = "token=; Max-Age=0; path=/";
+
+      router.push("/");
+    } catch (err) {
+      console.error(err);
+      alert("Server error");
+    } finally {
+      setDeleting(false);
+      setShowDeleteModal(false);
+    }
   };
 
   useEffect(() => {
@@ -194,22 +233,55 @@ export default function ProfilePage() {
             </p>
 
             <button
-              className="  
-      cursor-pointer
-      w-full
-      rounded-xl
-      bg-red-600
-      hover:bg-red-700
-      py-3
-      font-medium
-      transition
-    "
+              onClick={() => setShowDeleteModal(true)}
+              className="cursor-pointer w-full rounded-xl bg-red-600 hover:bg-red-700 py-3 font-medium transition"
             >
               Delete My Account
             </button>
           </div>
         </div>
       </div>
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-6">
+          <div className="w-full max-w-md rounded-3xl border border-white/10 bg-zinc-900/90 backdrop-blur-xl p-8 shadow-2xl">
+            <h2 className="text-2xl font-semibold text-white">
+              Delete Account?
+            </h2>
+
+            <p className="mt-4 text-white/60 leading-7">
+              This will permanently remove your account, profile, bookings,
+              artisan profile, products and every piece of data associated with
+              your account.
+            </p>
+
+            <p className="mt-3 text-red-400 text-sm">
+              This action cannot be undone.
+            </p>
+
+            <div className="mt-8 flex gap-3">
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                disabled={deleting}
+                className="cursor-pointer flex-1 rounded-xl border border-white/10 py-3 hover:bg-white/5 transition"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={handleDeleteAccount}
+                disabled={deleting}
+                className="cursor-pointer flex-1 rounded-xl bg-red-600 hover:bg-red-700 py-3 font-medium transition flex items-center justify-center"
+              >
+                {deleting ? (
+                  <div className="h-5 w-5 rounded-full border-2 border-white/20 border-t-white animate-spin" />
+                ) : (
+                  "Delete"
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
