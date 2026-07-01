@@ -3,16 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { API_URL, getCurrentUser } from "@/lib/api";
+import SearchableSelect from "@/components/SearchableSelect";
+import { nigerianStates } from "@/lib/nigerianStates";
 
 const API = API_URL;
-
-const locationSuggestions = [
-  "Abuja, Nigeria",
-  "Lagos, Nigeria",
-  "Port Harcourt, Nigeria",
-  "Kano, Nigeria",
-  "Ibadan, Nigeria",
-];
 
 export default function SetupAccount() {
   const router = useRouter();
@@ -22,7 +16,6 @@ export default function SetupAccount() {
   const [uploadingImage, setUploadingImage] = useState(false);
 
   const [preview, setPreview] = useState("");
-  const [locationHints, setLocationHints] = useState([]);
 
   const [form, setForm] = useState({
     role: "",
@@ -74,23 +67,6 @@ export default function SetupAccount() {
       ...prev,
       [name]: value,
     }));
-
-    if (name === "location") {
-      const filtered = locationSuggestions.filter((loc) =>
-        loc.toLowerCase().includes(value.toLowerCase()),
-      );
-
-      setLocationHints(filtered);
-    }
-  };
-
-  const handleSelectLocation = (loc) => {
-    setForm((prev) => ({
-      ...prev,
-      location: loc,
-    }));
-
-    setLocationHints([]);
   };
 
   // Upload Image
@@ -216,28 +192,18 @@ export default function SetupAccount() {
 
           {/* LOCATION */}
           <div className="relative">
-            <input
-              name="location"
-              placeholder="Location"
+            <SearchableSelect
+              label="Location"
+              placeholder="Search for your state..."
+              options={nigerianStates}
               value={form.location}
-              onChange={handleChange}
-              className="w-full p-3 rounded-xl bg-black border border-white/10"
-              required
+              onChange={(value) =>
+                setForm((prev) => ({
+                  ...prev,
+                  location: value,
+                }))
+              }
             />
-
-            {locationHints.length > 0 && (
-              <div className="absolute z-20 mt-1 w-full rounded-xl overflow-hidden border border-white/10 bg-zinc-900">
-                {locationHints.map((loc) => (
-                  <div
-                    key={loc}
-                    onClick={() => handleSelectLocation(loc)}
-                    className="p-3 text-sm cursor-pointer hover:bg-white/10"
-                  >
-                    {loc}
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
 
           {!form.role && (
