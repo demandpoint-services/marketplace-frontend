@@ -323,7 +323,7 @@ export default function Navbar() {
                   )}
                 </div>
 
-                <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-[#6100FF] border-2 border-black" />
+                <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 border-2 border-black" />
               </div>
 
               <div className="leading-tight">
@@ -342,7 +342,7 @@ export default function Navbar() {
             >
               <Bell size={20} />
 
-              <span className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-[#6100FF]" />
+              {/* <span className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-red-500" /> */}
             </Link>
           </div>
         </div>
