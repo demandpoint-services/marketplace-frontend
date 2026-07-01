@@ -6,6 +6,7 @@ import { Mail, Lock } from "lucide-react";
 import { loginUser, getMyArtisanProfile } from "@/lib/api";
 import { GoogleLogin } from "@react-oauth/google";
 import { handleGoogleLogin } from "@/lib/googleAuth";
+import { redirectAuthenticatedUser } from "@/lib/authRedirect";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -31,12 +32,17 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (loading) return;
 
     setError("");
 
     const validationError = validateForm();
-    if (validationError) return setError(validationError);
+
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
 
     setLoading(true);
 
@@ -47,22 +53,13 @@ export default function LoginPage() {
       });
 
       if (!data?.token || !data?.user) {
-        return setError(data?.message || "Login failed");
+        setError(data?.message || "Login failed");
+        return;
       }
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
-      document.cookie = `token=${data.token}; path=/; max-age=604800; samesite=lax`;
-
-      const role = data.user.role;
-
-      if (role === "artisan") {
-        const profile = await getMyArtisanProfile(data.token);
-        router.push(profile?._id ? "/dashboard" : "/artisan/setup");
-      } else {
-        router.push("/dashboard");
-      }
-    } catch {
+      await redirectAuthenticatedUser(data.user, data.token, router);
+    } catch (err) {
+      console.error(err);
       setError("Unable to login");
     } finally {
       setLoading(false);
@@ -118,8 +115,9 @@ export default function LoginPage() {
             )}
           </button>
           <GoogleLogin
-            className="w-full"
-            onSuccess={handleGoogleLogin}
+            onSuccess={(credentialResponse) =>
+              handleGoogleLogin(credentialResponse, router)
+            }
             onError={() => console.log("Google Login Failed")}
           />
 
@@ -127,7 +125,7 @@ export default function LoginPage() {
             Don't have an account?{" "}
             <span
               onClick={() => router.push("/register")}
-              className="text-white cursor-pointer hover:underline"
+              className="cursor-pointer text-white hover:underline"
             >
               Create account
             </span>
@@ -196,7 +194,9 @@ export default function LoginPage() {
               )}
             </button>
             <GoogleLogin
-              onSuccess={handleGoogleLogin}
+              onSuccess={(credentialResponse) =>
+                handleGoogleLogin(credentialResponse, router)
+              }
               onError={() => console.log("Google Login Failed")}
             />
           </form>
@@ -207,7 +207,7 @@ export default function LoginPage() {
 
             <button
               onClick={() => router.push("/register")}
-              className="mt-3 w-full h-14 rounded-2xl border border-white/10 bg-white/5 text-white font-medium active:scale-[0.98] transition"
+              className=" cursor-pointer mt-3 w-full h-14 rounded-2xl border border-white/10 bg-white/5 text-white font-medium active:scale-[0.98] transition"
             >
               Create Account
             </button>

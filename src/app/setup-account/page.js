@@ -25,6 +25,7 @@ export default function SetupAccount() {
   const [locationHints, setLocationHints] = useState([]);
 
   const [form, setForm] = useState({
+    role: "",
     phone: "",
     location: "",
     bio: "",
@@ -43,6 +44,7 @@ export default function SetupAccount() {
         }
 
         setForm({
+          role: user.role || "",
           phone: user.phone || "",
           location: user.location || "",
           bio: user.bio || "",
@@ -237,6 +239,26 @@ export default function SetupAccount() {
               </div>
             )}
           </div>
+
+          {!form.role && (
+            <div>
+              <label className="block mb-2 text-sm text-white/70">
+                I want to join as
+              </label>
+
+              <select
+                name="role"
+                value={form.role}
+                onChange={handleChange}
+                className="w-full p-3 rounded-xl bg-black border border-white/10"
+                required
+              >
+                <option value="">Select account type</option>
+                <option value="client">Client</option>
+                <option value="artisan">Artisan</option>
+              </select>
+            </div>
+          )}
 
           {/* PROFILE IMAGE */}
           <div className="flex items-center gap-4">

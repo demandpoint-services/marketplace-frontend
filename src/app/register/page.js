@@ -11,7 +11,6 @@ export default function RegisterPage() {
     name: "",
     email: "",
     password: "",
-    role: "client",
   });
 
   const [loading, setLoading] = useState(false);
@@ -106,16 +105,6 @@ export default function RegisterPage() {
           onChange={handleChange}
           className="w-full mb-4 px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white placeholder:text-white/30 outline-none focus:border-[#7C3BFF]"
         />
-
-        <select
-          name="role"
-          value={form.role}
-          onChange={handleChange}
-          className="w-full mb-6 px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white outline-none focus:border-[#7C3BFF]"
-        >
-          <option value="client">Client</option>
-          <option value="artisan">Artisan</option>
-        </select>
 
         <button
           disabled={loading}
