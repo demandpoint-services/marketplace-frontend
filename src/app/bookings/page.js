@@ -128,7 +128,7 @@ export default function BookingsPage() {
 
                 <button
                   onClick={() => setSelectedBooking(null)}
-                  className="text-white/40 hover:text-white text-lg"
+                  className="cursor-pointer text-white/40 hover:text-white text-lg"
                 >
                   ✕
                 </button>
@@ -203,12 +203,15 @@ export default function BookingsPage() {
 
               {/* ACTION FOOTER */}
               <div className="p-6 border-t border-white/10 flex gap-3">
-                <button className="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/15 transition text-white">
+                <button
+                  onClick={() => setSelectedBooking(null)}
+                  className="cursor-pointer flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/15 transition text-white"
+                >
                   Close
                 </button>
 
                 {/* optional future actions */}
-                <button className="flex-1 py-3 rounded-xl bg-[#6100FF] hover:bg-[#5000CC] transition text-white font-medium">
+                <button className="cursor-pointer flex-1 py-3 rounded-xl bg-[#6100FF] hover:bg-[#5000CC] transition text-white font-medium">
                   Message Artisan
                 </button>
               </div>
