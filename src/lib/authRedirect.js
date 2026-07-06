@@ -6,17 +6,23 @@ export async function redirectAuthenticatedUser(user, token, router) {
 
   document.cookie = `token=${token}; path=/; max-age=604800; samesite=lax`;
 
+  if (!user.isVerified) {
+    localStorage.setItem("pendingVerificationEmail", user.email);
+
+    router.push("/verify-email");
+
+    return;
+  }
+
   if (!user.profileCompleted) {
     router.push("/setup-account");
     return;
   }
 
   if (user.role === "artisan") {
-    const profile = await getMyArtisanProfile(token);
-
-    router.push(profile?._id ? "/dashboard" : "/artisan/setup");
+    router.push("/artisan/dashboard");
     return;
   }
 
-  router.push("/dashboard");
+  router.push("/");
 }

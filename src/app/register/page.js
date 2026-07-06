@@ -53,9 +53,12 @@ export default function RegisterPage() {
 
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
+
+      localStorage.setItem("pendingVerificationEmail", data.user.email);
+
       document.cookie = `token=${data.token}; path=/; max-age=604800; samesite=lax`;
 
-      router.push("/setup-account");
+      await redirectAuthenticatedUser(data.user, data.token, router);
     } catch {
       setError("Unable to create account");
     } finally {
