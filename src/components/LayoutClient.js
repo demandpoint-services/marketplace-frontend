@@ -10,11 +10,13 @@ export default function LayoutClient({ children }) {
   const hideNavbar =
     pathname === "/login" ||
     pathname === "/register" ||
-    pathname === "/comingsoon";
+    pathname === "/comingsoon" ||
+    pathname === "/verify-email";
   const hideFooter =
     pathname === "/login" ||
     pathname === "/register" ||
-    pathname === "/comingsoon";
+    pathname === "/comingsoon" ||
+    pathname === "/verify-email";
 
   return (
     <>

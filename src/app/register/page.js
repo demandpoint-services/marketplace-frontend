@@ -60,6 +60,7 @@ export default function RegisterPage() {
 
       await redirectAuthenticatedUser(data.user, data.token, router);
     } catch {
+      console.error(err);
       setError("Unable to create account");
     } finally {
       setLoading(false);
