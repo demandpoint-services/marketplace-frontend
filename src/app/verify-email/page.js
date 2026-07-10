@@ -17,7 +17,7 @@ export default function VerifyEmailPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const [timer, setTimer] = useState(60);
+  const [timer, setTimer] = useState(30);
 
   useEffect(() => {
     const savedEmail = localStorage.getItem("pendingVerificationEmail");
