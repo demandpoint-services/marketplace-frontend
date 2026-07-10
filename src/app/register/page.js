@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { GoogleLogin } from "@react-oauth/google";
 import { registerUser } from "@/lib/api";
+import { handleGoogleLogin } from "@/lib/googleAuth";
+import { redirectAuthenticatedUser } from "@/lib/authRedirect";
+import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -11,21 +16,28 @@ export default function RegisterPage() {
     name: "",
     email: "",
     password: "",
+    confirmPassword: "",
   });
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const validateForm = () => {
     if (!form.name.trim()) return "Full name is required";
     if (!form.email.trim()) return "Email is required";
     if (!/\S+@\S+\.\S+/.test(form.email)) return "Enter a valid email";
-    if (form.password.length < 6)
+    if (form.password.length < 6) {
       return "Password must be at least 6 characters";
+    }
+    if (form.password !== form.confirmPassword) {
+      return "Passwords do not match";
+    }
     return null;
   };
 
@@ -36,7 +48,10 @@ export default function RegisterPage() {
     setError("");
 
     const validationError = validateForm();
-    if (validationError) return setError(validationError);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
 
     setLoading(true);
 
@@ -45,21 +60,22 @@ export default function RegisterPage() {
         ...form,
         name: form.name.trim(),
         email: form.email.trim().toLowerCase(),
+        password: form.password,
       });
 
       if (!data?.token || !data?.user) {
-        return setError(data?.message || "Registration failed");
+        setError(data?.message || "Registration failed");
+        return;
       }
 
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
-
       localStorage.setItem("pendingVerificationEmail", data.user.email);
 
       document.cookie = `token=${data.token}; path=/; max-age=604800; samesite=lax`;
 
       await redirectAuthenticatedUser(data.user, data.token, router);
-    } catch {
+    } catch (err) {
       console.error(err);
       setError("Unable to create account");
     } finally {
@@ -67,72 +83,256 @@ export default function RegisterPage() {
     }
   };
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-black px-4 relative overflow-hidden">
-      {/* glow */}
-      <div className="absolute w-[500px] h-[500px] bg-[#7C3BFF]/20 blur-3xl rounded-full" />
+  const Spinner = () => (
+    <div className="h-5 w-5 rounded-full border-2 border-white/20 border-t-white animate-spin" />
+  );
 
-      <form
-        onSubmit={handleSubmit}
-        className="relative w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-2xl p-8 shadow-xl"
+  const GoogleButton = () => {
+    const [buttonWidth, setButtonWidth] = useState(320);
+
+    return (
+      <div
+        ref={(el) => {
+          if (!el) return;
+          const width = Math.min(el.offsetWidth, 380);
+          setButtonWidth(width);
+        }}
+        className="mb-5 w-full overflow-hidden rounded-full"
       >
-        <h2 className="text-3xl font-semibold text-white">Create account</h2>
-        <p className="text-white/50 mt-2 mb-6">Join the marketplace today</p>
+        <GoogleLogin
+          onSuccess={(credentialResponse) =>
+            handleGoogleLogin(credentialResponse, router)
+          }
+          onError={() => setError("Google authentication failed")}
+          text="signup_with"
+          shape="pill"
+          size="large"
+          width={buttonWidth}
+          theme="outline"
+        />
+      </div>
+    );
+  };
 
-        {error && (
-          <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm p-3 rounded-lg mb-4">
-            {error}
+  return (
+    <main className="h-screen overflow-hidden bg-black text-white">
+      <div className="grid h-full lg:grid-cols-[0.95fr_1.05fr]">
+        {/* LEFT PANEL */}
+        <section className="relative hidden h-full overflow-hidden border-r border-white/10 bg-[#050505] px-10 py-10 lg:flex lg:flex-col">
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[size:64px_64px]" />
+          <div className="absolute -left-40 top-24 h-96 w-96 rounded-full bg-[#6100FF]/20 blur-3xl" />
+          <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-[#7C3BFF]/10 blur-3xl" />
+
+          <Link href="/" className="relative z-10 flex items-center">
+            <img
+              src="/logo.png"
+              alt="Demand Point Logo"
+              className="h-6 sm:h-7 w-auto object-contain"
+            />
+          </Link>
+
+          <div className="relative z-10 my-auto max-w-xl">
+            <div className="mb-5 inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/60">
+              Trusted skills, services and marketplace
+            </div>
+
+            <h1 className="text-5xl font-semibold leading-tight tracking-tight">
+              Create your account and connect with trusted professionals.
+            </h1>
+
+            <p className="mt-5 max-w-md text-lg leading-8 text-white/55">
+              Hire artisans, book services, discover vendors, and manage your
+              requests from one secure DemandPoint account.
+            </p>
+
+            <div className="mt-10 grid gap-5">
+              <div className="flex gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
+                  ✓
+                </div>
+                <div>
+                  <h3 className="font-semibold">Verified profiles</h3>
+                  <p className="mt-1 text-sm text-white/45">
+                    Build trust with clients, artisans, vendors, and service
+                    providers.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
+                  ↗
+                </div>
+                <div>
+                  <h3 className="font-semibold">One marketplace ecosystem</h3>
+                  <p className="mt-1 text-sm text-white/45">
+                    Access services, products, bookings, and opportunities in
+                    one place.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
+                  🔒
+                </div>
+                <div>
+                  <h3 className="font-semibold">Secure experience</h3>
+                  <p className="mt-1 text-sm text-white/45">
+                    Designed around trust, reliability, reviews, and safer
+                    transactions.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
-        )}
 
-        <input
-          name="name"
-          placeholder="Full name"
-          value={form.name}
-          onChange={handleChange}
-          className="w-full mb-4 px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white placeholder:text-white/30 outline-none focus:border-[#7C3BFF]"
-        />
+          <p className="relative z-10 text-sm text-white/30">
+            © {new Date().getFullYear()} DemandPoint. All rights reserved.
+          </p>
+        </section>
 
-        <input
-          name="email"
-          placeholder="Email address"
-          value={form.email}
-          onChange={handleChange}
-          className="w-full mb-4 px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white placeholder:text-white/30 outline-none focus:border-[#7C3BFF]"
-        />
+        {/* RIGHT PANEL */}
+        <section className="relative flex h-full items-center justify-center overflow-hidden px-5 py-8">
+          <div className="absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[#6100FF]/20 blur-3xl lg:hidden" />
 
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          value={form.password}
-          onChange={handleChange}
-          className="w-full mb-4 px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white placeholder:text-white/30 outline-none focus:border-[#7C3BFF]"
-        />
-
-        <button
-          disabled={loading}
-          className="cursor-pointer w-full bg-[#7C3BFF] hover:bg-[#6a2ee6] disabled:opacity-70 disabled:cursor-not-allowed text-white py-3 rounded-xl font-medium transition flex items-center justify-center gap-2"
-        >
-          {loading ? (
-            <>
-              <div className="cursor-pointer h-5 w-5 rounded-full border-2 border-white/20 border-t-white animate-spin" />
-            </>
-          ) : (
-            "Register"
-          )}
-        </button>
-
-        <p className="text-center text-white/50 text-sm mt-6">
-          Already have an account?{" "}
-          <span
-            onClick={() => router.push("/login")}
-            className="text-white cursor-pointer hover:underline"
+          <form
+            onSubmit={handleSubmit}
+            className="relative w-full max-w-md p-6 shadow-2xl shadow-[#000]/10 backdrop-blur-2xl md:p-8"
           >
-            Login
-          </span>
-        </p>
-      </form>
-    </div>
+            {/* <div className="mb-8">
+              <div className="mb-4 inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs text-white/50">
+                Create your DemandPoint account
+              </div>
+
+              <h2 className="text-3xl font-semibold tracking-tight text-white">
+                Get started
+              </h2>
+
+              <p className="mt-2 text-white/50">
+                Join the marketplace for trusted skills, services, and vendors.
+              </p>
+            </div> */}
+
+            {error && (
+              <div className="mb-5 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+                {error}
+              </div>
+            )}
+
+            <GoogleButton />
+
+            <div className="mb-6 flex items-center gap-4">
+              <div className="h-px flex-1 bg-white/10" />
+              <span className="text-xs text-white/35">
+                or sign up with email
+              </span>
+              <div className="h-px flex-1 bg-white/10" />
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="mb-2 block text-sm text-white/70">
+                  Full Name
+                </label>
+                <input
+                  name="name"
+                  placeholder="Augustine Ugwu"
+                  value={form.name}
+                  onChange={handleChange}
+                  className="h-14 w-full rounded-2xl border border-white/10 bg-black/40 px-4 text-white outline-none transition placeholder:text-white/25 focus:border-[#7C3BFF] focus:ring-4 focus:ring-[#7C3BFF]/10"
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm text-white/70">
+                  Email Address
+                </label>
+                <input
+                  name="email"
+                  type="email"
+                  placeholder="name@example.com"
+                  value={form.email}
+                  onChange={handleChange}
+                  className="h-14 w-full rounded-2xl border border-white/10 bg-black/40 px-4 text-white outline-none transition placeholder:text-white/25 focus:border-[#7C3BFF] focus:ring-4 focus:ring-[#7C3BFF]/10"
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm text-white/70">
+                  Password
+                </label>
+
+                <div className="relative">
+                  <input
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Minimum 6 characters"
+                    value={form.password}
+                    onChange={handleChange}
+                    className="h-14 w-full rounded-2xl border border-white/10 bg-black/40 px-4 pr-12 text-white outline-none transition placeholder:text-white/25 focus:border-[#7C3BFF] focus:ring-4 focus:ring-[#7C3BFF]/10"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 transition hover:text-white"
+                  >
+                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm text-white/70">
+                  Confirm Password
+                </label>
+
+                <div className="relative">
+                  <input
+                    name="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Repeat your password"
+                    value={form.confirmPassword}
+                    onChange={handleChange}
+                    className="h-14 w-full rounded-2xl border border-white/10 bg-black/40 px-4 pr-12 text-white outline-none transition placeholder:text-white/25 focus:border-[#7C3BFF] focus:ring-4 focus:ring-[#7C3BFF]/10"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 transition hover:text-white"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff size={20} />
+                    ) : (
+                      <Eye size={20} />
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button
+              disabled={loading}
+              className="mt-6 flex h-14 w-full cursor-pointer items-center justify-center rounded-2xl bg-[#7C3BFF] font-semibold text-white transition hover:bg-[#6a2ee6] disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {loading ? <Spinner /> : "Create Account"}
+            </button>
+
+            <p className="mt-6 text-center text-sm text-white/45">
+              Already have an account?{" "}
+              <button
+                type="button"
+                onClick={() => router.push("/login")}
+                className="cursor-pointer font-medium text-white hover:underline"
+              >
+                Login
+              </button>
+            </p>
+          </form>
+        </section>
+      </div>
+    </main>
   );
 }

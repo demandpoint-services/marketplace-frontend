@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Mail, Lock } from "lucide-react";
-import { loginUser, getMyArtisanProfile } from "@/lib/api";
 import { GoogleLogin } from "@react-oauth/google";
+import { loginUser } from "@/lib/api";
 import { handleGoogleLogin } from "@/lib/googleAuth";
 import { redirectAuthenticatedUser } from "@/lib/authRedirect";
+import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -20,7 +21,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const validateForm = () => {
@@ -32,13 +33,11 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (loading) return;
 
     setError("");
 
     const validationError = validateForm();
-
     if (validationError) {
       setError(validationError);
       return;
@@ -57,6 +56,10 @@ export default function LoginPage() {
         return;
       }
 
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+      document.cookie = `token=${data.token}; path=/; max-age=604800; samesite=lax`;
+
       await redirectAuthenticatedUser(data.user, data.token, router);
     } catch (err) {
       console.error(err);
@@ -66,154 +69,220 @@ export default function LoginPage() {
     }
   };
 
-  return (
-    <>
-      {/* ================= DESKTOP ================= */}
-      <div className="hidden md:flex min-h-screen items-center justify-center bg-black px-4 relative overflow-hidden">
-        {/* Glow */}
-        <div className="absolute w-[500px] h-[500px] bg-[#7C3BFF]/20 blur-3xl rounded-full" />
+  const Spinner = () => (
+    <div className="h-5 w-5 rounded-full border-2 border-white/20 border-t-white animate-spin" />
+  );
 
-        <form
-          onSubmit={handleSubmit}
-          className="relative w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-2xl p-8 shadow-xl"
-        >
-          <h2 className="text-3xl font-semibold text-white">Welcome back</h2>
+  const [showPassword, setShowPassword] = useState(false);
 
-          <p className="text-white/50 mt-2 mb-6">Login to continue shopping</p>
+  const GoogleButton = () => {
+    const [buttonWidth, setButtonWidth] = useState(320);
 
-          {error && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm p-3 rounded-lg mb-4">
-              {error}
-            </div>
-          )}
-
-          <input
-            name="email"
-            placeholder="Email address"
-            value={form.email}
-            onChange={handleChange}
-            className="w-full mb-4 px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white placeholder:text-white/30 outline-none focus:border-[#7C3BFF]"
-          />
-
-          <input
-            name="password"
-            type="password"
-            placeholder="Password"
-            value={form.password}
-            onChange={handleChange}
-            className="w-full mb-6 px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white placeholder:text-white/30 outline-none focus:border-[#7C3BFF]"
-          />
-
-          <button
-            disabled={loading}
-            className="cursor-pointer mb-2 cursor-pointer w-full bg-[#7C3BFF] hover:bg-[#6a2ee6] disabled:opacity-70 flex items-center justify-center text-white py-3 rounded-xl font-medium transition"
-          >
-            {loading ? (
-              <div className="h-5 w-5 rounded-full border-2 border-white/20 border-t-white animate-spin" />
-            ) : (
-              "Login"
-            )}
-          </button>
-          <GoogleLogin
-            onSuccess={(credentialResponse) =>
-              handleGoogleLogin(credentialResponse, router)
-            }
-            onError={() => console.log("Google Login Failed")}
-          />
-
-          <p className="text-center text-white/50 text-sm mt-6">
-            Don't have an account?{" "}
-            <span
-              onClick={() => router.push("/register")}
-              className="cursor-pointer text-white hover:underline"
-            >
-              Create account
-            </span>
-          </p>
-        </form>
+    return (
+      <div
+        ref={(el) => {
+          if (!el) return;
+          const width = Math.min(el.offsetWidth, 380);
+          setButtonWidth(width);
+        }}
+        className="mb-5 w-full overflow-hidden rounded-full"
+      >
+        <GoogleLogin
+          onSuccess={(credentialResponse) =>
+            handleGoogleLogin(credentialResponse, router)
+          }
+          onError={() => setError("Google authentication failed")}
+          text="signin_with"
+          shape="pill"
+          size="large"
+          width={buttonWidth}
+          theme="outline"
+        />
       </div>
+    );
+  };
 
-      {/* ================= MOBILE ================= */}
-      <div className="md:hidden min-h-screen bg-black relative overflow-hidden">
-        {/* Background Glow */}
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[350px] h-[350px] rounded-full bg-[#7C3BFF]/20 blur-3xl" />
-
-        <div className="relative z-10 flex flex-col min-h-screen px-6 pt-28 pb-10">
-          {/* Heading */}
-          <div className="mb-10 text-center">
-            <h1 className="text-4xl font-bold text-white">Welcome Back</h1>
-
-            <p className="text-white/50 mt-3 text-base">
-              Sign in to continue using Demand Point.
-            </p>
-          </div>
-
-          {error && (
-            <div className="mb-5 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
-              {error}
+  return (
+    <main className="h-screen overflow-hidden bg-black text-white">
+      {" "}
+      <div className="grid h-full lg:grid-cols-[0.95fr_1.05fr]">
+        {/* LEFT PANEL */}
+        <section className="relative hidden h-full overflow-hidden border-r border-white/10 bg-[#050505] px-10 py-10 lg:flex lg:flex-col">
+          {" "}
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[size:64px_64px]" />
+          <div className="absolute -left-40 top-24 h-96 w-96 rounded-full bg-[#6100FF]/20 blur-3xl" />
+          <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-[#7C3BFF]/10 blur-3xl" />
+          <Link href="/" className="relative z-10 flex items-center">
+            <img
+              src="/logo.png"
+              alt="Demand Point Logo"
+              className="h-6 sm:h-7 w-auto object-contain"
+            />
+          </Link>
+          <div className="relative z-10 my-auto max-w-xl">
+            <div className="mb-5 inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/60">
+              Welcome back to DemandPoint
             </div>
-          )}
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-            <input
-              name="email"
-              type="email"
-              placeholder="Email address"
-              value={form.email}
-              onChange={handleChange}
-              className="h-14 rounded-2xl border border-white/10 bg-white/5 px-5 text-white placeholder:text-white/30 outline-none focus:border-[#7C3BFF]"
-            />
+            <h1 className="text-5xl font-semibold leading-tight tracking-tight">
+              Continue managing your bookings, services, and marketplace.
+            </h1>
 
-            <input
-              name="password"
-              type="password"
-              placeholder="Password"
-              value={form.password}
-              onChange={handleChange}
-              className="h-14 rounded-2xl border border-white/10 bg-white/5 px-5 text-white placeholder:text-white/30 outline-none focus:border-[#7C3BFF]"
-            />
+            <p className="mt-5 max-w-md text-lg leading-8 text-white/55">
+              Sign in to access your dashboard, connect with trusted providers,
+              manage your requests, and keep your marketplace activity moving.
+            </p>
 
-            <div className="flex justify-end">
-              <button
-                type="button"
-                className="cursor-pointer text-sm text-[#9F79FF]"
-              >
-                Forgot password?
-              </button>
+            <div className="mt-10 grid gap-5">
+              <div className="flex gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
+                  ⚡
+                </div>
+                <div>
+                  <h3 className="font-semibold">Fast bookings</h3>
+                  <p className="mt-1 text-sm text-white/45">
+                    Quickly find and book trusted professionals near you.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
+                  🛠️
+                </div>
+                <div>
+                  <h3 className="font-semibold">For clients and artisans</h3>
+                  <p className="mt-1 text-sm text-white/45">
+                    One platform for hiring, offering services, and growing
+                    business visibility.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
+                  🔒
+                </div>
+                <div>
+                  <h3 className="font-semibold">Built around trust</h3>
+                  <p className="mt-1 text-sm text-white/45">
+                    Reviews, profiles, verification, and safer interactions.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p className="relative z-10 text-sm text-white/30">
+            © {new Date().getFullYear()} DemandPoint. All rights reserved.
+          </p>
+        </section>
+
+        {/* RIGHT PANEL */}
+        <section className="relative flex h-full items-center justify-center overflow-hidden px-5 py-8">
+          <div className="absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[#6100FF]/20 blur-3xl lg:hidden" />
+
+          <form
+            onSubmit={handleSubmit}
+            className="relative w-full max-w-md p-6 shadow-2xl shadow-[#000]/10 backdrop-blur-2xl md:p-8"
+          >
+            {/* <div className="mb-8">
+              <div className="mb-4 inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs text-white/50">
+                Sign in to your account
+              </div>
+
+              <h2 className="text-3xl font-semibold tracking-tight text-white">
+                Welcome back
+              </h2>
+
+              <p className="mt-2 text-white/50">
+                Login to continue using DemandPoint.
+              </p>
+            </div> */}
+
+            {error && (
+              <div className="mb-5 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+                {error}
+              </div>
+            )}
+
+            <GoogleButton />
+
+            <div className="mb-6 flex items-center gap-4">
+              <div className="h-px flex-1 bg-white/10" />
+              <span className="text-xs text-white/35">or login with email</span>
+              <div className="h-px flex-1 bg-white/10" />
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="mb-2 block text-sm text-white/70">
+                  Email Address
+                </label>
+                <input
+                  name="email"
+                  type="email"
+                  placeholder="name@example.com"
+                  value={form.email}
+                  onChange={handleChange}
+                  className="h-14 w-full rounded-2xl border border-white/10 bg-black/40 px-4 text-white outline-none transition placeholder:text-white/25 focus:border-[#7C3BFF] focus:ring-4 focus:ring-[#7C3BFF]/10"
+                />
+              </div>
+
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <label className="block text-sm text-white/70">
+                    Password
+                  </label>
+
+                  <button
+                    type="button"
+                    className="cursor-pointer text-xs text-[#A98CFF] hover:text-white"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+
+                <div className="relative">
+                  <input
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    value={form.password}
+                    onChange={handleChange}
+                    className="h-14 w-full rounded-2xl border border-white/10 bg-black/40 px-4 pr-12 text-white outline-none transition placeholder:text-white/25 focus:border-[#7C3BFF] focus:ring-4 focus:ring-[#7C3BFF]/10"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 transition hover:text-white"
+                  >
+                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
+                </div>
+              </div>
             </div>
 
             <button
               disabled={loading}
-              className="cursor-pointer mt-2 h-14 rounded-2xl bg-[#7C3BFF] text-lg font-semibold text-white transition hover:bg-[#6a2ee6] disabled:opacity-70 flex items-center justify-center"
+              className="mt-6 flex h-14 w-full cursor-pointer items-center justify-center rounded-2xl bg-[#7C3BFF] font-semibold text-white transition hover:bg-[#6a2ee6] disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {loading ? (
-                <div className="h-6 w-6 rounded-full border-2 border-white/20 border-t-white animate-spin" />
-              ) : (
-                "Login"
-              )}
+              {loading ? <Spinner /> : "Login"}
             </button>
-            <GoogleLogin
-              onSuccess={(credentialResponse) =>
-                handleGoogleLogin(credentialResponse, router)
-              }
-              onError={() => console.log("Google Login Failed")}
-            />
+
+            <p className="mt-6 text-center text-sm text-white/45">
+              Don't have an account?{" "}
+              <button
+                type="button"
+                onClick={() => router.push("/register")}
+                className="cursor-pointer font-medium text-white hover:underline"
+              >
+                Create account
+              </button>
+            </p>
           </form>
-
-          {/* Bottom */}
-          <div className="mt-auto pt-12 text-center">
-            <p className="text-white/40">Don't have an account?</p>
-
-            <button
-              onClick={() => router.push("/register")}
-              className=" cursor-pointer mt-3 w-full h-14 rounded-2xl border border-white/10 bg-white/5 text-white font-medium active:scale-[0.98] transition"
-            >
-              Create Account
-            </button>
-          </div>
-        </div>
+        </section>
       </div>
-    </>
+    </main>
   );
 }
