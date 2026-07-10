@@ -2,80 +2,84 @@
 
 import { useRef } from "react";
 
-export default function OTPInput({ value, onChange, disabled }) {
-  const inputs = useRef([]);
+export default function OTPInput({
+  value = "",
+  onChange,
+  disabled = false,
+  length = 6,
+}) {
+  const inputsRef = useRef([]);
 
-  const handleChange = (index, e) => {
-    const digit = e.target.value.replace(/\D/g, "");
+  const digits = Array.from({ length }, (_, index) => value[index] || "");
 
-    const otp = value.split("");
+  const updateDigit = (index, digit) => {
+    const next = digits.map((item, itemIndex) =>
+      itemIndex === index ? digit : item,
+    );
 
-    otp[index] = digit;
+    onChange(next.join(""));
 
-    const newValue = otp.join("");
-
-    onChange(newValue);
-
-    if (digit && index < 5) {
-      inputs.current[index + 1]?.focus();
+    if (digit && index < length - 1) {
+      inputsRef.current[index + 1]?.focus();
     }
   };
 
-  const handleKeyDown = (index, e) => {
-    if (e.key === "Backspace") {
-      if (!value[index] && index > 0) {
-        inputs.current[index - 1]?.focus();
-      }
+  const handleChange = (index, event) => {
+    const digit = event.target.value.replace(/\D/g, "").slice(-1);
+    updateDigit(index, digit);
+  };
+
+  const handleKeyDown = (index, event) => {
+    if (event.key === "Backspace" && !digits[index] && index > 0) {
+      inputsRef.current[index - 1]?.focus();
+    }
+
+    if (event.key === "ArrowLeft" && index > 0) {
+      inputsRef.current[index - 1]?.focus();
+    }
+
+    if (event.key === "ArrowRight" && index < length - 1) {
+      inputsRef.current[index + 1]?.focus();
     }
   };
 
-  const handlePaste = (e) => {
-    e.preventDefault();
+  const handlePaste = (event) => {
+    event.preventDefault();
 
-    const pasted = e.clipboardData
+    const pastedCode = event.clipboardData
       .getData("text")
       .replace(/\D/g, "")
-      .slice(0, 6);
+      .slice(0, length);
 
-    onChange(pasted);
+    if (!pastedCode) return;
 
-    const lastIndex = Math.min(pasted.length - 1, 5);
+    onChange(pastedCode);
 
-    inputs.current[lastIndex]?.focus();
+    const focusIndex = Math.min(pastedCode.length, length - 1);
+    inputsRef.current[focusIndex]?.focus();
   };
 
   return (
-    <div onPaste={handlePaste} className="flex justify-between gap-2">
-      {Array.from({ length: 6 }).map((_, index) => (
+    <div
+      className="grid w-full grid-cols-6 gap-2 sm:gap-3"
+      onPaste={handlePaste}
+    >
+      {digits.map((digit, index) => (
         <input
           key={index}
-          ref={(el) => (inputs.current[index] = el)}
+          ref={(element) => {
+            inputsRef.current[index] = element;
+          }}
           type="text"
           inputMode="numeric"
-          autoComplete="one-time-code"
+          autoComplete={index === 0 ? "one-time-code" : "off"}
           maxLength={1}
+          value={digit}
           disabled={disabled}
-          value={value[index] || ""}
-          onChange={(e) => handleChange(index, e)}
-          onKeyDown={(e) => handleKeyDown(index, e)}
-          className="
-            h-14
-            w-14
-            rounded-2xl
-            border
-            border-white/10
-            bg-white/[0.05]
-            text-center
-            text-2xl
-            font-bold
-            text-white
-            outline-none
-            transition-all
-            duration-300
-            focus:border-[#7C3BFF]
-            focus:bg-[#7C3BFF]/10
-            focus:scale-105
-          "
+          onChange={(event) => handleChange(index, event)}
+          onKeyDown={(event) => handleKeyDown(index, event)}
+          aria-label={`Verification code digit ${index + 1}`}
+          className="aspect-square min-w-0 w-full rounded-xl border border-white/10 bg-white/[0.05] text-center text-lg font-semibold text-white outline-none transition focus:border-[#7C3BFF] focus:bg-[#7C3BFF]/10 focus:ring-4 focus:ring-[#7C3BFF]/10 disabled:cursor-not-allowed disabled:opacity-50 sm:rounded-2xl sm:text-xl"
         />
       ))}
     </div>

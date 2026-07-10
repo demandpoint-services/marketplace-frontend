@@ -237,7 +237,7 @@ export default function RegisterPage() {
                 </label>
                 <input
                   name="name"
-                  placeholder="Augustine Ugwu"
+                  placeholder="Enter your full name"
                   value={form.name}
                   onChange={handleChange}
                   className="h-14 w-full rounded-2xl border border-white/10 bg-black/40 px-4 text-white outline-none transition placeholder:text-white/25 focus:border-[#7C3BFF] focus:ring-4 focus:ring-[#7C3BFF]/10"

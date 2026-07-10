@@ -1,7 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  Check,
+  MailCheck,
+  RefreshCw,
+  ShieldCheck,
+} from "lucide-react";
 import OTPInput from "@/components/OTPInput";
 import { verifyEmail, resendVerification } from "@/lib/api";
 
@@ -13,10 +21,10 @@ export default function VerifyEmailPage() {
 
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
+  const [verified, setVerified] = useState(false);
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-
   const [timer, setTimer] = useState(30);
 
   useEffect(() => {
@@ -30,25 +38,19 @@ export default function VerifyEmailPage() {
     setEmail(savedEmail);
   }, [router]);
 
-  // Countdown
   useEffect(() => {
     if (timer <= 0) return;
 
-    const interval = setInterval(() => {
-      setTimer((prev) => prev - 1);
+    const timeout = setTimeout(() => {
+      setTimer((prev) => Math.max(prev - 1, 0));
     }, 1000);
 
-    return () => clearInterval(interval);
+    return () => clearTimeout(timeout);
   }, [timer]);
 
-  // Auto verify once 6 digits entered
-  useEffect(() => {
-    if (code.length === 6 && !loading) {
-      handleVerify();
-    }
-  }, [code]);
+  const handleVerify = useCallback(async () => {
+    if (!email || code.length !== 6 || loading || verified) return;
 
-  const handleVerify = async () => {
     setLoading(true);
     setError("");
     setSuccess("");
@@ -59,139 +61,225 @@ export default function VerifyEmailPage() {
         code,
       });
 
-      if (!result.success) {
-        setError(result.message || "Verification failed.");
+      if (!result?.success) {
+        setError(result?.message || "The verification code is invalid.");
+        setCode("");
         return;
       }
 
-      const user = JSON.parse(localStorage.getItem("user"));
+      const savedUser = localStorage.getItem("user");
 
-      if (user) {
-        user.isVerified = true;
-        localStorage.setItem("user", JSON.stringify(user));
+      if (savedUser) {
+        const user = JSON.parse(savedUser);
+
+        localStorage.setItem(
+          "user",
+          JSON.stringify({
+            ...user,
+            isVerified: true,
+          }),
+        );
       }
 
       localStorage.removeItem("pendingVerificationEmail");
 
-      setSuccess("Email verified successfully!");
+      setVerified(true);
+      setSuccess("Your email has been verified successfully.");
 
       setTimeout(() => {
-        router.push("/setup-account");
-      }, 1200);
-    } catch {
-      setError("Something went wrong.");
+        router.replace("/setup-account");
+      }, 1400);
+    } catch (err) {
+      console.error(err);
+      setError("Something went wrong while verifying your email.");
+      setCode("");
     } finally {
       setLoading(false);
     }
-  };
+  }, [code, email, loading, router, verified]);
+
+  useEffect(() => {
+    if (code.length === 6 && !loading && !verified) {
+      handleVerify();
+    }
+  }, [code, handleVerify, loading, verified]);
 
   const handleResend = async () => {
-    if (timer > 0) return;
+    if (timer > 0 || resending || !email) return;
 
     setResending(true);
     setError("");
     setSuccess("");
+    setCode("");
 
     try {
-      const result = await resendVerification({
-        email,
-      });
+      const result = await resendVerification({ email });
 
-      if (result.success) {
-        setSuccess("A new verification code has been sent.");
-        setTimer(60);
-      } else {
-        setError(result.message);
+      if (!result?.success) {
+        setError(result?.message || "Unable to resend the verification code.");
+        return;
       }
-    } catch {
-      setError("Unable to resend code.");
+
+      setSuccess("A new verification code has been sent.");
+      setTimer(60);
+    } catch (err) {
+      console.error(err);
+      setError("Unable to resend the code. Please try again.");
     } finally {
       setResending(false);
     }
   };
 
+  const handleUseAnotherEmail = () => {
+    localStorage.removeItem("pendingVerificationEmail");
+    router.push("/register");
+  };
+
+  const maskEmail = (value) => {
+    if (!value || !value.includes("@")) return value;
+
+    const [username, domain] = value.split("@");
+
+    if (username.length <= 2) {
+      return `${username.slice(0, 1)}***@${domain}`;
+    }
+
+    return `${username.slice(0, 2)}${"*".repeat(
+      Math.min(username.length - 2, 5),
+    )}@${domain}`;
+  };
+
   return (
-    <div className="relative min-h-screen bg-black flex items-center justify-center overflow-hidden px-6">
-      {/* Background Glow */}
-      <div className="absolute w-[500px] h-[500px] bg-[#7C3BFF]/20 blur-3xl rounded-full" />
-      <div className="relative w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-2xl p-8 shadow-xl">
-        {" "}
-        {/* Icon */}
-        <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-[#7C3BFF]/15 border border-[#7C3BFF]/20">
-          {" "}
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-7 w-7 text-[#9F79FF]"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M4 6h16v12H4z"
-            />
-            <path
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M22 6l-10 7L2 6"
-            />
-          </svg>
-        </div>
-        <h1 className="text-3xl font-semibold text-white text-center">
-          {" "}
-          Verify your email
-        </h1>
-        <p className="mt-4 text-center text-white/60 leading-7">
-          Enter the 6-digit verification code we sent to
-        </p>
-        <p className="mt-3 text-center">
-          <span className="text-white font-medium font-bold">{email}</span>
-        </p>
-        <div className="mt-6">
-          <OTPInput value={code} onChange={setCode} disabled={loading} />
-        </div>
-        {error && (
-          <div className="mt-6 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-red-400 text-center">
-            {error}
+    <main className="relative min-h-[100dvh] overflow-x-hidden bg-black px-4 py-8 text-white sm:px-6">
+      {/* Background effects */}
+      <div className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-[#6100FF]/25 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-52 right-0 h-96 w-96 rounded-full bg-[#7C3BFF]/10 blur-3xl" />
+
+      <div className="relative mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-lg flex-col">
+        {/* Card */}
+        <section className="my-auto w-full overflow-hidden rounded-3xl border border-white/10 bg-white/[0.045] p-5 shadow-2xl shadow-[#6100FF]/10 backdrop-blur-2xl sm:p-8">
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#7C3BFF]/25 bg-[#7C3BFF]/15 text-[#A98CFF]">
+            {verified ? (
+              <Check size={30} strokeWidth={2.5} />
+            ) : (
+              <MailCheck size={30} />
+            )}
           </div>
-        )}
-        {success && (
-          <div className="mt-6 rounded-xl border border-green-500/20 bg-green-500/10 p-4 text-green-400 text-center">
-            {success}
-          </div>
-        )}
-        {loading && (
-          <div className="mt-6 flex items-center justify-center gap-2 text-white/70">
-            <div className="h-4 w-4 rounded-full border-2 border-white/20 border-t-white animate-spin" />
-            <span>Verifying...</span>
-          </div>
-        )}
-        <div className="mt-8 text-center">
-          {timer > 0 ? (
-            <p className="text-white/40">
-              Resend code in{" "}
-              <span className=" text-[#9F79FF] font-semibold">{timer}s</span>
+
+          <div className="text-center">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs text-white/50">
+              <ShieldCheck size={14} />
+              Email verification
+            </div>
+
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              {verified ? "Email verified" : "Check your inbox"}
+            </h1>
+
+            <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-white/50 sm:text-base">
+              {verified
+                ? "Your account is ready. Redirecting you to profile setup..."
+                : "Enter the six-digit verification code we sent to"}
             </p>
-          ) : (
-            <button
-              onClick={handleResend}
-              disabled={resending}
-              className="cursor-pointer font-medium text-[#9F79FF] hover:text-white transition"
-            >
-              {resending ? "Sending..." : "Resend Code"}
-            </button>
+
+            {!verified && (
+              <p
+                className="mt-3 truncate px-2 text-sm font-semibold text-white sm:text-base"
+                title={email}
+              >
+                {maskEmail(email)}
+              </p>
+            )}
+          </div>
+
+          {!verified && (
+            <>
+              <div className="mt-8 w-full overflow-hidden">
+                <OTPInput
+                  value={code}
+                  onChange={(value) => {
+                    setError("");
+                    setSuccess("");
+                    setCode(value);
+                  }}
+                  disabled={loading || resending}
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleVerify}
+                disabled={loading || code.length !== 6}
+                className="mt-6 flex h-14 w-full cursor-pointer items-center justify-center rounded-2xl bg-[#7C3BFF] font-semibold text-white transition hover:bg-[#6A2EE6] disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-white/50"
+              >
+                {loading ? (
+                  <span className="flex items-center gap-3">
+                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                    Verifying...
+                  </span>
+                ) : (
+                  "Verify Email"
+                )}
+              </button>
+            </>
           )}
-        </div>
-        <button
-          onClick={() => router.push("/register")}
-          className="cursor-pointer mt-6 w-full text-sm text-white/40 hover:text-white transition"
-        >
-          Use another email
-        </button>
+
+          {error && (
+            <div className="mt-5 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-center text-sm text-red-400">
+              {error}
+            </div>
+          )}
+
+          {success && (
+            <div className="mt-5 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-center text-sm text-emerald-400">
+              {success}
+            </div>
+          )}
+
+          {!verified && (
+            <div className="mt-7 border-t border-white/10 pt-6 text-center">
+              <p className="text-sm text-white/45">
+                Didn&apos;t receive the code?
+              </p>
+
+              {timer > 0 ? (
+                <p className="mt-2 text-sm text-white/40">
+                  You can resend it in{" "}
+                  <span className="font-semibold text-[#A98CFF]">{timer}s</span>
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleResend}
+                  disabled={resending}
+                  className="mt-2 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-[#A98CFF] transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <RefreshCw
+                    size={16}
+                    className={resending ? "animate-spin" : ""}
+                  />
+
+                  {resending ? "Sending code..." : "Resend verification code"}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleUseAnotherEmail}
+                disabled={loading || resending}
+                className="mx-auto mt-6 flex cursor-pointer items-center gap-2 text-sm text-white/40 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <ArrowLeft size={15} />
+                Use another email address
+              </button>
+            </div>
+          )}
+        </section>
+
+        <p className="mt-5 text-center text-xs leading-5 text-white/30">
+          For your security, verification codes expire after a short period.
+        </p>
       </div>
-    </div>
+    </main>
   );
 }
