@@ -57,7 +57,6 @@ export default function RegisterPage() {
 
     try {
       const data = await registerUser({
-        ...form,
         name: form.name.trim(),
         email: form.email.trim().toLowerCase(),
         password: form.password,

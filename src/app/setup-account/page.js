@@ -37,6 +37,7 @@ export default function SetupAccount() {
 
         localStorage.setItem("user", JSON.stringify(user));
 
+        // Unverified users must verify first
         if (user.isVerified !== true) {
           localStorage.setItem("pendingVerificationEmail", user.email);
           router.replace("/verify-email");
@@ -45,15 +46,19 @@ export default function SetupAccount() {
 
         localStorage.removeItem("pendingVerificationEmail");
 
+        // Prevent completed users from repeating setup
         if (user.profileCompleted) {
           if (user.role === "admin") {
             router.replace("/admin/dashboard");
-          } else if (user.role === "artisan") {
-            router.replace("/artisan/dashboard");
-          } else {
-            router.replace("/dashboard/client");
+            return;
           }
 
+          if (user.role === "artisan") {
+            router.replace("/artisan/dashboard");
+            return;
+          }
+
+          router.replace("/dashboard/client");
           return;
         }
 
@@ -69,7 +74,7 @@ export default function SetupAccount() {
 
         setPreview(user.profileImage || "");
       } catch (err) {
-        console.error("Failed to load account:", err);
+        console.error("Unable to load account:", err);
         router.replace("/login");
       }
     }
@@ -187,9 +192,11 @@ export default function SetupAccount() {
       localStorage.setItem("user", JSON.stringify(data.user));
 
       if (data.user.role === "artisan") {
-        router.push("/artisan/dashboard");
+        router.replace("/artisan/dashboard");
+      } else if (data.user.role === "admin") {
+        router.replace("/admin/dashboard");
       } else {
-        router.push("/dashboard/client");
+        router.replace("/dashboard/client");
       }
     } catch (err) {
       console.error(err);
@@ -301,7 +308,7 @@ export default function SetupAccount() {
                       </div>
                     )}
 
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/60 text-xs font-medium opacity-0 transition group-hover:opacity-100">
+                    <div className="cursor-pointer absolute inset-0 flex items-center justify-center bg-black/60 text-xs font-medium opacity-0 transition group-hover:opacity-100">
                       {uploadingImage ? "Uploading..." : "Change Photo"}
                     </div>
                   </button>
@@ -479,7 +486,7 @@ export default function SetupAccount() {
               <button
                 type="submit"
                 disabled={loading || uploadingImage}
-                className={`mt-7 flex w-full items-center justify-center rounded-2xl py-4 font-semibold transition ${
+                className={`cursor-pointer mt-7 flex w-full items-center justify-center rounded-2xl py-4 font-semibold transition ${
                   loading || uploadingImage
                     ? "cursor-not-allowed bg-zinc-700 text-white/60"
                     : "bg-[#7C3BFF] text-white shadow-lg shadow-[#6100FF]/20 hover:bg-[#6931d7]"
