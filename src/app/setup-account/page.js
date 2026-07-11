@@ -31,11 +31,33 @@ export default function SetupAccount() {
         const user = await getCurrentUser();
 
         if (!user) {
-          router.push("/login");
+          router.replace("/login");
           return;
         }
 
-        setRoleLocked(!!user.role);
+        localStorage.setItem("user", JSON.stringify(user));
+
+        if (user.isVerified !== true) {
+          localStorage.setItem("pendingVerificationEmail", user.email);
+          router.replace("/verify-email");
+          return;
+        }
+
+        localStorage.removeItem("pendingVerificationEmail");
+
+        if (user.profileCompleted) {
+          if (user.role === "admin") {
+            router.replace("/admin/dashboard");
+          } else if (user.role === "artisan") {
+            router.replace("/artisan/dashboard");
+          } else {
+            router.replace("/dashboard/client");
+          }
+
+          return;
+        }
+
+        setRoleLocked(Boolean(user.role));
 
         setForm({
           role: user.role || "",
@@ -46,10 +68,9 @@ export default function SetupAccount() {
         });
 
         setPreview(user.profileImage || "");
-        localStorage.setItem("user", JSON.stringify(user));
       } catch (err) {
-        console.error(err);
-        router.push("/login");
+        console.error("Failed to load account:", err);
+        router.replace("/login");
       }
     }
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { GoogleLogin } from "@react-oauth/google";
-import { loginUser } from "@/lib/api";
+import { loginUser, getCurrentUser } from "@/lib/api";
 import { handleGoogleLogin } from "@/lib/googleAuth";
 import { redirectAuthenticatedUser } from "@/lib/authRedirect";
 import Link from "next/link";
@@ -33,11 +33,13 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (loading) return;
 
     setError("");
 
     const validationError = validateForm();
+
     if (validationError) {
       setError(validationError);
       return;
@@ -51,19 +53,30 @@ export default function LoginPage() {
         password: form.password,
       });
 
-      if (!data?.token || !data?.user) {
+      if (!data?.token) {
         setError(data?.message || "Login failed");
         return;
       }
 
+      // Store token first because getCurrentUser needs it.
       localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
+
       document.cookie = `token=${data.token}; path=/; max-age=604800; samesite=lax`;
 
-      await redirectAuthenticatedUser(data.user, data.token, router);
+      // Fetch the latest user state from MongoDB.
+      const currentUser = await getCurrentUser();
+
+      if (!currentUser) {
+        throw new Error("Unable to retrieve your account details.");
+      }
+
+      localStorage.setItem("user", JSON.stringify(currentUser));
+
+      await redirectAuthenticatedUser(currentUser, data.token, router);
     } catch (err) {
-      console.error(err);
-      setError("Unable to login");
+      console.error("Login error:", err);
+
+      setError(err?.message || "Unable to login");
     } finally {
       setLoading(false);
     }
@@ -185,20 +198,6 @@ export default function LoginPage() {
             onSubmit={handleSubmit}
             className="relative w-full max-w-md p-6 shadow-2xl shadow-[#000]/10 backdrop-blur-2xl md:p-8"
           >
-            {/* <div className="mb-8">
-              <div className="mb-4 inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs text-white/50">
-                Sign in to your account
-              </div>
-
-              <h2 className="text-3xl font-semibold tracking-tight text-white">
-                Welcome back
-              </h2>
-
-              <p className="mt-2 text-white/50">
-                Login to continue using DemandPoint.
-              </p>
-            </div> */}
-
             {error && (
               <div className="mb-5 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
                 {error}

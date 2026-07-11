@@ -29,6 +29,33 @@ export default function VerifyEmailPage() {
 
   useEffect(() => {
     const savedEmail = localStorage.getItem("pendingVerificationEmail");
+    const savedUser = localStorage.getItem("user");
+
+    if (savedUser) {
+      try {
+        const user = JSON.parse(savedUser);
+
+        if (user?.isVerified === true) {
+          localStorage.removeItem("pendingVerificationEmail");
+
+          if (!user.profileCompleted) {
+            router.replace("/setup-account");
+            return;
+          }
+
+          if (user.role === "artisan") {
+            router.replace("/artisan/dashboard");
+            return;
+          }
+
+          router.replace("/dashboard/client");
+          return;
+        }
+      } catch (err) {
+        console.error("Failed to parse saved user:", err);
+        localStorage.removeItem("user");
+      }
+    }
 
     if (!savedEmail) {
       router.replace("/register");
@@ -87,7 +114,28 @@ export default function VerifyEmailPage() {
       setSuccess("Your email has been verified successfully.");
 
       setTimeout(() => {
-        router.replace("/setup-account");
+        const savedUser = localStorage.getItem("user");
+
+        if (!savedUser) {
+          router.replace("/login");
+          return;
+        }
+
+        try {
+          const user = JSON.parse(savedUser);
+
+          if (!user.profileCompleted) {
+            router.replace("/setup-account");
+          } else if (user.role === "admin") {
+            router.replace("/admin/dashboard");
+          } else if (user.role === "artisan") {
+            router.replace("/artisan/dashboard");
+          } else {
+            router.replace("/dashboard/client");
+          }
+        } catch {
+          router.replace("/login");
+        }
       }, 1400);
     } catch (err) {
       console.error(err);
@@ -116,7 +164,49 @@ export default function VerifyEmailPage() {
       const result = await resendVerification({ email });
 
       if (!result?.success) {
-        setError(result?.message || "Unable to resend the verification code.");
+        const message =
+          result?.message || "Unable to resend the verification code.";
+
+        if (message.toLowerCase().includes("already verified")) {
+          const savedUser = localStorage.getItem("user");
+
+          if (savedUser) {
+            try {
+              const user = JSON.parse(savedUser);
+
+              localStorage.setItem(
+                "user",
+                JSON.stringify({
+                  ...user,
+                  isVerified: true,
+                }),
+              );
+
+              localStorage.removeItem("pendingVerificationEmail");
+
+              if (!user.profileCompleted) {
+                router.replace("/setup-account");
+                return;
+              }
+
+              if (user.role === "artisan") {
+                router.replace("/artisan/dashboard");
+                return;
+              }
+
+              router.replace("/dashboard/client");
+              return;
+            } catch (err) {
+              console.error("Failed to update saved user:", err);
+            }
+          }
+
+          localStorage.removeItem("pendingVerificationEmail");
+          router.replace("/login");
+          return;
+        }
+
+        setError(message);
         return;
       }
 
@@ -132,6 +222,12 @@ export default function VerifyEmailPage() {
 
   const handleUseAnotherEmail = () => {
     localStorage.removeItem("pendingVerificationEmail");
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    document.cookie =
+      "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; samesite=lax";
+
     router.push("/register");
   };
 
