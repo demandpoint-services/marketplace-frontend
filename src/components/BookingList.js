@@ -1,6 +1,22 @@
 import { CalendarDays, ChevronRight } from "lucide-react";
 import { getStatusStyles } from "../app/artisan/dashboard/dashboardConfig";
 
+function formatBookingTime(time) {
+  if (!time) return "Time not provided";
+
+  const [hours, minutes] = time.split(":").map(Number);
+
+  if (Number.isNaN(hours) || Number.isNaN(minutes)) {
+    return time;
+  }
+
+  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString("en-NG", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
 export default function BookingList({ bookings, onSelect }) {
   if (!bookings.length) {
     return (
@@ -36,7 +52,7 @@ export default function BookingList({ bookings, onSelect }) {
                 month: "short",
                 year: "numeric",
               })}
-              {booking.time ? ` • ${booking.time}` : ""}
+              {booking.time ? ` • ${formatBookingTime(booking.time)}` : ""}
             </p>
           </div>
 

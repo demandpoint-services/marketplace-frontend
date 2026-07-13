@@ -20,17 +20,33 @@ function BookingDetail({ icon: Icon, label, value }) {
   );
 }
 
+function formatBookingTime(time) {
+  if (!time) return "Time not provided";
+
+  const [hours, minutes] = time.split(":").map(Number);
+
+  if (Number.isNaN(hours) || Number.isNaN(minutes)) {
+    return time;
+  }
+
+  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString("en-NG", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
 export default function BookingDetailsModal({ booking, onClose }) {
   if (!booking) return null;
 
   const formattedDate = booking.date
     ? new Date(booking.date).toLocaleDateString("en-NG", {
         weekday: "long",
-        year: "numeric",
-        month: "long",
         day: "numeric",
+        month: "long",
+        year: "numeric",
       })
-    : "No date provided";
+    : "Date not provided";
 
   return (
     <div className="fixed inset-0 z-[300] flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-md">
@@ -68,7 +84,9 @@ export default function BookingDetailsModal({ booking, onClose }) {
           <BookingDetail
             icon={CalendarDays}
             label="Date and time"
-            value={`${formattedDate}${booking.time ? ` • ${booking.time}` : ""}`}
+            value={`${formattedDate}${
+              booking.time ? ` • ${formatBookingTime(booking.time)}` : ""
+            }`}
           />
 
           <BookingDetail

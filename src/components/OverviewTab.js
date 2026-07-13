@@ -111,7 +111,7 @@ export default function OverviewTab({
             <button
               type="button"
               onClick={() => onChangeTab("bookings")}
-              className="flex items-center gap-1 text-sm text-[#A98CFF]"
+              className="cursor-pointer flex items-center gap-1 text-sm text-[#A98CFF]"
             >
               View all <ChevronRight size={16} />
             </button>
@@ -128,7 +128,7 @@ export default function OverviewTab({
             <button
               type="button"
               onClick={() => onChangeTab("portfolio")}
-              className="flex items-center gap-1 text-sm text-[#A98CFF]"
+              className="cursor-pointer flex items-center gap-1 text-sm text-[#A98CFF]"
             >
               View all <ChevronRight size={16} />
             </button>

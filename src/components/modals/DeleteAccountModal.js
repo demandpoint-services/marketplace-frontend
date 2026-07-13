@@ -36,7 +36,7 @@ export default function DeleteAccountModal({
           profile, portfolio items, booking information, and associated data.
         </p>
 
-        <div className="mt-5 rounded-2xl border border-red-500/15 bg-red-500/[0.06] px-4 py-3 text-sm text-red-300">
+        <div className=" text-center mt-5 rounded-2xl border border-red-500/15 bg-red-500/[0.06] px-4 py-3 text-sm text-red-300">
           This action cannot be undone.
         </div>
 
@@ -62,10 +62,7 @@ export default function DeleteAccountModal({
                 Deleting...
               </>
             ) : (
-              <>
-                <Trash2 size={17} />
-                Delete permanently
-              </>
+              <>Delete Account</>
             )}
           </button>
         </div>

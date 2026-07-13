@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { API_URL, getCurrentUser } from "@/lib/api";
 import SearchableSelect from "@/components/SearchableSelect";
 import { nigerianStates } from "@/lib/nigerianStates";
+import { artisanCategories } from "@/lib/artisanCategories";
 
 const API = API_URL;
 
@@ -23,6 +24,7 @@ export default function SetupAccount() {
     location: "",
     bio: "",
     profileImage: "",
+    category: "",
   });
 
   useEffect(() => {
@@ -70,6 +72,7 @@ export default function SetupAccount() {
           location: user.location || "",
           bio: user.bio || "",
           profileImage: user.profileImage || "",
+          category: "",
         });
 
         setPreview(user.profileImage || "");
@@ -160,6 +163,11 @@ export default function SetupAccount() {
 
     if (!form.role) {
       alert("Please select an account type.");
+      return;
+    }
+
+    if (form.role === "artisan" && !form.category.trim()) {
+      alert("Please select your profession.");
       return;
     }
 
@@ -430,6 +438,29 @@ export default function SetupAccount() {
                   })}
                 </div>
               </div>
+
+              {/* Category */}
+              {form.role === "artisan" && (
+                <div className="mb-6">
+                  <SearchableSelect
+                    label="Profession"
+                    placeholder="Search for your profession..."
+                    options={artisanCategories}
+                    value={form.category}
+                    onChange={(value) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        category: value,
+                      }))
+                    }
+                  />
+
+                  <p className="mt-2 text-xs text-white/35">
+                    Select the main service you provide. You can add more skills
+                    later.
+                  </p>
+                </div>
+              )}
 
               <div className="space-y-5">
                 {/* Phone */}

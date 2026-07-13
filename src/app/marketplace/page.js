@@ -346,7 +346,7 @@ export default function MarketplaceHome() {
               </h2>
             </div>
 
-            <button className="hidden md:flex items-center gap-2 text-white/60 hover:text-white transition">
+            <button className="cursor-pointer hidden md:flex items-center gap-2 text-white/60 hover:text-white transition">
               View all vendors
               <ArrowRight className="w-4 h-4" />
             </button>
