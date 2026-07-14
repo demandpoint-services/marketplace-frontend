@@ -1,144 +1,427 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  CalendarDays,
+  CheckCircle2,
+  ChevronRight,
+  Clock3,
+  Search,
+  ShoppingBag,
+  UserRound,
+  XCircle,
+} from "lucide-react";
+
 import { API_URL, getCurrentUser } from "@/lib/api";
 
 const API = API_URL;
 
+function formatBookingTime(time) {
+  if (!time) return "Time not provided";
+
+  const [hours, minutes] = time.split(":").map(Number);
+
+  if (Number.isNaN(hours) || Number.isNaN(minutes)) {
+    return time;
+  }
+
+  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString("en-NG", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function getStatusStyles(status) {
+  switch (status) {
+    case "completed":
+      return "border-emerald-500/25 bg-emerald-500/10 text-emerald-300";
+
+    case "accepted":
+      return "border-blue-500/25 bg-blue-500/10 text-blue-300";
+
+    case "declined":
+    case "cancelled":
+      return "border-red-500/25 bg-red-500/10 text-red-300";
+
+    default:
+      return "border-amber-500/25 bg-amber-500/10 text-amber-300";
+  }
+}
+
 export default function ClientDashboard() {
+  const router = useRouter();
+
   const [user, setUser] = useState(null);
   const [bookings, setBookings] = useState([]);
 
-  useEffect(() => {
-    async function loadUser() {
-      try {
-        const user = await getCurrentUser();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-        setUser(user);
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError("");
 
-        localStorage.setItem("user", JSON.stringify(user));
-      } catch (err) {
-        console.error(err);
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        router.replace("/login");
+        return;
       }
+
+      const [currentUser, bookingsResponse] = await Promise.all([
+        getCurrentUser(),
+
+        fetch(`${API}/bookings/my`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          cache: "no-store",
+        }),
+      ]);
+
+      const bookingsData = await bookingsResponse.json();
+
+      if (!currentUser) {
+        throw new Error("Unable to retrieve your account.");
+      }
+
+      if (!bookingsResponse.ok) {
+        throw new Error(
+          bookingsData.message || "Unable to retrieve your bookings.",
+        );
+      }
+
+      setUser(currentUser);
+      setBookings(Array.isArray(bookingsData) ? bookingsData : []);
+
+      localStorage.setItem("user", JSON.stringify(currentUser));
+    } catch (err) {
+      console.error("Client dashboard error:", err);
+
+      setError(err.message || "Unable to load your dashboard.");
+    } finally {
+      setLoading(false);
     }
-    loadUser();
-  }, []);
+  }, [router]);
 
   useEffect(() => {
-    if (user) fetchBookings();
-  }, [user]);
+    loadDashboard();
+  }, [loadDashboard]);
 
-  const fetchBookings = async () => {
-    const token = localStorage.getItem("token");
+  const pendingCount = useMemo(
+    () => bookings.filter((booking) => booking.status === "pending").length,
+    [bookings],
+  );
 
-    const res = await fetch(`${API}/bookings/my`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+  const activeCount = useMemo(
+    () => bookings.filter((booking) => booking.status === "accepted").length,
+    [bookings],
+  );
 
-    const data = await res.json();
-    setBookings(data.slice(0, 5));
-  };
+  const completedCount = useMemo(
+    () => bookings.filter((booking) => booking.status === "completed").length,
+    [bookings],
+  );
 
-  if (!user) {
+  const cancelledCount = useMemo(
+    () =>
+      bookings.filter(
+        (booking) =>
+          booking.status === "cancelled" || booking.status === "declined",
+      ).length,
+    [bookings],
+  );
+
+  const recentBookings = useMemo(() => bookings.slice(0, 5), [bookings]);
+
+  if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-black">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-12 w-12 rounded-full border-4 border-white/10 relative">
-            <div className="absolute inset-0 rounded-full border-4 border-t-purple-500 border-r-transparent border-b-transparent border-l-transparent animate-spin" />
-          </div>
-        </div>
-      </div>
+      <main className="flex min-h-screen items-center justify-center bg-black">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-white/10 border-t-[#7C3BFF]" />
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-black text-white relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(124,58,255,0.12),transparent_45%)]" />
+    <main className="relative min-h-screen overflow-hidden bg-black text-white">
+      {/* Background */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(124,58,255,0.14),transparent_42%)]" />
 
-      <div className="relative max-w-6xl mx-auto px-6 py-16 pb-32">
-        {/* HEADER */}
-        <div className="my-12">
-          <h1 className="text-4xl font-semibold">
-            Hi, <span className="text-purple-400">{user.name}</span>
-          </h1>
-          <p className="text-white/50 mt-2">
-            Find services, manage bookings, and track your requests.
-          </p>
-        </div>
+      <div className="pointer-events-none absolute -left-40 top-72 h-96 w-96 rounded-full bg-[#6100FF]/10 blur-3xl" />
 
-        {/* ACTION CARDS */}
-        <div className="grid md:grid-cols-3 gap-6 mb-12">
-          <Link href="/services">
-            <div className="rounded-2xl p-6 bg-white/5 border border-white/10 hover:border-white/20 transition">
-              <h2 className="text-lg font-semibold">Browse Services</h2>
-              <p className="text-white/40 text-sm mt-2">
-                Hire verified professionals
-              </p>
-            </div>
-          </Link>
+      <div className="relative mx-auto w-full max-w-7xl px-5 pb-32 pt-28 sm:px-6 lg:px-8">
+        {/* Header */}
+        <header className="mb-9 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="mb-3 text-sm font-medium text-[#A98CFF]">
+              Client workspace
+            </p>
 
-          <Link href="/bookings">
-            <div className="rounded-2xl p-6 bg-white/5 border border-white/10 hover:border-white/20 transition">
-              <h2 className="text-lg font-semibold">My Bookings</h2>
-              <p className="text-white/40 text-sm mt-2">
-                Track your service requests
-              </p>
-            </div>
-          </Link>
-        </div>
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Welcome back
+              {user?.name ? `, ${user.name.split(" ")[0]}` : ""}
+            </h1>
 
-        {/* RECENT BOOKINGS */}
-        <h2 className="text-xl font-semibold mb-4">Recent Bookings</h2>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white/45 sm:text-base">
+              Find trusted professionals, manage your requests, and track every
+              booking from one place.
+            </p>
+          </div>
 
-        {bookings.length === 0 ? (
-          <div className="text-white/40 text-sm">No bookings yet</div>
-        ) : (
-          <div className="space-y-3">
-            {bookings.map((b) => (
-              <div
-                key={b._id}
-                className="group relative p-5 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition flex items-center justify-between overflow-hidden"
-              >
-                {/* subtle hover glow */}
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition bg-[radial-gradient(circle_at_top_left,rgba(124,58,255,0.12),transparent_60%)]" />
+          <button
+            type="button"
+            onClick={() => router.push("/services")}
+            className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#7C3BFF] px-5 text-sm font-semibold text-white transition hover:bg-[#6A2EE6]"
+          >
+            <Search size={18} />
+            Find a professional
+          </button>
+        </header>
 
-                {/* LEFT */}
-                <div className="relative">
-                  <h3 className="font-semibold text-white">{b.service}</h3>
-
-                  <p className="text-white/40 text-sm mt-1">
-                    {new Date(b.date).toLocaleDateString("en-NG", {
-                      weekday: "short",
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                    })}{" "}
-                    • <span className="text-white/60">{b.time}</span>
-                  </p>
-                </div>
-
-                {/* RIGHT (STATUS BADGE) */}
-                <span
-                  className={`relative inline-flex items-center justify-center text-[11px] h-7 px-3 rounded-full border font-medium capitalize backdrop-blur-md ${
-                    b.status === "completed"
-                      ? "border-green-500/30 text-green-400 bg-green-500/10"
-                      : b.status === "accepted"
-                        ? "border-blue-500/30 text-blue-400 bg-blue-500/10"
-                        : b.status === "pending"
-                          ? "border-yellow-500/30 text-yellow-300 bg-yellow-500/10"
-                          : b.status === "declined"
-                            ? "border-red-500/30 text-red-400 bg-red-500/10"
-                            : "border-white/10 text-white/40 bg-white/5"
-                  }`}
-                >
-                  {b.status || "pending"}
-                </span>
-              </div>
-            ))}
+        {error && (
+          <div className="mb-7 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            {error}
           </div>
         )}
+
+        {/* Stats */}
+        <section className="mb-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <DashboardStatCard
+            label="Active bookings"
+            value={activeCount}
+            icon={CalendarDays}
+            accent="blue"
+          />
+
+          <DashboardStatCard
+            label="Pending requests"
+            value={pendingCount}
+            icon={Clock3}
+            accent="amber"
+          />
+
+          <DashboardStatCard
+            label="Completed"
+            value={completedCount}
+            icon={CheckCircle2}
+            accent="green"
+          />
+
+          <DashboardStatCard
+            label="Cancelled"
+            value={cancelledCount}
+            icon={XCircle}
+            accent="red"
+          />
+        </section>
+
+        {/* Main content */}
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]">
+          {/* Recent bookings */}
+          <section>
+            <div className="mb-5 flex items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-semibold">Recent bookings</h2>
+
+                <p className="mt-1 text-sm text-white/35">
+                  Your most recent service requests.
+                </p>
+              </div>
+
+              {bookings.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => router.push("/bookings")}
+                  className="inline-flex items-center gap-1 text-sm text-[#A98CFF] transition hover:text-white"
+                >
+                  View all
+                  <ChevronRight size={16} />
+                </button>
+              )}
+            </div>
+
+            {recentBookings.length === 0 ? (
+              <EmptyBookingsState onBrowse={() => router.push("/services")} />
+            ) : (
+              <div className="space-y-3">
+                {recentBookings.map((booking) => (
+                  <ClientBookingCard
+                    key={booking._id}
+                    booking={booking}
+                    onOpen={() => router.push("/bookings")}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Quick actions */}
+          <section>
+            <div className="mb-5">
+              <h2 className="text-xl font-semibold">Quick actions</h2>
+
+              <p className="mt-1 text-sm text-white/35">
+                Access the areas you use most.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <QuickAction
+                icon={Search}
+                title="Browse professionals"
+                description="Find artisans and request a service."
+                onClick={() => router.push("/services")}
+              />
+
+              <QuickAction
+                icon={CalendarDays}
+                title="My bookings"
+                description="Track requests and appointment updates."
+                onClick={() => router.push("/bookings")}
+              />
+
+              <QuickAction
+                icon={ShoppingBag}
+                title="Marketplace"
+                description="Browse products from trusted vendors."
+                onClick={() => router.push("/marketplace")}
+              />
+
+              <QuickAction
+                icon={UserRound}
+                title="My profile"
+                description="Update your account and personal details."
+                onClick={() => router.push("/profile")}
+              />
+            </div>
+          </section>
+        </div>
       </div>
+    </main>
+  );
+}
+
+function DashboardStatCard({ label, value, icon: Icon, accent = "neutral" }) {
+  const styles = {
+    neutral: "border-white/10 bg-white/[0.035] text-white",
+    blue: "border-blue-500/20 bg-blue-500/[0.07] text-blue-300",
+    amber: "border-amber-500/20 bg-amber-500/[0.07] text-amber-300",
+    green: "border-emerald-500/20 bg-emerald-500/[0.07] text-emerald-300",
+    red: "border-red-500/20 bg-red-500/[0.07] text-red-300",
+  };
+
+  return (
+    <div className={`rounded-2xl border p-5 ${styles[accent]}`}>
+      <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-white/5">
+        <Icon size={19} />
+      </div>
+
+      <p className="text-sm opacity-65">{label}</p>
+
+      <p className="mt-1 text-3xl font-semibold text-white">{value}</p>
+    </div>
+  );
+}
+
+function QuickAction({ icon: Icon, title, description, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex w-full cursor-pointer items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.035] p-4 text-left transition hover:border-[#7C3BFF]/30 hover:bg-white/[0.055]"
+    >
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#7C3BFF]/10 text-[#A98CFF]">
+        <Icon size={20} />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <p className="font-medium">{title}</p>
+
+        <p className="mt-1 text-sm leading-5 text-white/35">{description}</p>
+      </div>
+
+      <ChevronRight
+        size={18}
+        className="shrink-0 text-white/20 transition group-hover:translate-x-0.5 group-hover:text-white/60"
+      />
+    </button>
+  );
+}
+
+function ClientBookingCard({ booking, onOpen }) {
+  const artisanName =
+    booking.artisan?.businessName ||
+    booking.artisan?.user?.name ||
+    "Professional";
+
+  const formattedDate = booking.date
+    ? new Date(booking.date).toLocaleDateString("en-NG", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : "Date not provided";
+
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="group flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.035] p-4 text-left transition hover:border-white/20 hover:bg-white/[0.055]"
+    >
+      <div className="min-w-0">
+        <p className="truncate font-medium">
+          {booking.service || "Service request"}
+        </p>
+
+        <p className="mt-1 truncate text-sm text-white/40">{artisanName}</p>
+
+        <p className="mt-2 text-xs text-white/30">
+          {formattedDate}
+
+          {booking.time ? ` • ${formatBookingTime(booking.time)}` : ""}
+        </p>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-3">
+        <span
+          className={`rounded-full border px-3 py-1.5 text-xs font-medium capitalize ${getStatusStyles(
+            booking.status,
+          )}`}
+        >
+          {booking.status || "pending"}
+        </span>
+
+        <ChevronRight
+          size={17}
+          className="text-white/20 transition group-hover:text-white/60"
+        />
+      </div>
+    </button>
+  );
+}
+
+function EmptyBookingsState({ onBrowse }) {
+  return (
+    <div className="rounded-3xl border border-dashed border-white/10 bg-white/[0.02] p-10 text-center">
+      <CalendarDays className="mx-auto text-white/20" size={36} />
+
+      <h3 className="mt-5 text-lg font-semibold">No bookings yet</h3>
+
+      <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-white/40">
+        Find a trusted professional and send your first service request.
+      </p>
+
+      <button
+        type="button"
+        onClick={onBrowse}
+        className="mt-6 inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#7C3BFF] px-5 text-sm font-semibold text-white transition hover:bg-[#6A2EE6]"
+      >
+        <Search size={17} />
+        Browse professionals
+      </button>
     </div>
   );
 }
