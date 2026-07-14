@@ -83,7 +83,9 @@ export default function ProfileTab({ user, onDeleteAccount }) {
 
         <button
           type="button"
-          onClick={() => window.location.assign("/setup-account")}
+          onClick={() =>
+            window.location.assign("/settings?section=professional")
+          }
           className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-white px-5 text-sm font-semibold text-black"
         >
           <Pencil size={16} />

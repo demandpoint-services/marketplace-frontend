@@ -1,8 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { API_URL, getCurrentUser, deleteMyAccount } from "@/lib/api";
+import {
+  BadgeCheck,
+  CalendarDays,
+  ChevronRight,
+  CircleAlert,
+  LayoutDashboard,
+  LogOut,
+  Mail,
+  MapPin,
+  Pencil,
+  Phone,
+  ShieldCheck,
+  ShoppingBag,
+  Trash2,
+  UserRound,
+  X,
+} from "lucide-react";
+
+import { API_URL, getCurrentUser } from "@/lib/api";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -11,277 +29,606 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+
+  const loadProfile = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        router.replace("/login");
+        return;
+      }
+
+      const currentUser = await getCurrentUser();
+
+      if (!currentUser) {
+        throw new Error("Unable to retrieve your profile.");
+      }
+
+      setUser(currentUser);
+      localStorage.setItem("user", JSON.stringify(currentUser));
+    } catch (err) {
+      console.error("Profile loading error:", err);
+
+      setError(err?.message || "Unable to load your profile.");
+    } finally {
+      setLoading(false);
+    }
+  }, [router]);
+
+  useEffect(() => {
+    loadProfile();
+  }, [loadProfile]);
 
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    document.cookie = "token=; Max-Age=0; path=/";
+    localStorage.removeItem("pendingVerificationEmail");
+
+    document.cookie =
+      "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; samesite=lax";
+
     window.location.href = "/";
-    // Refresh Next.js router cache
-    router.replace("/");
-    router.refresh();
   };
 
   const handleDeleteAccount = async () => {
-    try {
-      setDeleting(true);
+    if (deleting) return;
 
+    setDeleting(true);
+    setError("");
+
+    try {
       const token = localStorage.getItem("token");
 
-      const res = await fetch(`${API_URL}/users/me`, {
+      if (!token) {
+        throw new Error("You are not logged in.");
+      }
+
+      const response = await fetch(`${API_URL}/users/me`, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
 
-      const data = await res.json();
+      const data = await response.json();
 
-      if (!res.ok) {
-        alert(data.message || "Failed to delete account");
-        return;
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to delete account.");
       }
 
       localStorage.removeItem("token");
       localStorage.removeItem("user");
-      document.cookie = "token=; Max-Age=0; path=/";
+      localStorage.removeItem("pendingVerificationEmail");
 
-      router.push("/");
+      document.cookie =
+        "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; samesite=lax";
+
+      window.location.href = "/";
     } catch (err) {
-      console.error(err);
-      alert("Server error");
+      console.error("Delete account error:", err);
+
+      setError(err?.message || "Unable to delete your account.");
     } finally {
       setDeleting(false);
       setShowDeleteModal(false);
     }
   };
 
-  useEffect(() => {
-    async function loadProfile() {
-      try {
-        const user = await getCurrentUser();
-        console.log(user);
-        setUser(user);
-        localStorage.setItem("user", JSON.stringify(user));
-      } catch (err) {
-        console.error(err);
-        router.push("/login");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadProfile();
-  }, [router]);
-
   if (loading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="h-12 w-12 rounded-full border-4 border-white/10 border-t-[#7C3BFF] animate-spin" />
-      </div>
+      <main className="flex min-h-screen items-center justify-center bg-black">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-white/10 border-t-[#7C3BFF]" />
+      </main>
     );
   }
 
-  if (!user) return null;
+  if (!user) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-black px-5 text-white">
+        <div className="w-full max-w-md rounded-3xl border border-red-500/20 bg-red-500/[0.06] p-7 text-center">
+          <CircleAlert className="mx-auto text-red-400" size={38} />
 
-  return (
-    <div className="min-h-screen bg-black text-white">
-      <div className="max-w-5xl mx-auto px-6 pt-24 md:pt-32 pb-32">
-        {/* HEADER */}
+          <h1 className="mt-5 text-xl font-semibold">Unable to load profile</h1>
 
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 mb-10">
-          <div className="flex items-center gap-6">
-            <div className="w-24 h-24 md:w-28 md:h-28 rounded-full overflow-hidden border border-white/10 bg-white/5">
-              {user.profileImage ? (
-                <img
-                  src={user.profileImage}
-                  alt={user.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-2xl md:text-4xl font-semibold text-white/40">
-                  {user.name.charAt(0).toUpperCase()}
-                </div>
-              )}
-            </div>
-
-            <div>
-              <h1 className="text-2xl md:text-4xl font-semibold">
-                {user.name}
-              </h1>
-
-              <p className="text-white/50 mt-2">{user.email}</p>
-
-              <span className="inline-block mt-4 px-3 py-1 rounded-full bg-[#7C3BFF]/20 border border-[#7C3BFF]/40 text-sm capitalize">
-                {user.role}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="mb-8 rounded-3xl bg-white/5 border border-white/10 overflow-hidden">
-          <button
-            onClick={() => router.push("/setup-account")}
-            className="w-full flex items-center justify-between px-6 py-5 hover:bg-white/5 transition"
-          >
-            <div>
-              <p className="font-medium">Edit Profile</p>
-              <p className="text-sm text-white/40">
-                Update your photo and personal details
-              </p>
-            </div>
-
-            <span className="text-white/40 text-xl">›</span>
-          </button>
-
-          <div className="border-t border-white/10" />
-
-          <button
-            onClick={() => router.push("/dashboard")}
-            className="w-full flex items-center justify-between px-6 py-5 hover:bg-white/5 transition"
-          >
-            <div>
-              <p className="font-medium">Dashboard</p>
-              <p className="text-sm text-white/40">
-                View bookings, orders and activity
-              </p>
-            </div>
-
-            <span className="text-white/40 text-xl">›</span>
-          </button>
-
-          <div className="border-t border-white/10" />
-
-          <button
-            onClick={logout}
-            className="w-full flex items-center justify-between px-6 py-5 hover:bg-red-500/10 transition text-red-400"
-          >
-            <div>
-              <p className="font-medium">Logout</p>
-              <p className="text-sm text-red-300/70">
-                Sign out of your account
-              </p>
-            </div>
-
-            <span className="text-xl">›</span>
-          </button>
-        </div>
-
-        {/* INFO GRID */}
-
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="rounded-2xl bg-white/5 border border-white/10 p-6">
-            <p className="text-white/40 text-sm mb-2">Phone Number</p>
-
-            <p className="text-lg">{user.phone || "Not provided"}</p>
-          </div>
-
-          <div className="rounded-2xl bg-white/5 border border-white/10 p-6">
-            <p className="text-white/40 text-sm mb-2">Location</p>
-
-            <p className="text-lg">{user.location || "Not provided"}</p>
-          </div>
-
-          <div className="rounded-2xl bg-white/5 border border-white/10 p-6 md:col-span-2">
-            <p className="text-white/40 text-sm mb-2">Bio</p>
-
-            <p className="leading-7 text-white/80">
-              {user.bio || "No bio added yet."}
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-white/5 border border-white/10 p-6">
-            <p className="text-white/40 text-sm mb-2">Member Since</p>
-
-            <p>
-              {new Date(user.createdAt).toLocaleDateString("en-NG", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-white/5 border border-white/10 p-6">
-            <p className="text-white/40 text-sm mb-2">Account Status</p>
-
-            <span
-              className={`inline-flex items-center px-3 py-1 rounded-full text-sm ${
-                user.profileCompleted
-                  ? "bg-green-500/20 text-green-400"
-                  : "bg-yellow-500/20 text-yellow-400"
-              }`}
-            >
-              {user.profileCompleted ? "Profile Completed" : "Setup Required"}
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-12 border-t border-white/10 pt-8">
-          <p className="text-sm uppercase tracking-wider text-red-400 mb-5">
-            Danger Zone
+          <p className="mt-3 text-sm leading-6 text-white/50">
+            {error || "Your account details could not be retrieved."}
           </p>
 
-          <div className=" rounded-3xl border border-red-500/20 bg-red-500/5 p-6">
-            <h3 className="text-lg font-semibold text-red-400">
-              Delete Account
-            </h3>
+          <button
+            type="button"
+            onClick={loadProfile}
+            className="mt-6 h-11 rounded-xl bg-white px-5 text-sm font-semibold text-black"
+          >
+            Try again
+          </button>
+        </div>
+      </main>
+    );
+  }
 
-            <p className="text-sm text-white/50 mt-2 mb-6">
-              Permanently delete your Demand Point account, profile, bookings,
-              products and all associated data. This action cannot be undone.
+  const firstName = user.name?.split(" ")[0] || "User";
+
+  const memberSince = user.createdAt
+    ? new Date(user.createdAt).toLocaleDateString("en-NG", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+    : "Unavailable";
+
+  const dashboardPath =
+    user.role === "artisan"
+      ? "/artisan/dashboard"
+      : user.role === "admin"
+        ? "/admin/dashboard"
+        : "/dashboard/client";
+
+  return (
+    <main className="relative min-h-screen overflow-hidden bg-black text-white">
+      {/* Background */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(124,58,255,0.14),transparent_42%)]" />
+
+      <div className="pointer-events-none absolute -left-40 top-72 h-96 w-96 rounded-full bg-[#6100FF]/10 blur-3xl" />
+
+      <div className="relative mx-auto w-full max-w-7xl px-5 pb-32 pt-28 sm:px-6 lg:px-8">
+        {/* Header */}
+        <header className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="mb-3 text-sm font-medium text-[#A98CFF]">
+              Account settings
             </p>
+
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Your profile
+            </h1>
+
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white/45 sm:text-base">
+              Manage your personal information, account preferences, and
+              security options.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => router.push("/settings?section=personal")}
+            className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#7C3BFF] px-5 text-sm font-semibold transition hover:bg-[#6A2EE6]"
+          >
+            <Pencil size={17} />
+            Edit profile
+          </button>
+        </header>
+
+        {error && (
+          <div className="mb-7 flex items-start justify-between gap-4 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            <div className="flex items-start gap-3">
+              <CircleAlert className="mt-0.5 shrink-0" size={18} />
+              <span>{error}</span>
+            </div>
 
             <button
-              onClick={() => setShowDeleteModal(true)}
-              className="cursor-pointer w-full rounded-xl bg-red-600 hover:bg-red-700 py-3 font-medium transition"
+              type="button"
+              onClick={() => setError("")}
+              className="shrink-0 text-red-300/60 transition hover:text-red-200"
+              aria-label="Dismiss error"
             >
-              Delete My Account
+              <X size={17} />
             </button>
           </div>
+        )}
+
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+          {/* Main profile content */}
+          <div className="space-y-8">
+            {/* Profile hero */}
+            <section className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.035]">
+              <div className="relative h-32 bg-[linear-gradient(120deg,rgba(97,0,255,0.75),rgba(124,59,255,0.15),transparent)]">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_40%)]" />
+              </div>
+
+              <div className="relative px-5 pb-7 sm:px-8">
+                <div className="-mt-14 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
+                    <div className="h-28 w-28 shrink-0 overflow-hidden rounded-3xl border-4 border-[#080808] bg-zinc-900">
+                      {user.profileImage ? (
+                        <img
+                          src={user.profileImage}
+                          alt={user.name || "Profile"}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-4xl font-semibold text-white/30">
+                          {firstName.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="pb-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-2xl font-semibold sm:text-3xl">
+                          {user.name}
+                        </h2>
+
+                        {user.isVerified && (
+                          <BadgeCheck
+                            size={22}
+                            className="text-blue-400"
+                            aria-label="Verified account"
+                          />
+                        )}
+                      </div>
+
+                      <p className="mt-2 text-sm text-white/45">{user.email}</p>
+
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <span className="rounded-full border border-[#7C3BFF]/25 bg-[#7C3BFF]/10 px-3 py-1.5 text-xs capitalize text-[#B59AFF]">
+                          {user.role || "User"}
+                        </span>
+
+                        <span
+                          className={`rounded-full border px-3 py-1.5 text-xs ${
+                            user.profileCompleted
+                              ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
+                              : "border-amber-500/20 bg-amber-500/10 text-amber-300"
+                          }`}
+                        >
+                          {user.profileCompleted
+                            ? "Profile completed"
+                            : "Setup required"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Account summary */}
+            <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <SummaryCard
+                icon={CalendarDays}
+                label="Member since"
+                value={memberSince}
+              />
+
+              <SummaryCard
+                icon={ShieldCheck}
+                label="Verification"
+                value={user.isVerified ? "Verified" : "Not verified"}
+                accent={user.isVerified ? "green" : "amber"}
+              />
+
+              <SummaryCard
+                icon={UserRound}
+                label="Account type"
+                value={user.role || "User"}
+                accent="purple"
+              />
+
+              <SummaryCard
+                icon={CheckCircleStatusIcon}
+                label="Profile status"
+                value={user.profileCompleted ? "Complete" : "Incomplete"}
+                accent={user.profileCompleted ? "green" : "amber"}
+              />
+            </section>
+
+            {/* Personal information */}
+            <section className="rounded-3xl border border-white/10 bg-white/[0.035] p-5 sm:p-7">
+              <div className="mb-7">
+                <h2 className="text-xl font-semibold">Personal information</h2>
+
+                <p className="mt-2 text-sm text-white/40">
+                  Details used to personalise your DemandPoint experience.
+                </p>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <ProfileDetail
+                  icon={UserRound}
+                  label="Full name"
+                  value={user.name}
+                />
+
+                <ProfileDetail
+                  icon={Mail}
+                  label="Email address"
+                  value={user.email}
+                  preserveCase
+                />
+
+                <ProfileDetail
+                  icon={Phone}
+                  label="Phone number"
+                  value={user.phone}
+                  preserveCase
+                />
+
+                <ProfileDetail
+                  icon={MapPin}
+                  label="Location"
+                  value={user.location}
+                  preserveCase
+                />
+              </div>
+
+              <div className="mt-4 rounded-2xl border border-white/10 bg-black/30 p-5">
+                <p className="text-xs text-white/35">About</p>
+
+                <p className="mt-3 text-sm leading-7 text-white/65">
+                  {user.bio || "No bio has been added yet."}
+                </p>
+              </div>
+            </section>
+          </div>
+
+          {/* Sidebar */}
+          <aside className="space-y-8">
+            {/* Quick actions */}
+            <section>
+              <div className="mb-4">
+                <h2 className="text-xl font-semibold">Quick actions</h2>
+
+                <p className="mt-1 text-sm text-white/35">
+                  Access common account options.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <ProfileAction
+                  icon={Pencil}
+                  title="Edit profile"
+                  description="Update your photo and personal details."
+                  onClick={() => router.push("/settings")}
+                />
+
+                <ProfileAction
+                  icon={LayoutDashboard}
+                  title="Dashboard"
+                  description="Return to your account workspace."
+                  onClick={() => router.push(dashboardPath)}
+                />
+
+                {user.role === "client" && (
+                  <ProfileAction
+                    icon={CalendarDays}
+                    title="My bookings"
+                    description="View and manage service requests."
+                    onClick={() => router.push("/bookings")}
+                  />
+                )}
+
+                <ProfileAction
+                  icon={ShoppingBag}
+                  title="Marketplace"
+                  description="Browse products and marketplace listings."
+                  onClick={() => router.push("/marketplace")}
+                />
+
+                <ProfileAction
+                  icon={LogOut}
+                  title="Logout"
+                  description="Securely sign out of your account."
+                  onClick={logout}
+                  danger
+                />
+              </div>
+            </section>
+
+            {/* Danger zone */}
+            <section>
+              <p className="mb-4 text-sm font-medium uppercase tracking-[0.18em] text-red-400">
+                Danger zone
+              </p>
+
+              <div className="rounded-3xl border border-red-500/20 bg-red-500/[0.05] p-5">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-red-500/10 text-red-400">
+                  <Trash2 size={20} />
+                </div>
+
+                <h3 className="mt-5 text-lg font-semibold text-red-300">
+                  Delete account
+                </h3>
+
+                <p className="mt-2 text-sm leading-6 text-white/45">
+                  Permanently remove your account, profile, bookings, portfolio,
+                  and associated data.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteModal(true)}
+                  className="mt-5 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-red-600 text-sm font-semibold transition hover:bg-red-700"
+                >
+                  <Trash2 size={17} />
+                  Delete my account
+                </button>
+              </div>
+            </section>
+          </aside>
         </div>
       </div>
+
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-6">
-          <div className="w-full max-w-md rounded-3xl border border-white/10 bg-zinc-900/90 backdrop-blur-xl p-8 shadow-2xl">
-            <h2 className="text-2xl font-semibold text-white">
-              Delete Account?
-            </h2>
-
-            <p className="mt-4 text-white/60 leading-7">
-              This will permanently remove your account, profile, bookings,
-              artisan profile, products and every piece of data associated with
-              your account.
-            </p>
-
-            <p className="mt-3 text-red-400 text-sm">
-              This action cannot be undone.
-            </p>
-
-            <div className="mt-8 flex gap-3">
-              <button
-                onClick={() => setShowDeleteModal(false)}
-                disabled={deleting}
-                className="cursor-pointer flex-1 rounded-xl border border-white/10 py-3 hover:bg-white/5 transition"
-              >
-                Cancel
-              </button>
-
-              <button
-                onClick={handleDeleteAccount}
-                disabled={deleting}
-                className="cursor-pointer flex-1 rounded-xl bg-red-600 hover:bg-red-700 py-3 font-medium transition flex items-center justify-center"
-              >
-                {deleting ? (
-                  <div className="h-5 w-5 rounded-full border-2 border-white/20 border-t-white animate-spin" />
-                ) : (
-                  "Delete"
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
+        <DeleteAccountModal
+          deleting={deleting}
+          onClose={() => {
+            if (!deleting) {
+              setShowDeleteModal(false);
+            }
+          }}
+          onConfirm={handleDeleteAccount}
+        />
       )}
+    </main>
+  );
+}
+
+function SummaryCard({ icon: Icon, label, value, accent = "neutral" }) {
+  const styles = {
+    neutral: "border-white/10 bg-white/[0.035] text-white/70",
+    green: "border-emerald-500/20 bg-emerald-500/[0.07] text-emerald-300",
+    amber: "border-amber-500/20 bg-amber-500/[0.07] text-amber-300",
+    purple: "border-[#7C3BFF]/20 bg-[#7C3BFF]/10 text-[#B59AFF]",
+  };
+
+  return (
+    <div className={`rounded-2xl border p-5 ${styles[accent]}`}>
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5">
+        <Icon size={19} />
+      </div>
+
+      <p className="mt-5 text-xs text-white/35">{label}</p>
+
+      <p className="mt-2 line-clamp-2 text-sm font-semibold capitalize text-white">
+        {value || "Unavailable"}
+      </p>
     </div>
   );
+}
+
+function ProfileDetail({ icon: Icon, label, value, preserveCase = false }) {
+  return (
+    <div className="flex items-start gap-3 rounded-2xl border border-white/10 bg-black/30 p-4">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-white/35">
+        <Icon size={18} />
+      </div>
+
+      <div className="min-w-0">
+        <p className="text-xs text-white/35">{label}</p>
+
+        <p
+          className={`mt-2 break-words text-sm font-medium text-white/75 ${
+            preserveCase ? "" : "capitalize"
+          }`}
+        >
+          {value || "Not provided"}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function ProfileAction({
+  icon: Icon,
+  title,
+  description,
+  onClick,
+  danger = false,
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`group flex w-full cursor-pointer items-center gap-4 rounded-2xl border p-4 text-left transition ${
+        danger
+          ? "border-red-500/15 bg-red-500/[0.05] hover:border-red-500/25 hover:bg-red-500/10"
+          : "border-white/10 bg-white/[0.035] hover:border-[#7C3BFF]/30 hover:bg-white/[0.055]"
+      }`}
+    >
+      <div
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+          danger
+            ? "bg-red-500/10 text-red-300"
+            : "bg-[#7C3BFF]/10 text-[#A98CFF]"
+        }`}
+      >
+        <Icon size={20} />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <p className={`font-medium ${danger ? "text-red-300" : "text-white"}`}>
+          {title}
+        </p>
+
+        <p
+          className={`mt-1 text-sm leading-5 ${
+            danger ? "text-red-300/50" : "text-white/35"
+          }`}
+        >
+          {description}
+        </p>
+      </div>
+
+      <ChevronRight
+        size={18}
+        className={`shrink-0 transition group-hover:translate-x-0.5 ${
+          danger ? "text-red-300/30" : "text-white/20"
+        }`}
+      />
+    </button>
+  );
+}
+
+function DeleteAccountModal({ deleting, onClose, onConfirm }) {
+  return (
+    <div className="fixed inset-0 z-[400] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#111111] p-6 shadow-2xl sm:p-8">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-red-500/20 bg-red-500/10 text-red-400">
+            <Trash2 size={25} />
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={deleting}
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/5 text-white/45 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+            aria-label="Close delete account modal"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <h2 className="mt-6 text-2xl font-semibold">Delete your account?</h2>
+
+        <p className="mt-4 text-sm leading-7 text-white/55">
+          This will permanently remove your DemandPoint account, profile,
+          bookings, portfolio items, orders, and associated information.
+        </p>
+
+        <div className="mt-5 rounded-2xl border border-red-500/15 bg-red-500/[0.06] px-4 py-3 text-sm text-red-300">
+          This action cannot be undone.
+        </div>
+
+        <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={deleting}
+            className="h-12 flex-1 cursor-pointer rounded-2xl border border-white/10 bg-white/5 font-medium text-white/70 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={deleting}
+            className="flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-red-600 font-semibold transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {deleting ? (
+              <>
+                <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                Deleting...
+              </>
+            ) : (
+              <>
+                <Trash2 size={17} />
+                Delete permanently
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CheckCircleStatusIcon(props) {
+  return <ShieldCheck {...props} />;
 }
