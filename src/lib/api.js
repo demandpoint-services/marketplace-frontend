@@ -1,3 +1,5 @@
+import { apiClient, dispatchNotificationsChanged } from "@/lib/apiClient";
+
 export const API_URL =
   process.env.NODE_ENV === "production"
     ? "https://marketplace-backend-wjy0.onrender.com/api"
@@ -165,4 +167,87 @@ export async function resendVerification(body) {
   });
 
   return res.json();
+}
+
+export async function getNotifications({
+  category = "all",
+  status = "all",
+  page = 1,
+  limit = 20,
+} = {}) {
+  const params = new URLSearchParams({
+    category,
+    status,
+    page: String(page),
+    limit: String(limit),
+  });
+
+  return apiClient(`${API_URL}/notifications?${params.toString()}`);
+}
+
+export async function getUnreadNotificationCount() {
+  const token =
+    typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
+  if (!token) {
+    return {
+      unreadCount: 0,
+    };
+  }
+
+  return apiClient(`${API_URL}/notifications/unread-count`);
+}
+
+export async function markNotificationAsRead(notificationId) {
+  const data = await apiClient(
+    `${API_URL}/notifications/${notificationId}/read`,
+    {
+      method: "PATCH",
+    },
+  );
+
+  dispatchNotificationsChanged();
+
+  return data;
+}
+
+export async function markAllNotificationsAsRead() {
+  const data = await apiClient(`${API_URL}/notifications/read-all`, {
+    method: "PATCH",
+  });
+
+  dispatchNotificationsChanged();
+
+  return data;
+}
+
+export async function deleteNotification(notificationId) {
+  const data = await apiClient(`${API_URL}/notifications/${notificationId}`, {
+    method: "DELETE",
+  });
+
+  dispatchNotificationsChanged();
+
+  return data;
+}
+
+export async function clearReadNotifications() {
+  const data = await apiClient(`${API_URL}/notifications/read`, {
+    method: "DELETE",
+  });
+
+  dispatchNotificationsChanged();
+
+  return data;
+}
+
+export async function getNotificationPreferences() {
+  return apiClient(`${API_URL}/notifications/preferences/me`);
+}
+
+export async function updateNotificationPreferences(updates) {
+  return apiClient(`${API_URL}/notifications/preferences/me`, {
+    method: "PUT",
+    body: updates,
+  });
 }

@@ -30,21 +30,33 @@ export default function SetupAccount() {
   useEffect(() => {
     async function loadProfile() {
       try {
-        const currentUser = await getCurrentUser();
+        const user = await getCurrentUser();
 
-        if (!currentUser) {
+        if (!user) {
           router.replace("/login");
           return;
         }
 
-        if (currentUser.profileCompleted) {
-          if (currentUser.role === "artisan") {
-            router.replace("/artisan/dashboard");
+        localStorage.setItem("user", JSON.stringify(user));
+
+        // Unverified users must verify first 
+        if (user.isVerified !== true) {
+          localStorage.setItem("pendingVerificationEmail", user.email);
+          router.replace("/verify-email");
+          return;
+        }
+
+        localStorage.removeItem("pendingVerificationEmail");
+
+        // Prevent completed users from repeating setup
+        if (user.profileCompleted) {
+          if (user.role === "admin") {
+            router.replace("/admin/dashboard");
             return;
           }
 
-          if (currentUser.role === "admin") {
-            router.replace("/admin/dashboard");
+          if (user.role === "artisan") {
+            router.replace("/artisan/dashboard");
             return;
           }
 
@@ -52,22 +64,21 @@ export default function SetupAccount() {
           return;
         }
 
+        setRoleLocked(Boolean(user.role));
+
         setForm({
-          role: currentUser.role || "",
-          phone: currentUser.phone || "",
-          location: currentUser.location || "",
-          bio: currentUser.bio || "",
-          profileImage: currentUser.profileImage || "",
+          role: user.role || "",
+          phone: user.phone || "",
+          location: user.location || "",
+          bio: user.bio || "",
+          profileImage: user.profileImage || "",
           category: "",
         });
 
-        setPreview(currentUser.profileImage || "");
-        setRoleLocked(Boolean(currentUser.role));
-      } catch (error) {
-        console.error("Setup account loading error:", error);
+        setPreview(user.profileImage || "");
+      } catch (err) {
+        console.error("Unable to load account:", err);
         router.replace("/login");
-      } finally {
-        setPageLoading(false);
       }
     }
 

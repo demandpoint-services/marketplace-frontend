@@ -14,6 +14,7 @@ import {
 import { usePathname } from "next/navigation";
 import { API_URL } from "@/lib/api";
 import { getCurrentUser } from "@/lib/api";
+import useNotificationCount from "@/hooks/useNotificationCount";
 
 const API = API_URL;
 
@@ -92,6 +93,10 @@ export default function Navbar() {
     mid: "bg-white/5 backdrop-blur-md ",
     scrolled: "bg-black/80 backdrop-blur-lg",
   };
+
+  const { unreadCount } = useNotificationCount({
+    enabled: Boolean(user),
+  });
 
   return (
     <>
@@ -269,6 +274,15 @@ export default function Navbar() {
               ) : (
                 <>
                   <Link
+                    href="/notifications"
+                    className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition hover:bg-white/10 hover:text-white"
+                    aria-label="Notifications"
+                  >
+                    <Bell size={18} />
+
+                    <NotificationBadge count={unreadCount} />
+                  </Link>
+                  <Link
                     href="/dashboard"
                     className="text-white px-4 py-1.5 rounded-2xl text-sm font-semibold hover:text-white/80"
                   >
@@ -338,11 +352,11 @@ export default function Navbar() {
             {/* Notification */}
             <Link
               href={user ? "/notifications" : "/login"}
-              className="relative h-11 w-11 rounded-full flex items-center justify-center active:scale-95 transition-transform duration-150"
+              className="relative flex h-11 w-11 items-center justify-center rounded-full transition-transform duration-150 active:scale-95"
             >
               <Bell size={20} />
 
-              {/* <span className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-red-500" /> */}
+              <NotificationBadge count={unreadCount} />
             </Link>
           </div>
         </div>
@@ -453,16 +467,15 @@ export default function Navbar() {
             className="flex-1 flex flex-col items-center gap-1 active:scale-95 transition-transform duration-150"
           >
             <div
-              className={`relative h-11 w-11 rounded-full flex items-center justify-center transition-all duration-300 ${
+              className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ${
                 pathname.startsWith("/notifications")
-                  ? "bg-[#6100FF] text-white scale-110 shadow-[0_0_25px_rgba(97,0,255,.45)]"
+                  ? "scale-110 bg-[#6100FF] text-white shadow-[0_0_25px_rgba(97,0,255,.45)]"
                   : "text-gray-400"
               }`}
             >
               <Bell size={20} />
 
-              {/* Notification Badge */}
-              <span className="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full bg-red-500 border border-black" />
+              <NotificationBadge count={unreadCount} />
             </div>
 
             <span
@@ -503,5 +516,15 @@ export default function Navbar() {
         </div>
       </div>
     </>
+  );
+}
+
+function NotificationBadge({ count }) {
+  if (!count) return null;
+
+  return (
+    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-black bg-red-500 px-1 text-[10px] font-bold text-white">
+      {count > 99 ? "99+" : count}
+    </span>
   );
 }

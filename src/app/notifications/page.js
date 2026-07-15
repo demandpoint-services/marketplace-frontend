@@ -1,242 +1,1121 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { useRouter } from "next/navigation";
+
+import {
+  Bell,
+  CalendarCheck2,
+  CheckCheck,
+  CheckCircle2,
+  ChevronRight,
+  CircleAlert,
+  Clock3,
+  CreditCard,
+  Inbox,
+  LoaderCircle,
+  MailCheck,
+  MessageSquareText,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Trash2,
+  X,
+  XCircle,
+} from "lucide-react";
+
+import {
+  clearReadNotifications,
+  deleteNotification,
+  getNotifications,
+  markAllNotificationsAsRead,
+  markNotificationAsRead,
+} from "@/lib/api";
+
+const PAGE_LIMIT = 20;
+
+const categoryFilters = [
+  {
+    id: "all",
+    label: "All",
+  },
+  {
+    id: "booking",
+    label: "Bookings",
+  },
+  {
+    id: "message",
+    label: "Messages",
+  },
+  {
+    id: "payment",
+    label: "Payments",
+  },
+  {
+    id: "security",
+    label: "Security",
+  },
+  {
+    id: "review",
+    label: "Reviews",
+  },
+  {
+    id: "system",
+    label: "System",
+  },
+];
+
+const statusFilters = [
+  {
+    id: "all",
+    label: "All",
+  },
+  {
+    id: "unread",
+    label: "Unread",
+  },
+  {
+    id: "read",
+    label: "Read",
+  },
+];
+
+const notificationStyles = {
+  BOOKING_CREATED: {
+    icon: CalendarCheck2,
+    className: "border-amber-500/20 bg-amber-500/10 text-amber-300",
+  },
+
+  BOOKING_ACCEPTED: {
+    icon: CheckCircle2,
+    className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
+  },
+
+  BOOKING_DECLINED: {
+    icon: XCircle,
+    className: "border-red-500/20 bg-red-500/10 text-red-300",
+  },
+
+  BOOKING_CANCELLED: {
+    icon: XCircle,
+    className: "border-red-500/20 bg-red-500/10 text-red-300",
+  },
+
+  BOOKING_COMPLETED: {
+    icon: CheckCheck,
+    className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
+  },
+
+  BOOKING_REMINDER: {
+    icon: Clock3,
+    className: "border-blue-500/20 bg-blue-500/10 text-blue-300",
+  },
+
+  MESSAGE_RECEIVED: {
+    icon: MessageSquareText,
+    className: "border-blue-500/20 bg-blue-500/10 text-blue-300",
+  },
+
+  PAYMENT_SUCCESS: {
+    icon: CreditCard,
+    className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
+  },
+
+  PAYMENT_FAILED: {
+    icon: CreditCard,
+    className: "border-red-500/20 bg-red-500/10 text-red-300",
+  },
+
+  REFUND_PROCESSED: {
+    icon: CreditCard,
+    className: "border-purple-500/20 bg-purple-500/10 text-purple-300",
+  },
+
+  PASSWORD_CHANGED: {
+    icon: ShieldCheck,
+    className: "border-purple-500/20 bg-purple-500/10 text-purple-300",
+  },
+
+  EMAIL_CHANGED: {
+    icon: MailCheck,
+    className: "border-purple-500/20 bg-purple-500/10 text-purple-300",
+  },
+
+  PROFILE_UPDATED: {
+    icon: ShieldCheck,
+    className: "border-purple-500/20 bg-purple-500/10 text-purple-300",
+  },
+
+  LOGIN_DETECTED: {
+    icon: ShieldCheck,
+    className: "border-orange-500/20 bg-orange-500/10 text-orange-300",
+  },
+
+  EMAIL_VERIFIED: {
+    icon: MailCheck,
+    className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
+  },
+
+  NEW_REVIEW: {
+    icon: Star,
+    className: "border-amber-500/20 bg-amber-500/10 text-amber-300",
+  },
+
+  NEW_RATING: {
+    icon: Star,
+    className: "border-amber-500/20 bg-amber-500/10 text-amber-300",
+  },
+
+  SYSTEM: {
+    icon: Sparkles,
+    className: "border-[#7C3BFF]/25 bg-[#7C3BFF]/10 text-[#B59AFF]",
+  },
+
+  PROMOTION: {
+    icon: Sparkles,
+    className: "border-pink-500/20 bg-pink-500/10 text-pink-300",
+  },
+};
+
+function dispatchNotificationChanged() {
+  window.dispatchEvent(new Event("notifications:changed"));
+}
+
+function formatRelativeTime(value) {
+  if (!value) {
+    return "";
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  const differenceInSeconds = Math.floor((Date.now() - date.getTime()) / 1000);
+
+  if (differenceInSeconds < 10) {
+    return "Just now";
+  }
+
+  if (differenceInSeconds < 60) {
+    return `${differenceInSeconds}s ago`;
+  }
+
+  const differenceInMinutes = Math.floor(differenceInSeconds / 60);
+
+  if (differenceInMinutes < 60) {
+    return `${differenceInMinutes}m ago`;
+  }
+
+  const differenceInHours = Math.floor(differenceInMinutes / 60);
+
+  if (differenceInHours < 24) {
+    return `${differenceInHours}h ago`;
+  }
+
+  const differenceInDays = Math.floor(differenceInHours / 24);
+
+  if (differenceInDays === 1) {
+    return "Yesterday";
+  }
+
+  if (differenceInDays < 7) {
+    return `${differenceInDays} days ago`;
+  }
+
+  return date.toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "short",
+    year:
+      date.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined,
+  });
+}
+
+function getDateGroup(value) {
+  const date = new Date(value);
+  const today = new Date();
+
+  const startOfToday = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  );
+
+  const startOfNotificationDay = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+  );
+
+  const differenceInDays = Math.floor(
+    (startOfToday - startOfNotificationDay) / (1000 * 60 * 60 * 24),
+  );
+
+  if (differenceInDays === 0) {
+    return "Today";
+  }
+
+  if (differenceInDays === 1) {
+    return "Yesterday";
+  }
+
+  if (differenceInDays < 7) {
+    return "Earlier this week";
+  }
+
+  if (
+    date.getMonth() === today.getMonth() &&
+    date.getFullYear() === today.getFullYear()
+  ) {
+    return "Earlier this month";
+  }
+
+  return date.toLocaleDateString("en-NG", {
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function groupNotifications(notifications) {
+  return notifications.reduce((groups, notification) => {
+    const groupName = getDateGroup(notification.createdAt);
+
+    if (!groups[groupName]) {
+      groups[groupName] = [];
+    }
+
+    groups[groupName].push(notification);
+
+    return groups;
+  }, {});
+}
 
 export default function NotificationsPage() {
+  const router = useRouter();
+  const loadMoreRef = useRef(null);
+
+  const [notifications, setNotifications] = useState([]);
   const [selectedNotification, setSelectedNotification] = useState(null);
 
-  // Temporary dummy data
-  // Later this will come from GET /notifications/my
-  const notifications = [
-    {
-      _id: "1",
-      title: "Booking Accepted",
-      message:
-        "John Plumbing has accepted your booking request. The artisan will arrive on your selected date and time.",
-      type: "accepted",
-      time: "2 hours ago",
-      read: false,
-    },
-    {
-      _id: "2",
-      title: "Booking Pending",
-      message:
-        "Your booking request has been sent successfully and is awaiting the artisan's response.",
-      type: "pending",
-      time: "Yesterday",
-      read: true,
-    },
-    {
-      _id: "3",
-      title: "Artisan On The Way",
-      message: "Your artisan is currently on the way to your location.",
-      type: "travel",
-      time: "3 days ago",
-      read: true,
-    },
-    {
-      _id: "4",
-      title: "Booking Completed",
-      message:
-        "Your booking has been completed successfully. Please consider leaving a review.",
-      type: "completed",
-      time: "Last week",
-      read: true,
-    },
-  ];
+  const [category, setCategory] = useState("all");
+  const [status, setStatus] = useState("all");
 
-  const getBadge = (type) => {
-    switch (type) {
-      case "accepted":
-        return "bg-blue-500/10 text-blue-300 border-blue-500/20";
-      case "completed":
-        return "bg-green-500/10 text-green-400 border-green-500/20";
-      case "pending":
-        return "bg-yellow-500/10 text-yellow-300 border-yellow-500/20";
-      case "travel":
-        return "bg-purple-500/10 text-purple-300 border-purple-500/20";
-      default:
-        return "bg-white/10 text-white/60 border-white/10";
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pages: 1,
+    total: 0,
+  });
+
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const [markingAll, setMarkingAll] = useState(false);
+  const [clearingRead, setClearingRead] = useState(false);
+  const [deletingId, setDeletingId] = useState("");
+
+  const [error, setError] = useState("");
+
+  const loadNotifications = useCallback(
+    async ({ requestedPage = 1, append = false, silent = false } = {}) => {
+      if (!silent) {
+        if (append) {
+          setLoadingMore(true);
+        } else {
+          setLoading(true);
+        }
+      }
+
+      setError("");
+
+      try {
+        const data = await getNotifications({
+          category,
+          status,
+          page: requestedPage,
+          limit: PAGE_LIMIT,
+        });
+
+        const incomingNotifications = Array.isArray(data?.notifications)
+          ? data.notifications
+          : [];
+
+        setNotifications((current) =>
+          append
+            ? [
+                ...current,
+                ...incomingNotifications.filter(
+                  (incoming) =>
+                    !current.some((item) => item._id === incoming._id),
+                ),
+              ]
+            : incomingNotifications,
+        );
+
+        setUnreadCount(Number(data?.unreadCount) || 0);
+
+        setPagination({
+          page: Number(data?.pagination?.page) || requestedPage,
+          pages: Number(data?.pagination?.pages) || 1,
+          total: Number(data?.pagination?.total) || 0,
+        });
+
+        setPage(requestedPage);
+      } catch (requestError) {
+        console.error("Load notifications error:", requestError);
+
+        if (requestError?.status === 401) {
+          router.replace("/login");
+          return;
+        }
+
+        setError(requestError?.message || "Unable to load your notifications.");
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+        setRefreshing(false);
+      }
+    },
+    [category, router, status],
+  );
+
+  useEffect(() => {
+    setPage(1);
+    setNotifications([]);
+
+    loadNotifications({
+      requestedPage: 1,
+    });
+  }, [category, status, loadNotifications]);
+
+  useEffect(() => {
+    const element = loadMoreRef.current;
+
+    if (!element) {
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const firstEntry = entries[0];
+
+        if (
+          !firstEntry.isIntersecting ||
+          loading ||
+          loadingMore ||
+          page >= pagination.pages
+        ) {
+          return;
+        }
+
+        loadNotifications({
+          requestedPage: page + 1,
+          append: true,
+        });
+      },
+      {
+        rootMargin: "200px",
+      },
+    );
+
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, [loadNotifications, loading, loadingMore, page, pagination.pages]);
+
+  const groupedNotifications = useMemo(
+    () => groupNotifications(notifications),
+    [notifications],
+  );
+
+  const handleRefresh = async () => {
+    if (refreshing) return;
+
+    setRefreshing(true);
+
+    await loadNotifications({
+      requestedPage: 1,
+      silent: true,
+    });
+  };
+
+  const handleOpenNotification = async (notification) => {
+    setSelectedNotification(notification);
+
+    if (notification.read) {
+      return;
+    }
+
+    setNotifications((current) =>
+      current.map((item) =>
+        item._id === notification._id
+          ? {
+              ...item,
+              read: true,
+              readAt: new Date().toISOString(),
+            }
+          : item,
+      ),
+    );
+
+    setSelectedNotification((current) =>
+      current
+        ? {
+            ...current,
+            read: true,
+            readAt: new Date().toISOString(),
+          }
+        : current,
+    );
+
+    setUnreadCount((current) => Math.max(current - 1, 0));
+
+    dispatchNotificationChanged();
+
+    try {
+      await markNotificationAsRead(notification._id);
+    } catch (requestError) {
+      console.error("Mark notification read error:", requestError);
+
+      setNotifications((current) =>
+        current.map((item) =>
+          item._id === notification._id
+            ? {
+                ...item,
+                read: false,
+                readAt: null,
+              }
+            : item,
+        ),
+      );
+
+      setUnreadCount((current) => current + 1);
+
+      setError(
+        requestError?.message || "Unable to mark the notification as read.",
+      );
+
+      dispatchNotificationChanged();
     }
   };
 
-  const getIcon = (type) => {
-    switch (type) {
-      case "accepted":
-        return "✅";
-      case "completed":
-        return "🎉";
-      case "pending":
-        return "⏳";
-      case "travel":
-        return "🚗";
-      default:
-        return "🔔";
+  const handleVisitAction = async (notification) => {
+    if (!notification) return;
+
+    if (!notification.read) {
+      await handleOpenNotification(notification);
+    }
+
+    setSelectedNotification(null);
+
+    if (notification.actionUrl) {
+      router.push(notification.actionUrl);
     }
   };
+
+  const handleMarkAllAsRead = async () => {
+    if (!unreadCount || markingAll) {
+      return;
+    }
+
+    const previousNotifications = notifications;
+    const previousUnreadCount = unreadCount;
+
+    setMarkingAll(true);
+    setError("");
+
+    setNotifications((current) =>
+      current.map((notification) => ({
+        ...notification,
+        read: true,
+        readAt: notification.readAt || new Date().toISOString(),
+      })),
+    );
+
+    setUnreadCount(0);
+
+    dispatchNotificationChanged();
+
+    try {
+      await markAllNotificationsAsRead();
+    } catch (requestError) {
+      setNotifications(previousNotifications);
+      setUnreadCount(previousUnreadCount);
+
+      setError(
+        requestError?.message || "Unable to mark all notifications as read.",
+      );
+
+      dispatchNotificationChanged();
+    } finally {
+      setMarkingAll(false);
+    }
+  };
+
+  const handleDeleteNotification = async (notificationId) => {
+    if (!notificationId || deletingId) {
+      return;
+    }
+
+    const notificationToDelete = notifications.find(
+      (item) => item._id === notificationId,
+    );
+
+    const previousNotifications = notifications;
+    const previousUnreadCount = unreadCount;
+
+    setDeletingId(notificationId);
+    setError("");
+
+    setNotifications((current) =>
+      current.filter((notification) => notification._id !== notificationId),
+    );
+
+    if (notificationToDelete && !notificationToDelete.read) {
+      setUnreadCount((current) => Math.max(current - 1, 0));
+    }
+
+    setSelectedNotification((current) =>
+      current?._id === notificationId ? null : current,
+    );
+
+    dispatchNotificationChanged();
+
+    try {
+      await deleteNotification(notificationId);
+    } catch (requestError) {
+      setNotifications(previousNotifications);
+      setUnreadCount(previousUnreadCount);
+
+      setError(requestError?.message || "Unable to remove the notification.");
+
+      dispatchNotificationChanged();
+    } finally {
+      setDeletingId("");
+    }
+  };
+
+  const handleClearRead = async () => {
+    if (clearingRead) {
+      return;
+    }
+
+    const readNotifications = notifications.filter(
+      (notification) => notification.read,
+    );
+
+    if (!readNotifications.length) {
+      return;
+    }
+
+    const previousNotifications = notifications;
+
+    setClearingRead(true);
+    setError("");
+
+    setNotifications((current) =>
+      current.filter((notification) => !notification.read),
+    );
+
+    try {
+      await clearReadNotifications();
+    } catch (requestError) {
+      setNotifications(previousNotifications);
+
+      setError(requestError?.message || "Unable to clear read notifications.");
+    } finally {
+      setClearingRead(false);
+    }
+  };
+
+  const hasReadNotifications = notifications.some(
+    (notification) => notification.read,
+  );
 
   return (
-    <div className="min-h-screen bg-black text-white relative overflow-hidden">
-      {/* Glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(124,58,255,.12),transparent_45%)]" />
+    <main className="relative min-h-screen overflow-hidden bg-black text-white">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(124,58,255,0.14),transparent_42%)]" />
 
-      <div className="relative max-w-6xl mx-auto px-6 py-16 pb-32">
-        {/* Header */}
-        <div className="mb-10 pt-12">
-          <h1 className="text-4xl md:text-5xl font-semibold">Notifications</h1>
+      <div className="pointer-events-none absolute -left-40 top-60 h-96 w-96 rounded-full bg-[#6100FF]/10 blur-3xl" />
 
-          <p className="text-white/50 mt-3 max-w-xl">
-            Stay updated with your bookings, artisan responses, payments and
-            important account activities.
-          </p>
-        </div>
-
-        {/* Notification List */}
-
-        <div className="space-y-4">
-          {notifications.map((notification) => (
-            <div
-              key={notification._id}
-              className={`
-              relative
-              overflow-hidden
-              rounded-2xl
-              border
-              transition-all
-              duration-300
-              cursor-pointer
-              hover:border-white/20
-              ${
-                notification.read
-                  ? "border-white/10 bg-white/5"
-                  : "border-[#6100FF]/30 bg-[#6100FF]/10"
-              }
-            `}
-            >
-              <div className="absolute inset-0 opacity-0 hover:opacity-100 transition bg-[radial-gradient(circle_at_top_left,rgba(124,58,255,.15),transparent_45%)]" />
-
-              <div className="relative p-6 flex items-center justify-between">
-                <div className="flex gap-5">
-                  <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-2xl shrink-0">
-                    {getIcon(notification.type)}
-                  </div>
-
-                  <div>
-                    <div className="flex items-center gap-3">
-                      <h2 className="font-semibold text-lg">
-                        {notification.title}
-                      </h2>
-
-                      {!notification.read && (
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#6100FF]" />
-                      )}
-                    </div>
-
-                    <p className="text-white/50 mt-2 line-clamp-2">
-                      {notification.message}
-                    </p>
-
-                    <button
-                      onClick={() => setSelectedNotification(notification)}
-                      className="mt-4 text-[#8B5CF6] hover:text-[#B794F4] text-sm cursor-pointer"
-                    >
-                      View Details
-                    </button>
-                  </div>
-                </div>
-
-                <div className="text-right">
-                  <span
-                    className={`text-xs px-3 py-1 rounded-full border ${getBadge(
-                      notification.type,
-                    )}`}
-                  >
-                    {notification.type}
-                  </span>
-
-                  <p className="text-xs text-white/40 mt-3">
-                    {notification.time}
-                  </p>
-                </div>
+      <div className="relative mx-auto w-full max-w-6xl px-5 pb-36 pt-28 sm:px-6 lg:px-8">
+        <header className="mb-8">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#7C3BFF]/20 bg-[#7C3BFF]/10 px-4 py-2 text-sm text-[#B59AFF]">
+                <Bell size={16} />
+                Account activity
               </div>
+
+              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                Notifications
+              </h1>
+
+              <p className="mt-3 max-w-xl text-sm leading-6 text-white/45 sm:text-base">
+                Stay informed about bookings, payments, security updates,
+                messages, and account activity.
+              </p>
             </div>
-          ))}
-        </div>
 
-        {/* Modal */}
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={handleRefresh}
+                disabled={refreshing}
+                className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 text-sm text-white/65 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <RefreshCw
+                  size={16}
+                  className={refreshing ? "animate-spin" : ""}
+                />
+                Refresh
+              </button>
 
-        {selectedNotification && (
-          <div className="fixed inset-0 z-[999] bg-black/70 backdrop-blur-md flex justify-center items-center p-5">
-            <div className="w-full max-w-xl rounded-3xl bg-[#101010] border border-white/10 overflow-hidden">
-              {/* Header */}
+              <button
+                type="button"
+                onClick={handleMarkAllAsRead}
+                disabled={!unreadCount || markingAll}
+                className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#7C3BFF] px-4 text-sm font-semibold transition hover:bg-[#6A2EE6] disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-white/40"
+              >
+                {markingAll ? (
+                  <LoaderCircle size={16} className="animate-spin" />
+                ) : (
+                  <CheckCheck size={16} />
+                )}
+                Mark all read
+              </button>
+            </div>
+          </div>
+        </header>
 
-              <div className="border-b border-white/10 p-6 flex justify-between">
-                <div>
-                  <p className="text-xs text-white/40 uppercase">
-                    Notification
-                  </p>
+        {error && (
+          <div className="mb-7 flex items-start justify-between gap-4 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            <div className="flex items-start gap-3">
+              <CircleAlert size={18} className="mt-0.5 shrink-0" />
 
-                  <h2 className="text-2xl font-semibold mt-2">
-                    {selectedNotification.title}
-                  </h2>
-                </div>
+              <span>{error}</span>
+            </div>
 
-                <button
-                  onClick={() => setSelectedNotification(null)}
-                  className="text-xl text-white/40 hover:text-white cursor-pointer"
-                >
-                  ✕
-                </button>
+            <button
+              type="button"
+              onClick={() => setError("")}
+              aria-label="Dismiss error"
+              className="shrink-0 text-red-300/60 transition hover:text-red-200"
+            >
+              <X size={17} />
+            </button>
+          </div>
+        )}
+
+        <section className="mb-8 rounded-3xl border border-white/10 bg-white/[0.035] p-4 backdrop-blur-xl sm:p-5">
+          <div className="flex flex-col gap-5">
+            <div className="flex items-center justify-between gap-5">
+              <div>
+                <p className="text-sm font-medium">Notification inbox</p>
+
+                <p className="mt-1 text-xs text-white/35">
+                  {unreadCount} unread · {pagination.total} total
+                </p>
               </div>
 
-              {/* Body */}
+              <button
+                type="button"
+                onClick={handleClearRead}
+                disabled={!hasReadNotifications || clearingRead}
+                className="inline-flex cursor-pointer items-center gap-2 text-sm text-white/40 transition hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                {clearingRead ? (
+                  <LoaderCircle size={15} className="animate-spin" />
+                ) : (
+                  <Trash2 size={15} />
+                )}
+                Clear read
+              </button>
+            </div>
 
-              <div className="p-6 space-y-6">
-                <div>
-                  <p className="text-white/40 text-sm">Received</p>
+            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+              {categoryFilters.map((filter) => {
+                const selected = category === filter.id;
 
-                  <p className="mt-2">{selectedNotification.time}</p>
-                </div>
-
-                <div>
-                  <p className="text-white/40 text-sm">Details</p>
-
-                  <p className="mt-2 leading-8 text-white/80">
-                    {selectedNotification.message}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl bg-white/5 border border-white/10 p-5 flex justify-between">
-                  <span className="text-white/40">Status</span>
-
-                  <span
-                    className={`px-3 py-1 rounded-full border ${getBadge(
-                      selectedNotification.type,
-                    )}`}
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    onClick={() => setCategory(filter.id)}
+                    className={`shrink-0 cursor-pointer rounded-full border px-4 py-2.5 text-sm transition ${
+                      selected
+                        ? "border-white bg-white text-black"
+                        : "border-white/10 bg-white/[0.035] text-white/45 hover:border-white/20 hover:text-white"
+                    }`}
                   >
-                    {selectedNotification.type}
-                  </span>
+                    {filter.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+              {statusFilters.map((filter) => {
+                const selected = status === filter.id;
+
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    onClick={() => setStatus(filter.id)}
+                    className={`shrink-0 cursor-pointer rounded-full border px-4 py-2 text-xs transition ${
+                      selected
+                        ? "border-[#7C3BFF]/40 bg-[#7C3BFF]/15 text-[#C5B2FF]"
+                        : "border-white/10 bg-black/20 text-white/40 hover:text-white"
+                    }`}
+                  >
+                    {filter.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {loading ? (
+          <NotificationsLoadingState />
+        ) : notifications.length === 0 ? (
+          <EmptyNotificationsState
+            filtered={category !== "all" || status !== "all"}
+            onReset={() => {
+              setCategory("all");
+              setStatus("all");
+            }}
+          />
+        ) : (
+          <div className="space-y-9">
+            {Object.entries(groupedNotifications).map(([groupName, items]) => (
+              <section key={groupName}>
+                <div className="mb-4 flex items-center gap-4">
+                  <h2 className="shrink-0 text-sm font-medium text-white/50">
+                    {groupName}
+                  </h2>
+
+                  <div className="h-px flex-1 bg-white/10" />
                 </div>
-              </div>
 
-              {/* Footer */}
+                <div className="space-y-3">
+                  {items.map((notification) => (
+                    <NotificationCard
+                      key={notification._id}
+                      notification={notification}
+                      deleting={deletingId === notification._id}
+                      onOpen={() => handleOpenNotification(notification)}
+                      onDelete={() =>
+                        handleDeleteNotification(notification._id)
+                      }
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
 
-              <div className="border-t border-white/10 p-6 flex gap-4">
-                <button
-                  onClick={() => setSelectedNotification(null)}
-                  className="flex-1 h-12 rounded-xl bg-white/10 hover:bg-white/15 transition cursor-pointer"
-                >
-                  Close
-                </button>
+            <div
+              ref={loadMoreRef}
+              className="flex min-h-16 items-center justify-center"
+            >
+              {loadingMore && (
+                <div className="flex items-center gap-3 text-sm text-white/40">
+                  <LoaderCircle size={18} className="animate-spin" />
+                  Loading more notifications...
+                </div>
+              )}
 
-                <button className="flex-1 h-12 rounded-xl bg-[#6100FF] hover:bg-[#5300d6] transition cursor-pointer">
-                  Mark as Read
-                </button>
-              </div>
+              {!loadingMore && page >= pagination.pages && (
+                <p className="text-sm text-white/25">
+                  You have reached the end.
+                </p>
+              )}
             </div>
           </div>
         )}
       </div>
+
+      <NotificationDetailsModal
+        notification={selectedNotification}
+        deleting={
+          selectedNotification ? deletingId === selectedNotification._id : false
+        }
+        onClose={() => setSelectedNotification(null)}
+        onDelete={() =>
+          selectedNotification &&
+          handleDeleteNotification(selectedNotification._id)
+        }
+        onVisit={() => handleVisitAction(selectedNotification)}
+      />
+    </main>
+  );
+}
+
+function NotificationCard({ notification, onOpen, onDelete, deleting }) {
+  const style =
+    notificationStyles[notification.type] || notificationStyles.SYSTEM;
+
+  const Icon = style.icon;
+
+  return (
+    <article
+      className={`group relative overflow-hidden rounded-2xl border transition ${
+        notification.read
+          ? "border-white/10 bg-white/[0.03]"
+          : "border-[#7C3BFF]/25 bg-[#7C3BFF]/[0.07]"
+      }`}
+    >
+      <div className="pointer-events-none absolute inset-0 opacity-0 transition group-hover:opacity-100 bg-[radial-gradient(circle_at_top_right,rgba(124,58,255,0.12),transparent_50%)]" />
+
+      <div className="relative flex items-start gap-4 p-4 sm:p-5">
+        <button
+          type="button"
+          onClick={onOpen}
+          className="flex min-w-0 flex-1 cursor-pointer items-start gap-4 text-left"
+        >
+          <div
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${style.className}`}
+          >
+            <Icon size={20} />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start gap-3">
+              <h3 className="min-w-0 flex-1 font-semibold">
+                {notification.title}
+              </h3>
+
+              {!notification.read && (
+                <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#7C3BFF]" />
+              )}
+            </div>
+
+            <p className="mt-2 line-clamp-2 text-sm leading-6 text-white/45">
+              {notification.message}
+            </p>
+
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-white/30">
+              <span className="capitalize">{notification.category}</span>
+
+              <span>•</span>
+
+              <span>{formatRelativeTime(notification.createdAt)}</span>
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={onDelete}
+          disabled={deleting}
+          aria-label={`Delete ${notification.title}`}
+          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-white/25 transition hover:bg-red-500/10 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {deleting ? (
+            <LoaderCircle size={17} className="animate-spin" />
+          ) : (
+            <Trash2 size={17} />
+          )}
+        </button>
+      </div>
+    </article>
+  );
+}
+
+function NotificationDetailsModal({
+  notification,
+  deleting,
+  onClose,
+  onDelete,
+  onVisit,
+}) {
+  if (!notification) {
+    return null;
+  }
+
+  const style =
+    notificationStyles[notification.type] || notificationStyles.SYSTEM;
+
+  const Icon = style.icon;
+
+  return (
+    <div
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="notification-title"
+    >
+      <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-white/10 bg-[#0D0D0D] shadow-2xl">
+        <header className="flex items-start justify-between gap-5 border-b border-white/10 p-5 sm:p-6">
+          <div className="flex min-w-0 items-start gap-4">
+            <div
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${style.className}`}
+            >
+              <Icon size={21} />
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-xs uppercase tracking-[0.16em] text-white/30">
+                {notification.category}
+              </p>
+
+              <h2
+                id="notification-title"
+                className="mt-2 text-xl font-semibold"
+              >
+                {notification.title}
+              </h2>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-white/35 transition hover:bg-white/5 hover:text-white"
+            aria-label="Close notification"
+          >
+            <X size={19} />
+          </button>
+        </header>
+
+        <div className="p-5 sm:p-6">
+          <p className="text-sm leading-7 text-white/65">
+            {notification.message}
+          </p>
+
+          <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
+            <div className="flex items-center justify-between gap-5">
+              <span className="text-sm text-white/35">Received</span>
+
+              <span className="text-right text-sm text-white/70">
+                {new Date(notification.createdAt).toLocaleString("en-NG", {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                  hour: "numeric",
+                  minute: "2-digit",
+                  hour12: true,
+                })}
+              </span>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between gap-5 border-t border-white/10 pt-4">
+              <span className="text-sm text-white/35">Status</span>
+
+              <span
+                className={`rounded-full border px-3 py-1 text-xs ${
+                  notification.read
+                    ? "border-white/10 bg-white/5 text-white/45"
+                    : "border-[#7C3BFF]/30 bg-[#7C3BFF]/10 text-[#B59AFF]"
+                }`}
+              >
+                {notification.read ? "Read" : "Unread"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <footer className="flex flex-col-reverse gap-3 border-t border-white/10 p-5 sm:flex-row sm:p-6">
+          <button
+            type="button"
+            onClick={onDelete}
+            disabled={deleting}
+            className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-500/[0.07] text-sm font-medium text-red-300 transition hover:bg-red-500/15 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {deleting ? (
+              <LoaderCircle size={17} className="animate-spin" />
+            ) : (
+              <Trash2 size={17} />
+            )}
+            Delete
+          </button>
+
+          {notification.actionUrl ? (
+            <button
+              type="button"
+              onClick={onVisit}
+              className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#7C3BFF] text-sm font-semibold transition hover:bg-[#6A2EE6]"
+            >
+              View activity
+              <ChevronRight size={17} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-12 flex-1 cursor-pointer rounded-xl bg-white text-sm font-semibold text-black transition hover:bg-white/90"
+            >
+              Close
+            </button>
+          )}
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+function EmptyNotificationsState({ filtered, onReset }) {
+  return (
+    <section className="rounded-3xl border border-dashed border-white/10 bg-white/[0.02] px-6 py-16 text-center">
+      <Inbox size={38} className="mx-auto text-white/20" />
+
+      <h2 className="mt-5 text-xl font-semibold">
+        {filtered ? "No matching notifications" : "Your inbox is clear"}
+      </h2>
+
+      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-white/40">
+        {filtered
+          ? "There are no notifications matching the selected filters."
+          : "Booking updates, account activity, messages, and other alerts will appear here."}
+      </p>
+
+      {filtered && (
+        <button
+          type="button"
+          onClick={onReset}
+          className="mt-6 inline-flex h-11 cursor-pointer items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-black"
+        >
+          Reset filters
+        </button>
+      )}
+    </section>
+  );
+}
+
+function NotificationsLoadingState() {
+  return (
+    <div className="space-y-8">
+      {Array.from({ length: 2 }).map((_, sectionIndex) => (
+        <div key={sectionIndex}>
+          <div className="mb-4 h-4 w-24 animate-pulse rounded bg-white/10" />
+
+          <div className="space-y-3">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <div
+                key={index}
+                className="flex animate-pulse gap-4 rounded-2xl border border-white/10 bg-white/[0.025] p-5"
+              >
+                <div className="h-12 w-12 shrink-0 rounded-2xl bg-white/10" />
+
+                <div className="flex-1">
+                  <div className="h-4 w-2/5 rounded bg-white/10" />
+                  <div className="mt-3 h-3 w-full rounded bg-white/5" />
+                  <div className="mt-2 h-3 w-3/4 rounded bg-white/5" />
+                  <div className="mt-4 h-3 w-1/4 rounded bg-white/5" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

@@ -152,7 +152,9 @@ export default function SettingsPage() {
 
             {activeSection === "security" && <SecuritySettings user={user} />}
 
-            {activeSection === "notifications" && <NotificationSettings />}
+            {activeSection === "notifications" && (
+              <NotificationSettings user={user} />
+            )}
 
             {activeSection === "privacy" && <PrivacySettings user={user} />}
 

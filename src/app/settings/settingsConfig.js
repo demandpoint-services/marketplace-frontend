@@ -32,7 +32,6 @@ export const settingsSections = [
     label: "Notifications",
     description: "Notification preferences",
     icon: Bell,
-    comingSoon: true,
   },
   {
     id: "privacy",
