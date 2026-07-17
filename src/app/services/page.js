@@ -7,16 +7,34 @@ import {
   ChevronRight,
   MapPin,
   Search,
-  SlidersHorizontal,
   Star,
   UserRound,
-  UsersRound,
   X,
 } from "lucide-react";
+import SegmentedControl from "@/components/SegmentedControl";
+import { CheckCircle2, CircleSlash2, Layers3 } from "lucide-react";
 
 import { API_URL } from "@/lib/api";
 
 const API = API_URL;
+
+const availabilityOptions = [
+  {
+    value: "all",
+    label: "All",
+    icon: Layers3,
+  },
+  {
+    value: "available",
+    label: "Available",
+    icon: CheckCircle2,
+  },
+  {
+    value: "unavailable",
+    label: "Unavailable",
+    icon: CircleSlash2,
+  },
+];
 
 export default function ServicesPage() {
   const router = useRouter();
@@ -120,38 +138,11 @@ export default function ServicesPage() {
 
       <div className="relative mx-auto w-full max-w-7xl px-5 pb-32 pt-28 sm:px-6 lg:px-8">
         {/* Header */}
-        <section className="mb-10">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#7C3BFF]/20 bg-[#7C3BFF]/10 px-4 py-2 text-sm text-[#B59AFF]">
-            <UsersRound size={16} />
-            Trusted professionals
-          </div>
-
-          <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-3xl">
-              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-                Find the right professional for your next job.
-              </h1>
-
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-white/50 sm:text-base">
-                Discover skilled artisans, compare their experience, view
-                previous work, and send a booking request.
-              </p>
-            </div>
-
-            {!loading && !error && (
-              <div className="grid grid-cols-2 gap-3 sm:flex">
-                <SummaryStat label="Professionals" value={artisans.length} />
-
-                <SummaryStat label="Available now" value={availableCount} />
-              </div>
-            )}
-          </div>
-        </section>
 
         {/* Search and filters */}
         <section className="mb-10 rounded-3xl border border-white/10 bg-white/[0.035] p-4 backdrop-blur-xl sm:p-5">
-          <div className="flex flex-col gap-4 lg:flex-row">
-            <div className="relative flex-1">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+            <div className="relative min-w-0 flex-1">
               <Search
                 size={19}
                 className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/30"
@@ -169,7 +160,7 @@ export default function ServicesPage() {
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  className="absolute right-4 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/35 transition hover:bg-white/5 hover:text-white"
+                  className="absolute right-4 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-white/35 transition hover:bg-white/5 hover:text-white"
                   aria-label="Clear search"
                 >
                   <X size={17} />
@@ -177,21 +168,13 @@ export default function ServicesPage() {
               )}
             </div>
 
-            <div className="relative lg:w-52">
-              <SlidersHorizontal
-                size={18}
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/30"
-              />
-
-              <select
+            <div className="w-full lg:w-[370px]">
+              <SegmentedControl
                 value={availability}
-                onChange={(event) => setAvailability(event.target.value)}
-                className="h-14 w-full appearance-none rounded-2xl border border-white/10 bg-black/40 pl-12 pr-4 text-sm text-white outline-none transition focus:border-[#7C3BFF]"
-              >
-                <option value="all">All availability</option>
-                <option value="available">Available now</option>
-                <option value="unavailable">Unavailable</option>
-              </select>
+                onChange={setAvailability}
+                options={availabilityOptions}
+                compact
+              />
             </div>
           </div>
 
@@ -260,7 +243,7 @@ export default function ServicesPage() {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-5 h-11 rounded-xl bg-white px-5 text-sm font-semibold text-black"
+              className="cursor-pointer mt-5 h-11 rounded-xl bg-white px-5 text-sm font-semibold text-black"
             >
               Try again
             </button>
