@@ -233,12 +233,12 @@ export default function LoginPage() {
                     Password
                   </label>
 
-                  <button
-                    type="button"
-                    className="cursor-pointer text-xs text-[#A98CFF] hover:text-white"
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs text-[#A98CFF] transition hover:text-white"
                   >
                     Forgot password?
-                  </button>
+                  </Link>
                 </div>
 
                 <div className="relative">
