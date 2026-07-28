@@ -22,6 +22,7 @@ export default function Navbar() {
   const [scrollState, setScrollState] = useState("top");
   const [user, setUser] = useState(null);
   const [mounted, setMounted] = useState(false);
+  const [greeting, setGreeting] = useState("");
 
   useEffect(() => {
     async function loadUser() {
@@ -97,6 +98,26 @@ export default function Navbar() {
   const { unreadCount } = useNotificationCount({
     enabled: Boolean(user),
   });
+
+  useEffect(() => {
+    const updateGreeting = () => {
+      const hour = new Date().getHours();
+
+      if (hour >= 5 && hour < 12) {
+        setGreeting("Good morning");
+      } else if (hour >= 12 && hour < 18) {
+        setGreeting("Good afternoon");
+      } else {
+        setGreeting("Good evening");
+      }
+    };
+
+    updateGreeting();
+
+    const interval = window.setInterval(updateGreeting, 60 * 1000);
+
+    return () => window.clearInterval(interval);
+  }, []);
 
   return (
     <>
@@ -341,9 +362,9 @@ export default function Navbar() {
               </div>
 
               <div className="leading-tight">
-                <p className="text-[11px] text-gray-500">Good Morning 👋</p>
+                <p className="text-[11px] text-gray-500">{greeting} 👋</p>
 
-                <h3 className="text-sm font-semibold text-white">
+                <h3 className="max-w-[150px] truncate text-sm font-semibold text-white">
                   {user?.name || "Guest"}
                 </h3>
               </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useRouter } from "next/navigation";
 
@@ -34,7 +34,7 @@ import {
   markNotificationAsRead,
 } from "@/lib/api";
 
-const PAGE_LIMIT = 20;
+const PAGE_LIMIT = 10;
 
 const categoryFilters = [
   {
@@ -295,7 +295,6 @@ function groupNotifications(notifications) {
 
 export default function NotificationsPage() {
   const router = useRouter();
-  const loadMoreRef = useRef(null);
 
   const [notifications, setNotifications] = useState([]);
   const [selectedNotification, setSelectedNotification] = useState(null);
@@ -313,7 +312,6 @@ export default function NotificationsPage() {
   const [unreadCount, setUnreadCount] = useState(0);
 
   const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   const [markingAll, setMarkingAll] = useState(false);
@@ -323,13 +321,9 @@ export default function NotificationsPage() {
   const [error, setError] = useState("");
 
   const loadNotifications = useCallback(
-    async ({ requestedPage = 1, append = false, silent = false } = {}) => {
+    async ({ requestedPage = 1, silent = false } = {}) => {
       if (!silent) {
-        if (append) {
-          setLoadingMore(true);
-        } else {
-          setLoading(true);
-        }
+        setLoading(true);
       }
 
       setError("");
@@ -346,27 +340,30 @@ export default function NotificationsPage() {
           ? data.notifications
           : [];
 
-        setNotifications((current) =>
-          append
-            ? [
-                ...current,
-                ...incomingNotifications.filter(
-                  (incoming) =>
-                    !current.some((item) => item._id === incoming._id),
-                ),
-              ]
-            : incomingNotifications,
-        );
+        // Replace the current page instead of appending
+        setNotifications(incomingNotifications);
 
         setUnreadCount(Number(data?.unreadCount) || 0);
 
+        const currentPage = Number(data?.pagination?.page) || requestedPage;
+
+        const totalPages = Number(data?.pagination?.pages) || 1;
+
         setPagination({
-          page: Number(data?.pagination?.page) || requestedPage,
-          pages: Number(data?.pagination?.pages) || 1,
+          page: currentPage,
+          pages: totalPages,
           total: Number(data?.pagination?.total) || 0,
         });
 
-        setPage(requestedPage);
+        setPage(currentPage);
+
+        // Move user back to top of notification list
+        if (requestedPage !== 1) {
+          window.scrollTo({
+            top: 0,
+            behavior: "smooth",
+          });
+        }
       } catch (requestError) {
         console.error("Load notifications error:", requestError);
 
@@ -378,7 +375,6 @@ export default function NotificationsPage() {
         setError(requestError?.message || "Unable to load your notifications.");
       } finally {
         setLoading(false);
-        setLoadingMore(false);
         setRefreshing(false);
       }
     },
@@ -394,41 +390,6 @@ export default function NotificationsPage() {
     });
   }, [category, status, loadNotifications]);
 
-  useEffect(() => {
-    const element = loadMoreRef.current;
-
-    if (!element) {
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const firstEntry = entries[0];
-
-        if (
-          !firstEntry.isIntersecting ||
-          loading ||
-          loadingMore ||
-          page >= pagination.pages
-        ) {
-          return;
-        }
-
-        loadNotifications({
-          requestedPage: page + 1,
-          append: true,
-        });
-      },
-      {
-        rootMargin: "200px",
-      },
-    );
-
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, [loadNotifications, loading, loadingMore, page, pagination.pages]);
-
   const groupedNotifications = useMemo(
     () => groupNotifications(notifications),
     [notifications],
@@ -440,7 +401,7 @@ export default function NotificationsPage() {
     setRefreshing(true);
 
     await loadNotifications({
-      requestedPage: 1,
+      requestedPage: page,
       silent: true,
     });
   };
@@ -638,6 +599,57 @@ export default function NotificationsPage() {
     (notification) => notification.read,
   );
 
+  const handlePageChange = async (nextPage) => {
+    if (
+      nextPage === page ||
+      nextPage < 1 ||
+      nextPage > pagination.pages ||
+      loading
+    ) {
+      return;
+    }
+
+    await loadNotifications({
+      requestedPage: nextPage,
+    });
+  };
+
+  const paginationItems = useMemo(() => {
+    const totalPages = pagination.pages;
+
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, index) => index + 1);
+    }
+
+    const items = [];
+
+    // Beginning
+    if (page <= 4) {
+      items.push(1, 2, 3, 4, 5, "...", totalPages);
+      return items;
+    }
+
+    // End
+    if (page >= totalPages - 3) {
+      items.push(
+        1,
+        "...",
+        totalPages - 4,
+        totalPages - 3,
+        totalPages - 2,
+        totalPages - 1,
+        totalPages,
+      );
+
+      return items;
+    }
+
+    // Middle
+    items.push(1, "...", page - 1, page, page + 1, "...", totalPages);
+
+    return items;
+  }, [page, pagination.pages]);
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-black text-white">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(124,58,255,0.14),transparent_42%)]" />
@@ -821,23 +833,40 @@ export default function NotificationsPage() {
               </section>
             ))}
 
-            <div
-              ref={loadMoreRef}
-              className="flex min-h-16 items-center justify-center"
-            >
-              {loadingMore && (
-                <div className="flex items-center gap-3 text-sm text-white/40">
-                  <LoaderCircle size={18} className="animate-spin" />
-                  Loading more notifications...
-                </div>
-              )}
+            {pagination.pages > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-4">
+                {paginationItems.map((item, index) => {
+                  if (item === "...") {
+                    return (
+                      <span
+                        key={`ellipsis-${index}`}
+                        className="flex h-10 w-8 items-center justify-center text-sm text-white/25"
+                      >
+                        ...
+                      </span>
+                    );
+                  }
 
-              {!loadingMore && page >= pagination.pages && (
-                <p className="text-sm text-white/25">
-                  You have reached the end.
-                </p>
-              )}
-            </div>
+                  const isCurrentPage = item === page;
+
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      disabled={isCurrentPage || loading}
+                      onClick={() => handlePageChange(item)}
+                      className={`flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-medium transition ${
+                        isCurrentPage
+                          ? "cursor-default border-[#7C3BFF]/40 bg-[#7C3BFF] text-white shadow-[0_8px_25px_rgba(124,59,255,0.22)]"
+                          : "cursor-pointer border-white/10 bg-white/[0.035] text-white/45 hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
+                      } disabled:pointer-events-none`}
+                    >
+                      {item}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </div>

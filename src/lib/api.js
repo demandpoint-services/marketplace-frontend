@@ -251,3 +251,30 @@ export async function updateNotificationPreferences(updates) {
     body: updates,
   });
 }
+
+export async function sendBookingMessage(bookingId, message) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/bookings/${bookingId}/message`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      message,
+    }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Unable to send your message.");
+  }
+
+  return data;
+}

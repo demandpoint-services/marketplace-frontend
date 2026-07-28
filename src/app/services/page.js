@@ -293,6 +293,7 @@ export default function ServicesPage() {
 function ArtisanCard({ artisan, onOpen }) {
   const user = artisan.user || {};
   const isAvailable = artisan.available !== false;
+  const isOnline = user.online === true;
   const rating = Number(artisan.rating || 0);
 
   return (
@@ -320,8 +321,11 @@ function ArtisanCard({ artisan, onOpen }) {
             )}
 
             <span
+              title={isOnline ? "Online" : "Offline"}
               className={`absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full border-2 border-[#101010] ${
-                isAvailable ? "bg-emerald-500" : "bg-zinc-500"
+                isOnline
+                  ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.65)]"
+                  : "bg-zinc-500"
               }`}
             />
           </div>

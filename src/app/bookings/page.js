@@ -7,13 +7,15 @@ import {
   ChevronRight,
   Clock3,
   MapPin,
+  MessageCircle,
   MessageSquareText,
   Search,
+  Send,
   X,
   XCircle,
 } from "lucide-react";
 
-import { API_URL } from "@/lib/api";
+import { API_URL, sendBookingMessage } from "@/lib/api";
 
 const API = API_URL;
 
@@ -382,12 +384,28 @@ function BookingCard({ booking, onOpen }) {
 }
 
 function ClientBookingDetailsModal({ booking, onClose }) {
+  const [showMessageForm, setShowMessageForm] = useState(false);
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [messageError, setMessageError] = useState("");
+  const [messageSuccess, setMessageSuccess] = useState("");
+
+  useEffect(() => {
+    setShowMessageForm(false);
+    setMessage("");
+    setMessageError("");
+    setMessageSuccess("");
+    setSending(false);
+  }, [booking?._id]);
+
   if (!booking) return null;
 
   const artisanName =
     booking.artisan?.businessName ||
     booking.artisan?.user?.name ||
     "Professional";
+
+  const artisanImage = booking.artisan?.user?.profileImage || "";
 
   const formattedDate = booking.date
     ? new Date(booking.date).toLocaleDateString("en-NG", {
@@ -398,78 +416,231 @@ function ClientBookingDetailsModal({ booking, onClose }) {
       })
     : "Date not provided";
 
+  const handleSendMessage = async (event) => {
+    event.preventDefault();
+
+    const normalizedMessage = message.trim();
+
+    if (!normalizedMessage) {
+      setMessageError("Please enter a message.");
+      return;
+    }
+
+    if (normalizedMessage.length > 1000) {
+      setMessageError("Message must not exceed 1,000 characters.");
+      return;
+    }
+
+    setSending(true);
+    setMessageError("");
+    setMessageSuccess("");
+
+    try {
+      await sendBookingMessage(booking._id, normalizedMessage);
+
+      setMessage("");
+      setMessageSuccess(`${artisanName} has been notified about your message.`);
+
+      window.dispatchEvent(new CustomEvent("notifications:changed"));
+    } catch (error) {
+      console.error("Send booking message error:", error);
+
+      setMessageError(error.message || "Unable to send your message.");
+    } finally {
+      setSending(false);
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-md">
-      <div className="my-8 w-full max-w-lg rounded-3xl border border-white/10 bg-[#101010] p-5 shadow-2xl sm:p-7">
-        <div className="mb-6 flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-xs uppercase tracking-[0.16em] text-white/30">
-              Booking details
-            </p>
+    <div
+      className="fixed inset-0 z-[300] flex items-center justify-center overflow-y-auto bg-black/85 p-4 backdrop-blur-md"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div className="my-8 w-full max-w-xl overflow-hidden rounded-[28px] border border-white/10 bg-[#0D0D0F] shadow-[0_30px_100px_rgba(0,0,0,0.65)]">
+        {/* Header */}
+        <div className="relative overflow-hidden border-b border-white/10 px-5 py-6 sm:px-7">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(124,59,255,0.2),transparent_48%)]" />
 
-            <h2 className="mt-2 truncate text-2xl font-semibold">
-              {booking.service || "Service request"}
-            </h2>
+          <div className="relative flex items-start justify-between gap-4">
+            <div className="flex min-w-0 items-start gap-4">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+                {artisanImage ? (
+                  <img
+                    src={artisanImage}
+                    alt={artisanName}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <MessageCircle size={23} className="text-white/30" />
+                )}
+              </div>
 
-            <p className="mt-1 truncate text-sm text-white/40">{artisanName}</p>
+              <div className="min-w-0">
+                <p className="text-xs uppercase tracking-[0.16em] text-[#A98CFF]">
+                  Booking details
+                </p>
 
-            <span
-              className={`mt-3 inline-flex rounded-full border px-3 py-1.5 text-xs font-medium capitalize ${getStatusStyles(
-                booking.status,
-              )}`}
+                <h2 className="mt-2 truncate text-2xl font-semibold">
+                  {booking.service || "Service request"}
+                </h2>
+
+                <p className="mt-1 truncate text-sm text-white/45">
+                  {artisanName}
+                </p>
+
+                <span
+                  className={`mt-3 inline-flex rounded-full border px-3 py-1.5 text-xs font-medium capitalize ${getStatusStyles(
+                    booking.status,
+                  )}`}
+                >
+                  {booking.status || "pending"}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/45 transition hover:bg-white/10 hover:text-white"
+              aria-label="Close booking details"
             >
-              {booking.status || "pending"}
-            </span>
+              <X size={18} />
+            </button>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="max-h-[70vh] overflow-y-auto p-5 sm:p-7">
+          <div className="space-y-3">
+            <BookingDetail
+              icon={CalendarDays}
+              label="Date and time"
+              value={`${formattedDate}${
+                booking.time ? ` • ${formatBookingTime(booking.time)}` : ""
+              }`}
+            />
+
+            <BookingDetail
+              icon={MapPin}
+              label="Service address"
+              value={booking.address || "Address not provided"}
+            />
+
+            <BookingDetail
+              icon={MessageSquareText}
+              label="Work description"
+              value={booking.notes || "No additional notes provided."}
+            />
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/5 text-white/45 transition hover:bg-white/10 hover:text-white"
-            aria-label="Close booking details"
-          >
-            <X size={18} />
-          </button>
+          {showMessageForm && (
+            <form
+              onSubmit={handleSendMessage}
+              className="mt-6 rounded-3xl border border-[#7C3BFF]/20 bg-[#7C3BFF]/[0.06] p-4 sm:p-5"
+            >
+              <div className="mb-4">
+                <h3 className="font-semibold">Message {artisanName}</h3>
+
+                <p className="mt-1 text-sm leading-6 text-white/40">
+                  Your message will be delivered to the professional as a
+                  booking notification.
+                </p>
+              </div>
+
+              {messageError && (
+                <div className="mb-4 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+                  {messageError}
+                </div>
+              )}
+
+              {messageSuccess && (
+                <div className="mb-4 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+                  {messageSuccess}
+                </div>
+              )}
+
+              <div className="relative">
+                <textarea
+                  value={message}
+                  onChange={(event) => {
+                    setMessage(event.target.value);
+                    setMessageError("");
+                    setMessageSuccess("");
+                  }}
+                  rows={5}
+                  maxLength={1000}
+                  placeholder={`Write a message to ${artisanName}...`}
+                  disabled={sending}
+                  className="w-full resize-none rounded-2xl border border-white/10 bg-black/40 px-4 py-4 text-sm leading-6 text-white outline-none transition placeholder:text-white/25 focus:border-[#7C3BFF] focus:ring-4 focus:ring-[#7C3BFF]/10 disabled:opacity-60"
+                />
+
+                <span className="absolute bottom-3 right-4 text-[11px] text-white/25">
+                  {message.length}/1000
+                </span>
+              </div>
+
+              <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMessageForm(false);
+                    setMessage("");
+                    setMessageError("");
+                    setMessageSuccess("");
+                  }}
+                  disabled={sending}
+                  className="h-11 cursor-pointer rounded-xl border border-white/10 px-5 text-sm font-medium text-white/60 transition hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={sending || !message.trim()}
+                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#7C3BFF] px-5 text-sm font-semibold text-white transition hover:bg-[#6A2EE6] disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-white/40"
+                >
+                  {sending ? (
+                    <>
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send size={16} />
+                      Send message
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
         </div>
 
-        <div className="space-y-3">
-          <BookingDetail
-            icon={CalendarDays}
-            label="Date and time"
-            value={`${formattedDate}${
-              booking.time ? ` • ${formatBookingTime(booking.time)}` : ""
-            }`}
-          />
+        {/* Footer */}
+        {!showMessageForm && (
+          <div className="flex flex-col-reverse gap-3 border-t border-white/10 bg-white/[0.02] p-5 sm:flex-row sm:p-6">
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-12 flex-1 cursor-pointer rounded-2xl border border-white/10 bg-white/5 font-medium text-white/65 transition hover:bg-white/10 hover:text-white"
+            >
+              Close
+            </button>
 
-          <BookingDetail
-            icon={MapPin}
-            label="Service address"
-            value={booking.address || "Address not provided"}
-          />
-
-          <BookingDetail
-            icon={MessageSquareText}
-            label="Work description"
-            value={booking.notes || "No additional notes provided."}
-          />
-        </div>
-
-        <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row">
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-12 flex-1 cursor-pointer rounded-2xl border border-white/10 bg-white/5 font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
-          >
-            Close
-          </button>
-
-          <button
-            type="button"
-            className="h-12 flex-1 cursor-pointer rounded-2xl bg-[#7C3BFF] font-semibold text-white transition hover:bg-[#6A2EE6]"
-          >
-            Message professional
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setShowMessageForm(true)}
+              className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#7C3BFF] font-semibold text-white transition hover:bg-[#6A2EE6]"
+            >
+              <MessageSquareText size={17} />
+              Message professional
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
