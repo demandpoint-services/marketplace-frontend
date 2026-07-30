@@ -318,3 +318,38 @@ export async function resetPassword({ email, code, password }) {
 
   return data;
 }
+
+export async function verifySubscriptionPayment(reference) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(
+    `${API_URL}/subscriptions/verify/${encodeURIComponent(reference)}`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      cache: "no-store",
+    },
+  );
+
+  const contentType = response.headers.get("content-type");
+
+  if (!contentType?.includes("application/json")) {
+    throw new Error(
+      "The subscription service returned an unexpected response.",
+    );
+  }
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data?.message || "Unable to verify subscription payment.");
+  }
+
+  return data;
+}
