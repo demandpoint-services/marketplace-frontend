@@ -2,6 +2,7 @@ import {
   BriefcaseBusiness,
   CalendarDays,
   LayoutDashboard,
+  Settings,
   UserRound,
 } from "lucide-react";
 
@@ -23,10 +24,31 @@ export const acceptedFileTypes = [
 ];
 
 export const dashboardTabs = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "bookings", label: "Bookings", icon: CalendarDays },
-  { id: "portfolio", label: "Portfolio", icon: BriefcaseBusiness },
-  { id: "profile", label: "Profile", icon: UserRound },
+  {
+    id: "overview",
+    label: "Overview",
+    icon: LayoutDashboard,
+  },
+  {
+    id: "bookings",
+    label: "Bookings",
+    icon: CalendarDays,
+  },
+  {
+    id: "portfolio",
+    label: "Portfolio",
+    icon: BriefcaseBusiness,
+  },
+  {
+    id: "profile",
+    label: "Profile",
+    icon: UserRound,
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    icon: Settings,
+  },
 ];
 
 export function getStatusStyles(status) {

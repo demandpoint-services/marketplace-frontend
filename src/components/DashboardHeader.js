@@ -1,4 +1,5 @@
-import { Plus } from "lucide-react";
+import { Plus, CreditCard } from "lucide-react";
+import Link from "next/link";
 
 export default function DashboardHeader({
   user,
@@ -22,15 +23,25 @@ export default function DashboardHeader({
         </p>
       </div>
 
-      <button
-        type="button"
-        onClick={onAddPortfolio}
-        disabled={uploadDisabled}
-        className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#7C3BFF] px-5 text-sm font-semibold transition hover:bg-[#6A2EE6] disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-white/50"
-      >
-        <Plus size={18} />
-        Add portfolio work
-      </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <Link
+          href="/settings?section=subscription"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#8B5CF6]/30 bg-[#8B5CF6]/10 px-5 text-sm font-medium text-[#B79CFF] transition hover:bg-[#8B5CF6]/20"
+        >
+          <CreditCard size={17} />
+          Subscription
+        </Link>
+
+        <button
+          type="button"
+          onClick={onAddPortfolio}
+          disabled={uploadDisabled}
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#7C3BFF] px-5 text-sm font-medium text-white transition hover:bg-[#8B52FF] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Plus size={17} />
+          Add portfolio work
+        </button>
+      </div>
     </header>
   );
 }

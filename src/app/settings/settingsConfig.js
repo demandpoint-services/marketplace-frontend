@@ -1,6 +1,7 @@
 import {
   Bell,
   BriefcaseBusiness,
+  CreditCard,
   LockKeyhole,
   Shield,
   Trash2,
@@ -19,6 +20,13 @@ export const settingsSections = [
     label: "Professional Information",
     description: "Manage your artisan profile",
     icon: BriefcaseBusiness,
+    artisanOnly: true,
+  },
+  {
+    id: "subscription",
+    label: "Subscription & Billing",
+    description: "Manage your artisan plan",
+    icon: CreditCard,
     artisanOnly: true,
   },
   {

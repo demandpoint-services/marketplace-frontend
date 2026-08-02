@@ -10,6 +10,7 @@ import SettingsSidebar from "@/components/SettingsSidebar";
 import SettingsMobileNav from "@/components/SettingsMobileNav";
 import PersonalInformation from "@/components/PersonalInformation";
 import ProfessionalInformation from "@/components/ProfessionalInformation";
+import SubscriptionSettings from "@/components/SubscriptionSettings";
 import SecuritySettings from "@/components/SecuritySettings";
 import NotificationSettings from "@/components/NotificationSettings";
 import PrivacySettings from "@/components/PrivacySettings";
@@ -82,6 +83,30 @@ export default function SettingsPage() {
     [user?.role],
   );
 
+  useEffect(() => {
+    if (!user || typeof window === "undefined") return;
+
+    const params = new URLSearchParams(window.location.search);
+    const requestedSection = params.get("section");
+
+    const sectionIsAvailable = visibleSections.some(
+      (section) => section.id === requestedSection,
+    );
+
+    if (requestedSection && sectionIsAvailable) {
+      setActiveSection(requestedSection);
+    }
+  }, [user, visibleSections]);
+
+  const handleSectionChange = (sectionId) => {
+    setActiveSection(sectionId);
+
+    const url = new URL(window.location.href);
+    url.searchParams.set("section", sectionId);
+
+    window.history.replaceState({}, "", url.toString());
+  };
+
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-black">
@@ -107,8 +132,8 @@ export default function SettingsPage() {
           </h1>
 
           <p className="mt-3 max-w-xl text-sm leading-6 text-white/45 sm:text-base">
-            Manage your personal details, professional profile, security, and
-            privacy preferences.
+            Manage your personal details, professional profile, subscription,
+            security and privacy preferences.
           </p>
         </header>
 
@@ -122,14 +147,14 @@ export default function SettingsPage() {
         <SettingsMobileNav
           sections={visibleSections}
           activeSection={activeSection}
-          onChange={setActiveSection}
+          onChange={handleSectionChange}
         />
 
         <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
           <SettingsSidebar
             sections={visibleSections}
             activeSection={activeSection}
-            onChange={setActiveSection}
+            onChange={handleSectionChange}
           />
 
           <section className="min-w-0">
@@ -148,6 +173,10 @@ export default function SettingsPage() {
                 profile={artisanProfile}
                 onProfileUpdated={setArtisanProfile}
               />
+            )}
+
+            {activeSection === "subscription" && user.role === "artisan" && (
+              <SubscriptionSettings />
             )}
 
             {activeSection === "security" && <SecuritySettings user={user} />}

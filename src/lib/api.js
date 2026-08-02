@@ -353,3 +353,44 @@ export async function verifySubscriptionPayment(reference) {
 
   return data;
 }
+
+export async function cancelSubscriptionRenewal() {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    const error = new Error("You are not logged in.");
+    error.status = 401;
+    throw error;
+  }
+
+  const response = await fetch(`${API_URL}/subscriptions/cancel-renewal`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
+  });
+
+  const contentType = response.headers.get("content-type");
+
+  if (!contentType?.includes("application/json")) {
+    throw new Error(
+      "The subscription service returned an unexpected response.",
+    );
+  }
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const error = new Error(
+      data?.message || "Unable to cancel automatic renewal.",
+    );
+
+    error.status = response.status;
+    error.code = data?.code;
+
+    throw error;
+  }
+
+  return data;
+}

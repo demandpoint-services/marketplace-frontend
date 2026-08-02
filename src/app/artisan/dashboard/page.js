@@ -12,6 +12,7 @@ import {
   MAX_PORTFOLIO_ITEMS,
 } from "./dashboardConfig";
 
+import DashboardSettingsTab from "@/components/DashboardSettingsTab";
 import DashboardHeader from "@/components/DashboardHeader";
 import DashboardNav from "@/components/DashboardNav";
 import DashboardSidebar from "@/components/DashboardSidebar";
@@ -24,6 +25,7 @@ import UploadPortfolioModal from "@/components/modals/UploadPortfolioModal";
 import BookingDetailsModal from "@/components/modals/BookingDetailsModal";
 import PortfolioPreviewModal from "@/components/modals/PortfolioPreviewModal";
 import DeleteAccountModal from "@/components/modals/DeleteAccountModal";
+import SubscriptionStatusCard from "@/components/SubscriptionStatusCard";
 
 const API = API_URL;
 
@@ -49,9 +51,11 @@ export default function ArtisanDashboard() {
     title: "",
     description: "",
   });
+  const [subscription, setSubscription] = useState(null);
 
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [refreshingSubscription, setRefreshingSubscription] = useState(false);
   const [deletingItemId, setDeletingItemId] = useState("");
   const [deletingAccount, setDeletingAccount] = useState(false);
 
@@ -78,25 +82,36 @@ export default function ArtisanDashboard() {
         throw new Error("You are not logged in.");
       }
 
-      const [currentUser, bookingsResponse, portfolioResponse] =
-        await Promise.all([
-          getCurrentUser(),
+      const [
+        currentUser,
+        bookingsResponse,
+        portfolioResponse,
+        subscriptionResponse,
+      ] = await Promise.all([
+        getCurrentUser(),
 
-          fetch(`${API}/bookings/artisan`, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }),
+        fetch(`${API}/bookings/artisan`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }),
 
-          fetch(`${API}/portfolio`, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }),
-        ]);
+        fetch(`${API}/portfolio`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }),
+
+        fetch(`${API}/subscriptions/me`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }),
+      ]);
 
       const bookingsData = await bookingsResponse.json();
       const portfolioData = await portfolioResponse.json();
+      const subscriptionData = await subscriptionResponse.json();
 
       if (!bookingsResponse.ok) {
         console.error(
@@ -110,6 +125,17 @@ export default function ArtisanDashboard() {
           "Portfolio error:",
           portfolioData.message || "Unable to load portfolio.",
         );
+      }
+
+      if (!subscriptionResponse.ok) {
+        console.error(
+          "Subscription error:",
+          subscriptionData.message || "Unable to load subscription.",
+        );
+
+        setSubscription(null);
+      } else {
+        setSubscription(subscriptionData?.subscription || null);
       }
 
       setUser(currentUser);
@@ -148,6 +174,45 @@ export default function ArtisanDashboard() {
 
   const clearError = () => {
     setError("");
+  };
+
+  const refreshSubscription = async () => {
+    if (refreshingSubscription) return;
+
+    setRefreshingSubscription(true);
+
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("You are not logged in.");
+      }
+
+      const response = await fetch(`${API}/subscriptions/me`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        cache: "no-store",
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Unable to refresh subscription status.",
+        );
+      }
+
+      setSubscription(data?.subscription || null);
+
+      window.dispatchEvent(new CustomEvent("subscription:changed"));
+    } catch (err) {
+      console.error("Refresh subscription error:", err);
+
+      setError(err.message || "Unable to refresh your subscription status.");
+    } finally {
+      setRefreshingSubscription(false);
+    }
   };
 
   const resetUploadForm = () => {
@@ -463,6 +528,11 @@ export default function ArtisanDashboard() {
           onAddPortfolio={openUploadModal}
           uploadDisabled={portfolio.length >= MAX_PORTFOLIO_ITEMS}
         />
+        <SubscriptionStatusCard
+          subscription={subscription}
+          onRefresh={refreshSubscription}
+          refreshing={refreshingSubscription}
+        />
 
         {error && (
           <div className="mb-6 flex items-start justify-between gap-4 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
@@ -531,6 +601,8 @@ export default function ArtisanDashboard() {
                 onDeleteAccount={() => setShowDeleteModal(true)}
               />
             )}
+
+            {activeTab === "settings" && <DashboardSettingsTab />}
           </section>
         </div>
       </div>
