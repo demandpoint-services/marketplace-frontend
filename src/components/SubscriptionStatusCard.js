@@ -2,15 +2,11 @@
 
 import Link from "next/link";
 import {
-  CalendarDays,
   CheckCircle2,
   ChevronRight,
   CircleAlert,
   Clock3,
-  CreditCard,
-  RefreshCw,
   ShieldCheck,
-  Sparkles,
   XCircle,
 } from "lucide-react";
 
@@ -78,8 +74,6 @@ const statusConfig = {
 export default function SubscriptionStatusCard({
   subscription,
   loading = false,
-  onRefresh,
-  refreshing = false,
 }) {
   if (loading) {
     return <SubscriptionStatusCardSkeleton />;
@@ -89,32 +83,15 @@ export default function SubscriptionStatusCard({
   const config = statusConfig[status] || statusConfig.inactive;
   const StatusIcon = config.icon;
 
-  const price = Number(subscription?.price || 500);
   const daysRemaining = Number(subscription?.daysRemaining || 0);
 
-  const relevantDate =
-    status === "trialing"
-      ? subscription?.trialEndsAt
-      : subscription?.nextPaymentAt || subscription?.currentPeriodEnd;
-
-  const dateLabel =
-    status === "trialing"
-      ? "Trial expires"
-      : status === "active"
-        ? "Next billing"
-        : status === "cancelled"
-          ? "Access ends"
-          : "Billing date";
-
   return (
-    <section
-      className={`relative mb-7 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.035]`}
-    >
+    <section className="relative mb-7 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.035]">
       <div
         className={`pointer-events-none absolute inset-0 bg-gradient-to-r ${config.accent} via-transparent to-transparent`}
       />
 
-      <div className="relative flex flex-col gap-6 p-5 sm:p-6 xl:flex-row xl:items-center xl:justify-between">
+      <div className="relative flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-start gap-4">
           <div
             className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${config.iconStyle}`}
@@ -149,82 +126,28 @@ export default function SubscriptionStatusCard({
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center xl:justify-end">
-          <div className="grid min-w-0 grid-cols-2 gap-3 sm:flex sm:items-center">
-            <InformationItem
-              icon={CreditCard}
-              label="Monthly fee"
-              value={`₦${price.toLocaleString("en-NG")}`}
-            />
-
-            <InformationItem
-              icon={CalendarDays}
-              label={dateLabel}
-              value={formatDate(relevantDate)}
-            />
-
-            <InformationItem
-              icon={RefreshCw}
-              label="Auto-renew"
-              value={subscription?.autoRenew ? "Enabled" : "Disabled"}
-            />
-          </div>
-
-          <div className="flex shrink-0 gap-2">
-            {onRefresh && (
-              <button
-                type="button"
-                onClick={onRefresh}
-                disabled={refreshing}
-                aria-label="Refresh subscription status"
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/45 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <RefreshCw
-                  size={16}
-                  className={refreshing ? "animate-spin" : ""}
-                />
-              </button>
-            )}
-
-            <Link
-              href="/settings?section=subscription"
-              className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition ${
-                status === "expired" || status === "past_due"
-                  ? "bg-red-500 text-white hover:bg-red-600"
-                  : status === "trialing"
-                    ? "bg-[#7C3BFF] text-white hover:bg-[#6A2EE6]"
-                    : "border border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              {getActionLabel(status)}
-              <ChevronRight size={16} />
-            </Link>
-          </div>
-        </div>
+        <Link
+          href="/settings?section=subscription"
+          className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl px-4 text-sm font-semibold transition lg:self-auto ${
+            status === "expired" || status === "past_due"
+              ? "bg-red-500 text-white hover:bg-red-600"
+              : status === "trialing"
+                ? "bg-[#7C3BFF] text-white hover:bg-[#6A2EE6]"
+                : "border border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
+          }`}
+        >
+          {getActionLabel(status)}
+          <ChevronRight size={16} />
+        </Link>
       </div>
     </section>
-  );
-}
-
-function InformationItem({ icon: Icon, label, value }) {
-  return (
-    <div className="min-w-28 rounded-2xl border border-white/[0.07] bg-black/20 px-4 py-3">
-      <div className="flex items-center gap-2 text-white/35">
-        <Icon size={14} />
-        <span className="text-[11px]">{label}</span>
-      </div>
-
-      <p className="mt-1.5 truncate text-sm font-medium text-white/75">
-        {value}
-      </p>
-    </div>
   );
 }
 
 function SubscriptionStatusCardSkeleton() {
   return (
     <section className="mb-7 animate-pulse rounded-3xl border border-white/10 bg-white/[0.025] p-5 sm:p-6">
-      <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-start gap-4">
           <div className="h-12 w-12 shrink-0 rounded-2xl bg-white/10" />
 
@@ -235,11 +158,7 @@ function SubscriptionStatusCardSkeleton() {
           </div>
         </div>
 
-        <div className="flex gap-3">
-          <div className="h-14 w-28 rounded-2xl bg-white/5" />
-          <div className="h-14 w-28 rounded-2xl bg-white/5" />
-          <div className="h-11 w-36 rounded-xl bg-white/10" />
-        </div>
+        <div className="h-11 w-36 rounded-xl bg-white/10" />
       </div>
     </section>
   );
@@ -271,20 +190,4 @@ function getActionLabel(status) {
     default:
       return "Activate plan";
   }
-}
-
-function formatDate(value) {
-  if (!value) return "Not available";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "Not available";
-  }
-
-  return new Intl.DateTimeFormat("en-NG", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
 }

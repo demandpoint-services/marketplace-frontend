@@ -20,6 +20,7 @@ import OverviewTab from "@/components/OverviewTab";
 import BookingsTab from "@/components/BookingsTab";
 import PortfolioTab from "@/components/PortfolioTab";
 import ProfileTab from "@/components/ProfileTab";
+import SubscriptionRestrictionBanner from "@/components/SubscriptionRestrictionBanner";
 
 import UploadPortfolioModal from "@/components/modals/UploadPortfolioModal";
 import BookingDetailsModal from "@/components/modals/BookingDetailsModal";
@@ -65,6 +66,10 @@ export default function ArtisanDashboard() {
     () => bookings.filter((booking) => booking.status === "pending").length,
     [bookings],
   );
+
+  const hasProfessionalAccess =
+    subscription?.access?.hasAccess ??
+    ["trialing", "active"].includes(subscription?.status);
 
   const completedCount = useMemo(
     () => bookings.filter((booking) => booking.status === "completed").length,
@@ -234,6 +239,15 @@ export default function ArtisanDashboard() {
   };
 
   const openUploadModal = () => {
+    if (!hasProfessionalAccess) {
+      setError(
+        "Your professional subscription is inactive. Renew your subscription to upload portfolio work.",
+      );
+
+      setActiveTab("settings");
+      return;
+    }
+
     if (portfolio.length >= MAX_PORTFOLIO_ITEMS) {
       setError(
         `You can upload a maximum of ${MAX_PORTFOLIO_ITEMS} portfolio items.`,
@@ -528,11 +542,9 @@ export default function ArtisanDashboard() {
           onAddPortfolio={openUploadModal}
           uploadDisabled={portfolio.length >= MAX_PORTFOLIO_ITEMS}
         />
-        <SubscriptionStatusCard
-          subscription={subscription}
-          onRefresh={refreshSubscription}
-          refreshing={refreshingSubscription}
-        />
+        <SubscriptionRestrictionBanner subscription={subscription} />
+
+        <SubscriptionStatusCard subscription={subscription} />
 
         {error && (
           <div className="mb-6 flex items-start justify-between gap-4 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
@@ -571,6 +583,7 @@ export default function ArtisanDashboard() {
                 user={user}
                 bookings={bookings}
                 portfolio={portfolio}
+                subscription={subscription}
                 pendingCount={pendingCount}
                 completedCount={completedCount}
                 onChangeTab={setActiveTab}
