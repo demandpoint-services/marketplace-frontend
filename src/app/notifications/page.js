@@ -177,6 +177,41 @@ const notificationStyles = {
     icon: Sparkles,
     className: "border-pink-500/20 bg-pink-500/10 text-pink-300",
   },
+
+  SUBSCRIPTION_TRIAL_STARTED: {
+    icon: Clock3,
+    className: "border-purple-500/20 bg-purple-500/10 text-purple-300",
+  },
+
+  SUBSCRIPTION_TRIAL_ENDING: {
+    icon: Clock3,
+    className: "border-amber-500/20 bg-amber-500/10 text-amber-300",
+  },
+
+  SUBSCRIPTION_TRIAL_EXPIRED: {
+    icon: XCircle,
+    className: "border-red-500/20 bg-red-500/10 text-red-300",
+  },
+
+  SUBSCRIPTION_ACTIVATED: {
+    icon: CheckCircle2,
+    className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
+  },
+
+  SUBSCRIPTION_RENEWED: {
+    icon: RefreshCw,
+    className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
+  },
+
+  SUBSCRIPTION_RENEWAL_CANCELLED: {
+    icon: XCircle,
+    className: "border-amber-500/20 bg-amber-500/10 text-amber-300",
+  },
+
+  SUBSCRIPTION_EXPIRED: {
+    icon: CircleAlert,
+    className: "border-red-500/20 bg-red-500/10 text-red-300",
+  },
 };
 
 function dispatchNotificationChanged() {
