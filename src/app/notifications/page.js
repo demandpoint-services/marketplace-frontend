@@ -203,6 +203,11 @@ const notificationStyles = {
     className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
   },
 
+  SUBSCRIPTION_RENEWAL_REMINDER: {
+    icon: Clock3,
+    className: "border-blue-500/20 bg-blue-500/10 text-blue-300",
+  },
+
   SUBSCRIPTION_RENEWAL_CANCELLED: {
     icon: XCircle,
     className: "border-amber-500/20 bg-amber-500/10 text-amber-300",

@@ -97,6 +97,27 @@ const preferenceGroups = [
         title: "Refunds",
         description: "Notify me when a refund has been processed.",
       },
+      {
+        key: "subscriptionUpdates",
+        title: "Subscription updates",
+        description:
+          "Notify me about activation, renewal, cancellation, and expiry changes.",
+        artisanOnly: true,
+      },
+      {
+        key: "trialReminders",
+        title: "Free trial reminders",
+        description:
+          "Notify me before my 30-day professional trial expires.",
+        artisanOnly: true,
+      },
+      {
+        key: "renewalReminders",
+        title: "Renewal reminders",
+        description:
+          "Notify me about upcoming subscription renewals and billing dates.",
+        artisanOnly: true,
+      },
     ],
   },
   {
