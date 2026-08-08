@@ -17,7 +17,14 @@ import {
 
 import ConfirmationModal from "@/components/ConfirmationModal";
 
-import { API_URL, sendBookingMessage, updateBookingStatus } from "@/lib/api";
+import { useRouter } from "next/navigation";
+
+import {
+  API_URL,
+  openBookingConversation,
+  sendConversationMessage,
+  updateBookingStatus,
+} from "@/lib/api";
 
 const API = API_URL;
 
@@ -501,6 +508,8 @@ function BookingCard({ booking, onOpen }) {
 }
 
 function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
+  const router = useRouter();
+
   const [showMessageForm, setShowMessageForm] = useState(false);
 
   const [message, setMessage] = useState("");
@@ -508,6 +517,7 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
 
   const [messageError, setMessageError] = useState("");
   const [messageSuccess, setMessageSuccess] = useState("");
+  const [openingConversation, setOpeningConversation] = useState(false);
 
   const [updatingStatus, setUpdatingStatus] = useState("");
   const [statusError, setStatusError] = useState("");
@@ -606,29 +616,74 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
       return;
     }
 
-    if (normalizedMessage.length > 1000) {
-      setMessageError("Message must not exceed 1,000 characters.");
+    if (normalizedMessage.length > 2000) {
+      setMessageError("Message must not exceed 2,000 characters.");
       return;
     }
+
+    if (sending) return;
 
     setSending(true);
     setMessageError("");
     setMessageSuccess("");
 
     try {
-      await sendBookingMessage(booking._id, normalizedMessage);
+      // 1. Create the booking conversation if it doesn't exist,
+      //    otherwise return the existing conversation.
+      const conversationData = await openBookingConversation(booking._id);
+
+      const conversation = conversationData?.conversation || conversationData;
+
+      if (!conversation?._id) {
+        throw new Error("Unable to open this conversation.");
+      }
+
+      // 2. Save the actual message in the messaging system.
+      await sendConversationMessage(conversation._id, {
+        text: normalizedMessage,
+        attachments: [],
+      });
 
       setMessage("");
 
-      setMessageSuccess(`${artisanName} has been notified about your message.`);
+      // Refresh navbar/message counters later.
+      window.dispatchEvent(new CustomEvent("messages:changed"));
 
       window.dispatchEvent(new CustomEvent("notifications:changed"));
+
+      // 3. Take the client directly into the conversation.
+      router.push(`/messages?conversation=${conversation._id}`);
     } catch (error) {
-      console.error("Send booking message error:", error);
+      console.error("Send conversation message error:", error);
 
       setMessageError(error?.message || "Unable to send your message.");
     } finally {
       setSending(false);
+    }
+  };
+
+  const handleOpenConversation = async () => {
+    if (openingConversation) return;
+
+    setOpeningConversation(true);
+    setMessageError("");
+
+    try {
+      const data = await openBookingConversation(booking._id);
+
+      const conversation = data?.conversation || data;
+
+      if (!conversation?._id) {
+        throw new Error("Unable to open this conversation.");
+      }
+
+      router.push(`/messages?conversation=${conversation._id}`);
+    } catch (error) {
+      console.error("Open conversation error:", error);
+
+      setMessageError(error?.message || "Unable to open the conversation.");
+    } finally {
+      setOpeningConversation(false);
     }
   };
 
@@ -1024,12 +1079,21 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
                 ) && (
                   <button
                     type="button"
-                    onClick={() => setShowMessageForm(true)}
-                    disabled={Boolean(updatingStatus)}
-                    className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#7C3BFF] px-5 text-sm font-semibold text-white transition hover:bg-[#6A2EE6] disabled:cursor-not-allowed disabled:opacity-50"
+                    onClick={handleOpenConversation}
+                    disabled={Boolean(updatingStatus) || openingConversation}
+                    className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#7C3BFF] font-semibold text-white transition hover:bg-[#6A2EE6] disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <MessageSquareText size={16} />
-                    Message professional
+                    {openingConversation ? (
+                      <>
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                        Opening...
+                      </>
+                    ) : (
+                      <>
+                        <MessageSquareText size={17} />
+                        Message professional
+                      </>
+                    )}
                   </button>
                 )}
 

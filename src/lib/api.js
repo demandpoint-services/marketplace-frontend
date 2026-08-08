@@ -274,7 +274,9 @@ export async function updateBookingStatus(bookingId, status) {
   const data = await response.json();
 
   if (!response.ok) {
-    const error = new Error(data?.message || "Unable to update booking status.");
+    const error = new Error(
+      data?.message || "Unable to update booking status.",
+    );
     error.code = data?.code;
     error.status = response.status;
     error.data = data;
@@ -425,4 +427,194 @@ export async function cancelSubscriptionRenewal() {
   }
 
   return data;
+}
+
+// ============================================================
+// MESSAGING
+// ============================================================
+
+function getStoredToken() {
+  if (typeof window === "undefined") return null;
+
+  return localStorage.getItem("token");
+}
+
+async function parseApiResponse(response) {
+  const text = await response.text();
+
+  let data = {};
+
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = {};
+    }
+  }
+
+  if (!response.ok) {
+    const error = new Error(
+      data?.message || "Something went wrong. Please try again.",
+    );
+
+    error.status = response.status;
+    error.data = data;
+
+    throw error;
+  }
+
+  return data;
+}
+
+export async function getConversations() {
+  const token = getStoredToken();
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/messages/conversations`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function getConversation(conversationId) {
+  const token = getStoredToken();
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(
+    `${API_URL}/messages/conversations/${conversationId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      cache: "no-store",
+    },
+  );
+
+  return parseApiResponse(response);
+}
+
+export async function openBookingConversation(bookingId) {
+  const token = getStoredToken();
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(
+    `${API_URL}/messages/bookings/${bookingId}/conversation`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+
+  return parseApiResponse(response);
+}
+
+export async function getConversationMessages(
+  conversationId,
+  { page = 1, limit = 30 } = {},
+) {
+  const token = getStoredToken();
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+
+  const response = await fetch(
+    `${API_URL}/messages/conversations/${conversationId}/messages?${params.toString()}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      cache: "no-store",
+    },
+  );
+
+  return parseApiResponse(response);
+}
+
+export async function sendConversationMessage(
+  conversationId,
+  { text = "", attachments = [] } = {},
+) {
+  const token = getStoredToken();
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(
+    `${API_URL}/messages/conversations/${conversationId}/messages`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        text,
+        attachments,
+      }),
+    },
+  );
+
+  return parseApiResponse(response);
+}
+
+export async function markConversationAsRead(conversationId) {
+  const token = getStoredToken();
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(
+    `${API_URL}/messages/conversations/${conversationId}/read`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+
+  return parseApiResponse(response);
+}
+
+export async function getUnreadMessageCount() {
+  const token = getStoredToken();
+
+  if (!token) {
+    return {
+      success: true,
+      unreadCount: 0,
+    };
+  }
+
+  const response = await fetch(`${API_URL}/messages/unread-count`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
+  });
+
+  return parseApiResponse(response);
 }

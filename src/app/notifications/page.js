@@ -1024,117 +1024,186 @@ function NotificationDetailsModal({
 
   const Icon = style.icon;
 
+  const receivedAt = notification.createdAt
+    ? new Date(notification.createdAt).toLocaleString("en-NG", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      })
+    : "Not available";
+
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="notification-title"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !deleting) {
+          onClose();
+        }
+      }}
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-white/10 bg-[#0D0D0D] shadow-2xl">
-        <header className="flex items-start justify-between gap-5 border-b border-white/10 p-5 sm:p-6">
-          <div className="flex min-w-0 items-start gap-4">
-            <div
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${style.className}`}
-            >
-              <Icon size={21} />
-            </div>
+      <div className="relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#0B0B0D] text-white shadow-[0_40px_120px_rgba(0,0,0,0.75)]">
+        {/* Header */}
+        <header className="relative shrink-0 border-b border-white/[0.07] px-5 py-5 sm:px-7">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(124,59,255,0.16),transparent_50%)]" />
 
-            <div className="min-w-0">
-              <p className="text-xs uppercase tracking-[0.16em] text-white/30">
-                {notification.category}
-              </p>
-
-              <h2
-                id="notification-title"
-                className="mt-2 text-xl font-semibold"
+          <div className="relative flex items-start justify-between gap-4">
+            <div className="flex min-w-0 items-start gap-4">
+              <div
+                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${style.className}`}
               >
-                {notification.title}
-              </h2>
-            </div>
-          </div>
+                <Icon size={20} />
+              </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-white/35 transition hover:bg-white/5 hover:text-white"
-            aria-label="Close notification"
-          >
-            <X size={19} />
-          </button>
-        </header>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-xs font-medium uppercase tracking-[0.15em] text-white/30">
+                    {notification.category || "Notification"}
+                  </p>
 
-        <div className="p-5 sm:p-6">
-          <p className="text-sm leading-7 text-white/65">
-            {notification.message}
-          </p>
+                  <span
+                    className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                      notification.read
+                        ? "border-white/10 bg-white/[0.05] text-white/35"
+                        : "border-[#7C3BFF]/30 bg-[#7C3BFF]/10 text-[#B59AFF]"
+                    }`}
+                  >
+                    {notification.read ? "Read" : "Unread"}
+                  </span>
+                </div>
 
-          <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
-            <div className="flex items-center justify-between gap-5">
-              <span className="text-sm text-white/35">Received</span>
-
-              <span className="text-right text-sm text-white/70">
-                {new Date(notification.createdAt).toLocaleString("en-NG", {
-                  weekday: "short",
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                  hour: "numeric",
-                  minute: "2-digit",
-                  hour12: true,
-                })}
-              </span>
+                <h2
+                  id="notification-title"
+                  className="mt-2 text-xl font-semibold leading-snug sm:text-2xl"
+                >
+                  {notification.title}
+                </h2>
+              </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-5 border-t border-white/10 pt-4">
-              <span className="text-sm text-white/35">Status</span>
-
-              <span
-                className={`rounded-full border px-3 py-1 text-xs ${
-                  notification.read
-                    ? "border-white/10 bg-white/5 text-white/45"
-                    : "border-[#7C3BFF]/30 bg-[#7C3BFF]/10 text-[#B59AFF]"
-                }`}
-              >
-                {notification.read ? "Read" : "Unread"}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <footer className="flex flex-col-reverse gap-3 border-t border-white/10 p-5 sm:flex-row sm:p-6">
-          <button
-            type="button"
-            onClick={onDelete}
-            disabled={deleting}
-            className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-500/[0.07] text-sm font-medium text-red-300 transition hover:bg-red-500/15 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {deleting ? (
-              <LoaderCircle size={17} className="animate-spin" />
-            ) : (
-              <Trash2 size={17} />
-            )}
-            Delete
-          </button>
-
-          {notification.actionUrl ? (
-            <button
-              type="button"
-              onClick={onVisit}
-              className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#7C3BFF] text-sm font-semibold transition hover:bg-[#6A2EE6]"
-            >
-              View activity
-              <ChevronRight size={17} />
-            </button>
-          ) : (
             <button
               type="button"
               onClick={onClose}
-              className="h-12 flex-1 cursor-pointer rounded-xl bg-white text-sm font-semibold text-black transition hover:bg-white/90"
+              disabled={deleting}
+              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-white/40 transition hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Close notification"
+            >
+              <X size={18} />
+            </button>
+          </div>
+        </header>
+
+        {/* Body */}
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-7">
+          <section>
+            <p className="text-xs font-medium uppercase tracking-[0.14em] text-white/25">
+              Details
+            </p>
+
+            <div className="mt-4 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 sm:p-5">
+              <p className="text-sm leading-7 text-white/65">
+                {notification.message}
+              </p>
+            </div>
+          </section>
+
+          <section className="mt-5">
+            <p className="text-xs font-medium uppercase tracking-[0.14em] text-white/25">
+              Activity
+            </p>
+
+            <div className="mt-4 overflow-hidden rounded-2xl border border-white/[0.08] bg-black/20">
+              <div className="flex items-center justify-between gap-5 px-4 py-4 sm:px-5">
+                <span className="text-sm text-white/35">Received</span>
+
+                <span className="text-right text-sm text-white/65">
+                  {receivedAt}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-5 border-t border-white/[0.07] px-4 py-4 sm:px-5">
+                <span className="text-sm text-white/35">Category</span>
+
+                <span className="text-sm capitalize text-white/65">
+                  {notification.category || "System"}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-5 border-t border-white/[0.07] px-4 py-4 sm:px-5">
+                <span className="text-sm text-white/35">Status</span>
+
+                <span
+                  className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                    notification.read
+                      ? "border-white/10 bg-white/[0.05] text-white/40"
+                      : "border-[#7C3BFF]/30 bg-[#7C3BFF]/10 text-[#B59AFF]"
+                  }`}
+                >
+                  {notification.read ? "Read" : "Unread"}
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {notification.actionUrl && (
+            <div className="mt-5 rounded-2xl border border-[#7C3BFF]/20 bg-[#7C3BFF]/[0.055] p-4">
+              <p className="text-sm font-medium text-[#C5B2FF]">
+                Related activity available
+              </p>
+
+              <p className="mt-1 text-sm leading-6 text-white/40">
+                Open the related booking, conversation, payment or account
+                activity for more details.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <footer className="shrink-0 border-t border-white/[0.07] bg-[#0B0B0D]/95 px-5 py-4 sm:px-7">
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
+            <button
+              type="button"
+              onClick={onDelete}
+              disabled={deleting}
+              className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-500/[0.06] px-5 text-sm font-medium text-red-300 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {deleting ? (
+                <LoaderCircle size={16} className="animate-spin" />
+              ) : (
+                <Trash2 size={16} />
+              )}
+
+              {deleting ? "Deleting..." : "Delete"}
+            </button>
+
+            {notification.actionUrl && (
+              <button
+                type="button"
+                onClick={onVisit}
+                disabled={deleting}
+                className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#7C3BFF] px-5 text-sm font-semibold text-white transition hover:bg-[#6A2EE6] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                View activity
+                <ChevronRight size={16} />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={deleting}
+              className="h-11 cursor-pointer rounded-xl px-5 text-sm font-medium text-white/40 transition hover:bg-white/[0.05] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 sm:ml-auto"
             >
               Close
             </button>
-          )}
+          </div>
         </footer>
       </div>
     </div>
