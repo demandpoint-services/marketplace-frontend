@@ -22,7 +22,8 @@ import {
 
 import "react-datepicker/dist/react-datepicker.css";
 
-import { API_URL, createBooking } from "@/lib/api";
+import { API_URL, createBooking, getArtisanReviews } from "@/lib/api";
+import ReviewList from "@/components/reviews/ReviewList";
 
 const API = API_URL;
 
@@ -45,6 +46,12 @@ export default function ArtisanProfilePage() {
   const [artisan, setArtisan] = useState(null);
   const [portfolio, setPortfolio] = useState([]);
 
+  const [reviews, setReviews] = useState([]);
+  const [reviewSummary, setReviewSummary] = useState({
+    rating: 0,
+    totalReviews: 0,
+  });
+
   const [fetching, setFetching] = useState(true);
   const [booking, setBooking] = useState(false);
   const [error, setError] = useState("");
@@ -62,10 +69,25 @@ export default function ArtisanProfilePage() {
     setError("");
 
     try {
-      const [artisanResponse, portfolioResponse] = await Promise.all([
-        fetch(`${API}/artisans/${id}`),
-        fetch(`${API}/portfolio/artisan/${id}`),
-      ]);
+      const [artisanResponse, portfolioResponse, reviewsData] =
+        await Promise.all([
+          fetch(`${API}/artisans/${id}`),
+
+          fetch(`${API}/portfolio/artisan/${id}`),
+
+          getArtisanReviews(id, {
+            page: 1,
+            limit: 10,
+          }).catch((reviewError) => {
+            console.error("Fetch artisan reviews error:", reviewError);
+
+            return {
+              reviews: [],
+              rating: 0,
+              totalReviews: 0,
+            };
+          }),
+        ]);
 
       const artisanData = await artisanResponse.json();
 
@@ -82,9 +104,23 @@ export default function ArtisanProfilePage() {
       }
 
       setArtisan(artisanData);
+
       setPortfolio(Array.isArray(portfolioData) ? portfolioData : []);
+
+      setReviews(
+        Array.isArray(reviewsData?.reviews) ? reviewsData.reviews : [],
+      );
+
+      setReviewSummary({
+        rating: Number(reviewsData?.rating ?? artisanData?.rating ?? 0) || 0,
+
+        totalReviews:
+          Number(reviewsData?.totalReviews ?? artisanData?.totalReviews ?? 0) ||
+          0,
+      });
     } catch (err) {
       console.error("Fetch artisan error:", err);
+
       setError(err.message || "Unable to load artisan profile.");
     } finally {
       setFetching(false);
@@ -96,9 +132,10 @@ export default function ArtisanProfilePage() {
   }, [fetchArtisan]);
 
   const formattedRating = useMemo(() => {
-    const rating = Number(artisan?.rating || 0);
+    const rating = Number(reviewSummary.rating || artisan?.rating || 0);
+
     return rating > 0 ? rating.toFixed(1) : "New";
-  }, [artisan]);
+  }, [artisan, reviewSummary.rating]);
 
   const handleBooking = async (event) => {
     event.preventDefault();
@@ -329,7 +366,7 @@ export default function ArtisanProfilePage() {
               <ProfileStat
                 icon={Star}
                 label="Reviews"
-                value={`${artisan.totalReviews || 0}`}
+                value={`${reviewSummary.totalReviews}`}
               />
 
               <ProfileStat
@@ -410,6 +447,13 @@ export default function ArtisanProfilePage() {
                 </div>
               )}
             </section>
+
+            {/* Reviews */}
+            <ReviewList
+              reviews={reviews}
+              rating={reviewSummary.rating}
+              totalReviews={reviewSummary.totalReviews}
+            />
           </div>
 
           {/* Booking panel */}

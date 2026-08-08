@@ -13,14 +13,17 @@ import {
   Send,
   X,
   XCircle,
+  Star,
 } from "lucide-react";
 
 import ConfirmationModal from "@/components/ConfirmationModal";
+import ReviewModal from "@/components/reviews/ReviewModal";
 
 import { useRouter } from "next/navigation";
 
 import {
   API_URL,
+  getBookingReview,
   openBookingConversation,
   sendConversationMessage,
   updateBookingStatus,
@@ -526,6 +529,12 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
 
   const [artisanImageError, setArtisanImageError] = useState(false);
 
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [bookingReview, setBookingReview] = useState(null);
+  const [canReview, setCanReview] = useState(false);
+  const [loadingReview, setLoadingReview] = useState(false);
+  const [reviewError, setReviewError] = useState("");
+
   useEffect(() => {
     setShowMessageForm(false);
     setMessage("");
@@ -537,6 +546,52 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
     setConfirmationAction(null);
     setArtisanImageError(false);
   }, [booking?._id]);
+
+  useEffect(() => {
+    if (!booking?._id) return;
+
+    const status = normalizeBookingStatus(booking.status);
+
+    if (status !== "completed") {
+      setBookingReview(null);
+      setCanReview(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadReviewStatus() {
+      setLoadingReview(true);
+      setReviewError("");
+
+      try {
+        const data = await getBookingReview(booking._id);
+
+        if (cancelled) return;
+
+        setBookingReview(data?.review || null);
+        setCanReview(Boolean(data?.canReview));
+      } catch (error) {
+        if (cancelled) return;
+
+        console.error("Load booking review error:", error);
+
+        setReviewError(
+          error?.message || "Unable to retrieve review information.",
+        );
+      } finally {
+        if (!cancelled) {
+          setLoadingReview(false);
+        }
+      }
+    }
+
+    loadReviewStatus();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [booking?._id, booking?.status]);
 
   if (!booking) return null;
 
@@ -833,22 +888,35 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
 
                 {normalizedStatus === "completed" && (
                   <div className="mt-5 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.07] p-4">
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2
-                        size={19}
-                        className="mt-0.5 shrink-0 text-emerald-300"
-                      />
+                    <p className="text-sm font-medium text-emerald-300">
+                      Booking completed
+                    </p>
 
-                      <div>
-                        <p className="text-sm font-medium text-emerald-300">
-                          Booking completed
-                        </p>
+                    <p className="mt-1 text-sm leading-6 text-white/45">
+                      This job has been confirmed as completed.
+                    </p>
 
-                        <p className="mt-1 text-sm leading-6 text-white/45">
-                          You confirmed that this service has been completed.
-                        </p>
+                    {reviewError && (
+                      <p className="mt-3 text-xs text-red-300">{reviewError}</p>
+                    )}
+
+                    {loadingReview ? (
+                      <div className="mt-4 h-10 w-32 animate-pulse rounded-xl bg-white/[0.06]" />
+                    ) : bookingReview ? (
+                      <div className="mt-4 flex items-center gap-2 text-sm text-amber-300">
+                        <Star size={16} fill="currentColor" />
+                        You rated this job {bookingReview.rating}/5
                       </div>
-                    </div>
+                    ) : canReview ? (
+                      <button
+                        type="button"
+                        onClick={() => setReviewModalOpen(true)}
+                        className="mt-4 inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 text-sm font-semibold text-black transition hover:bg-amber-300"
+                      >
+                        <Star size={15} />
+                        Leave a review
+                      </button>
+                    ) : null}
                   </div>
                 )}
 
@@ -947,14 +1015,14 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
                           setMessageSuccess("");
                         }}
                         rows={4}
-                        maxLength={1000}
+                        maxLength={2000}
                         placeholder={`Write a message to ${artisanName}...`}
                         disabled={sending}
                         className="w-full resize-none rounded-xl border border-white/10 bg-black/30 px-4 py-3 pr-14 text-sm leading-6 text-white outline-none transition placeholder:text-white/20 focus:border-[#7C3BFF] focus:ring-4 focus:ring-[#7C3BFF]/10 disabled:opacity-60"
                       />
 
                       <span className="absolute bottom-3 right-3 text-[10px] text-white/20">
-                        {message.length}/1000
+                        {message.length}/2000
                       </span>
                     </div>
 
@@ -1134,6 +1202,26 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
         loading={Boolean(updatingStatus)}
         onConfirm={confirmStatusChange}
         onCancel={closeConfirmation}
+      />
+
+      <ReviewModal
+        open={reviewModalOpen}
+        booking={booking}
+        onClose={() => setReviewModalOpen(false)}
+        onReviewCreated={(data) => {
+          const review = data?.review || null;
+
+          setBookingReview(review);
+          setCanReview(false);
+
+          if (review) {
+            onBookingUpdated?.({
+              ...booking,
+              review: review._id,
+              reviewedAt: new Date().toISOString(),
+            });
+          }
+        }}
       />
     </>
   );

@@ -618,3 +618,88 @@ export async function getUnreadMessageCount() {
 
   return parseApiResponse(response);
 }
+
+// ============================================================
+// REVIEWS
+// ============================================================
+
+export async function createReview({ bookingId, rating, comment = "" }) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/reviews`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      bookingId,
+      rating,
+      comment,
+    }),
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function getBookingReview(bookingId) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/reviews/booking/${bookingId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function getArtisanReviews(
+  artisanId,
+  { page = 1, limit = 10 } = {},
+) {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+
+  const response = await fetch(
+    `${API_URL}/reviews/artisan/${artisanId}?${params.toString()}`,
+    {
+      cache: "no-store",
+    },
+  );
+
+  return parseApiResponse(response);
+}
+
+export async function reportReview(reviewId, { reason, details = "" }) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/reviews/${reviewId}/report`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      reason,
+      details,
+    }),
+  });
+
+  return parseApiResponse(response);
+}
