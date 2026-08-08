@@ -10,7 +10,7 @@ import {
   Star,
   ShieldCheck,
   UserRound,
-  X,
+  Clock3,
 } from "lucide-react";
 import SegmentedControl from "@/components/SegmentedControl";
 import { CheckCircle2, CircleSlash2, Layers3 } from "lucide-react";

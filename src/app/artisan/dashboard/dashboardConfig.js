@@ -57,11 +57,33 @@ export function getStatusStyles(status) {
       return "border-emerald-500/25 bg-emerald-500/10 text-emerald-300";
     case "accepted":
       return "border-blue-500/25 bg-blue-500/10 text-blue-300";
+    case "in_progress":
+    case "in-progress":
+      return "border-cyan-500/25 bg-cyan-500/10 text-cyan-300";
+    case "awaiting_confirmation":
+      return "border-violet-500/25 bg-violet-500/10 text-violet-300";
     case "declined":
+    case "cancelled":
       return "border-red-500/25 bg-red-500/10 text-red-300";
+    case "pending":
     default:
       return "border-amber-500/25 bg-amber-500/10 text-amber-300";
   }
+}
+
+export function getBookingStatusLabel(status) {
+  const labels = {
+    pending: "Pending",
+    accepted: "Accepted",
+    declined: "Declined",
+    in_progress: "In progress",
+    "in-progress": "In progress",
+    awaiting_confirmation: "Awaiting confirmation",
+    completed: "Completed",
+    cancelled: "Cancelled",
+  };
+
+  return labels[status] || "Pending";
 }
 
 export function getMediaType(file) {

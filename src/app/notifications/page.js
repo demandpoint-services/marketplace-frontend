@@ -98,6 +98,16 @@ const notificationStyles = {
     className: "border-red-500/20 bg-red-500/10 text-red-300",
   },
 
+  BOOKING_STARTED: {
+    icon: Clock3,
+    className: "border-cyan-500/20 bg-cyan-500/10 text-cyan-300",
+  },
+
+  BOOKING_COMPLETION_REQUESTED: {
+    icon: CheckCircle2,
+    className: "border-violet-500/20 bg-violet-500/10 text-violet-300",
+  },
+
   BOOKING_CANCELLED: {
     icon: XCircle,
     className: "border-red-500/20 bg-red-500/10 text-red-300",

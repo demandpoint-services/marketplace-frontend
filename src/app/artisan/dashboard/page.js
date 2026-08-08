@@ -12,6 +12,7 @@ import {
   MAX_PORTFOLIO_ITEMS,
 } from "./dashboardConfig";
 
+import ConfirmationModal from "@/components/ConfirmationModal";
 import DashboardSettingsTab from "@/components/DashboardSettingsTab";
 import DashboardHeader from "@/components/DashboardHeader";
 import DashboardNav from "@/components/DashboardNav";
@@ -59,6 +60,8 @@ export default function ArtisanDashboard() {
   const [refreshingSubscription, setRefreshingSubscription] = useState(false);
   const [deletingItemId, setDeletingItemId] = useState("");
   const [deletingAccount, setDeletingAccount] = useState(false);
+
+  const [portfolioItemToDelete, setPortfolioItemToDelete] = useState(null);
 
   const [error, setError] = useState("");
 
@@ -434,14 +437,26 @@ export default function ArtisanDashboard() {
     }
   };
 
-  const handleDeletePortfolioItem = async (itemId) => {
+  const handleDeletePortfolioItem = (itemId) => {
     if (deletingItemId) return;
 
-    const shouldDelete = window.confirm(
-      "Remove this item from your portfolio?",
+    const item = portfolio.find(
+      (portfolioItem) => portfolioItem._id === itemId,
     );
 
-    if (!shouldDelete) return;
+    if (!item) {
+      setError("Portfolio item not found.");
+      return;
+    }
+
+    setError("");
+    setPortfolioItemToDelete(item);
+  };
+
+  const confirmDeletePortfolioItem = async () => {
+    const itemId = portfolioItemToDelete?._id;
+
+    if (!itemId || deletingItemId) return;
 
     setDeletingItemId(itemId);
     setError("");
@@ -471,6 +486,8 @@ export default function ArtisanDashboard() {
       if (selectedPortfolioItem?._id === itemId) {
         setSelectedPortfolioItem(null);
       }
+
+      setPortfolioItemToDelete(null);
     } catch (err) {
       console.error("Portfolio deletion error:", err);
 
@@ -479,6 +496,32 @@ export default function ArtisanDashboard() {
       setDeletingItemId("");
     }
   };
+
+  const handleBookingUpdated = useCallback((updatedBooking) => {
+    if (!updatedBooking?._id) return;
+
+    setBookings((currentBookings) =>
+      currentBookings.map((booking) =>
+        booking._id === updatedBooking._id
+          ? {
+              ...booking,
+              ...updatedBooking,
+            }
+          : booking,
+      ),
+    );
+
+    setSelectedBooking((currentBooking) => {
+      if (!currentBooking || currentBooking._id !== updatedBooking._id) {
+        return currentBooking;
+      }
+
+      return {
+        ...currentBooking,
+        ...updatedBooking,
+      };
+    });
+  }, []);
 
   const handleDeleteAccount = async () => {
     if (deletingAccount) return;
@@ -637,6 +680,7 @@ export default function ArtisanDashboard() {
       <BookingDetailsModal
         booking={selectedBooking}
         onClose={() => setSelectedBooking(null)}
+        onBookingUpdated={handleBookingUpdated}
       />
 
       <PortfolioPreviewModal
@@ -653,6 +697,26 @@ export default function ArtisanDashboard() {
           }
         }}
         onConfirm={handleDeleteAccount}
+      />
+
+      <ConfirmationModal
+        open={Boolean(portfolioItemToDelete)}
+        title="Remove portfolio item?"
+        description={
+          portfolioItemToDelete?.title
+            ? `You're about to remove "${portfolioItemToDelete.title}" from your portfolio. This action cannot be undone.`
+            : "You're about to remove this item from your portfolio. This action cannot be undone."
+        }
+        confirmLabel="Yes, remove item"
+        cancelLabel="Keep item"
+        variant="danger"
+        loading={Boolean(deletingItemId)}
+        onConfirm={confirmDeletePortfolioItem}
+        onCancel={() => {
+          if (!deletingItemId) {
+            setPortfolioItemToDelete(null);
+          }
+        }}
       />
     </main>
   );

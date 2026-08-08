@@ -1,5 +1,8 @@
 import { CalendarDays, ChevronRight } from "lucide-react";
-import { getStatusStyles } from "../app/artisan/dashboard/dashboardConfig";
+import {
+  getBookingStatusLabel,
+  getStatusStyles,
+} from "../app/artisan/dashboard/dashboardConfig";
 
 function formatBookingTime(time) {
   if (!time) return "Time not provided";
@@ -58,11 +61,11 @@ export default function BookingList({ bookings, onSelect }) {
 
           <div className="flex shrink-0 items-center gap-3">
             <span
-              className={`rounded-full border px-3 py-1.5 text-xs font-medium capitalize ${getStatusStyles(
+              className={`rounded-full border px-3 py-1.5 text-xs font-medium ${getStatusStyles(
                 booking.status,
               )}`}
             >
-              {booking.status || "pending"}
+              {getBookingStatusLabel(booking.status)}
             </span>
             <ChevronRight
               size={17}

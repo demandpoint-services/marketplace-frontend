@@ -47,6 +47,18 @@ const preferenceGroups = [
         clientOnly: true,
       },
       {
+        key: "bookingStarted",
+        title: "Work started",
+        description: "Notify me when an artisan starts work on my booking.",
+        clientOnly: true,
+      },
+      {
+        key: "bookingCompletionRequested",
+        title: "Completion confirmation",
+        description: "Notify me when an artisan asks me to confirm completed work.",
+        clientOnly: true,
+      },
+      {
         key: "bookingCancelled",
         title: "Booking cancelled",
         description: "Notify me whenever a booking is cancelled.",

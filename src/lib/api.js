@@ -252,6 +252,38 @@ export async function updateNotificationPreferences(updates) {
   });
 }
 
+export async function updateBookingStatus(bookingId, status) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(
+    `${API_URL}/bookings/${encodeURIComponent(bookingId)}/status`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ status }),
+    },
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const error = new Error(data?.message || "Unable to update booking status.");
+    error.code = data?.code;
+    error.status = response.status;
+    error.data = data;
+    throw error;
+  }
+
+  return data;
+}
+
 export async function sendBookingMessage(bookingId, message) {
   const token = localStorage.getItem("token");
 

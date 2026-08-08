@@ -15,7 +15,9 @@ import {
   XCircle,
 } from "lucide-react";
 
-import { API_URL, sendBookingMessage } from "@/lib/api";
+import ConfirmationModal from "@/components/ConfirmationModal";
+
+import { API_URL, sendBookingMessage, updateBookingStatus } from "@/lib/api";
 
 const API = API_URL;
 
@@ -23,6 +25,8 @@ const bookingFilters = [
   { id: "all", label: "All" },
   { id: "pending", label: "Pending" },
   { id: "accepted", label: "Accepted" },
+  { id: "in_progress", label: "In progress" },
+  { id: "awaiting_confirmation", label: "Awaiting confirmation" },
   { id: "completed", label: "Completed" },
   { id: "cancelled", label: "Cancelled" },
 ];
@@ -43,13 +47,23 @@ function formatBookingTime(time) {
   });
 }
 
+function normalizeBookingStatus(status) {
+  return status === "in-progress" ? "in_progress" : status || "pending";
+}
+
 function getStatusStyles(status) {
-  switch (status) {
+  switch (normalizeBookingStatus(status)) {
     case "completed":
       return "border-emerald-500/25 bg-emerald-500/10 text-emerald-300";
 
     case "accepted":
       return "border-blue-500/25 bg-blue-500/10 text-blue-300";
+
+    case "in_progress":
+      return "border-cyan-500/25 bg-cyan-500/10 text-cyan-300";
+
+    case "awaiting_confirmation":
+      return "border-violet-500/25 bg-violet-500/10 text-violet-300";
 
     case "declined":
     case "cancelled":
@@ -58,6 +72,93 @@ function getStatusStyles(status) {
     default:
       return "border-amber-500/25 bg-amber-500/10 text-amber-300";
   }
+}
+
+function getBookingStatusLabel(status) {
+  const labels = {
+    pending: "Pending",
+    accepted: "Accepted",
+    in_progress: "In progress",
+    awaiting_confirmation: "Awaiting confirmation",
+    completed: "Completed",
+    declined: "Declined",
+    cancelled: "Cancelled",
+  };
+
+  return labels[normalizeBookingStatus(status)] || "Pending";
+}
+
+function formatTimelineDate(value) {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  return date.toLocaleString("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function buildBookingTimeline(booking) {
+  const history = Array.isArray(booking?.statusHistory)
+    ? [...booking.statusHistory]
+    : [];
+
+  if (
+    !history.some(
+      (item) => normalizeBookingStatus(item.status) === "pending",
+    ) &&
+    booking?.createdAt
+  ) {
+    history.push({
+      status: "pending",
+      changedAt: booking.createdAt,
+      actorRole: "client",
+    });
+  }
+
+  const currentStatus = normalizeBookingStatus(booking?.status);
+
+  if (
+    currentStatus !== "pending" &&
+    !history.some(
+      (item) => normalizeBookingStatus(item.status) === currentStatus,
+    )
+  ) {
+    const statusDateMap = {
+      accepted: booking?.acceptedAt,
+      declined: booking?.declinedAt,
+      in_progress: booking?.startedAt,
+      awaiting_confirmation: booking?.completionRequestedAt,
+      completed: booking?.completedAt,
+      cancelled: booking?.cancelledAt,
+    };
+
+    history.push({
+      status: currentStatus,
+      changedAt: statusDateMap[currentStatus] || booking?.updatedAt,
+      actorRole: "system",
+    });
+  }
+
+  return history
+    .map((item) => ({
+      ...item,
+      status: normalizeBookingStatus(item.status),
+    }))
+    .sort(
+      (a, b) =>
+        new Date(a.changedAt || 0).getTime() -
+        new Date(b.changedAt || 0).getTime(),
+    );
 }
 
 export default function BookingsPage() {
@@ -108,27 +209,49 @@ export default function BookingsPage() {
     fetchBookings();
   }, [fetchBookings]);
 
+  const handleBookingUpdated = useCallback((updatedBooking) => {
+    if (!updatedBooking?._id) return;
+
+    setBookings((currentBookings) =>
+      currentBookings.map((booking) =>
+        booking._id === updatedBooking._id ? updatedBooking : booking,
+      ),
+    );
+
+    setSelectedBooking(updatedBooking);
+  }, []);
+
   const pendingCount = useMemo(
-    () => bookings.filter((booking) => booking.status === "pending").length,
+    () =>
+      bookings.filter(
+        (booking) => normalizeBookingStatus(booking.status) === "pending",
+      ).length,
     [bookings],
   );
 
   const acceptedCount = useMemo(
-    () => bookings.filter((booking) => booking.status === "accepted").length,
+    () =>
+      bookings.filter(
+        (booking) => normalizeBookingStatus(booking.status) === "accepted",
+      ).length,
     [bookings],
   );
 
   const completedCount = useMemo(
-    () => bookings.filter((booking) => booking.status === "completed").length,
+    () =>
+      bookings.filter(
+        (booking) => normalizeBookingStatus(booking.status) === "completed",
+      ).length,
     [bookings],
   );
 
   const cancelledCount = useMemo(
     () =>
-      bookings.filter(
-        (booking) =>
-          booking.status === "cancelled" || booking.status === "declined",
-      ).length,
+      bookings.filter((booking) => {
+        const status = normalizeBookingStatus(booking.status);
+
+        return status === "cancelled" || status === "declined";
+      }).length,
     [bookings],
   );
 
@@ -136,8 +259,10 @@ export default function BookingsPage() {
     const keyword = search.trim().toLowerCase();
 
     return bookings.filter((booking) => {
+      const rawStatus = normalizeBookingStatus(booking.status);
+
       const normalizedStatus =
-        booking.status === "declined" ? "cancelled" : booking.status;
+        rawStatus === "declined" ? "cancelled" : rawStatus;
 
       const matchesStatus =
         activeFilter === "all" || normalizedStatus === activeFilter;
@@ -163,11 +288,9 @@ export default function BookingsPage() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-black text-white">
-      {/* Background */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(124,58,255,0.14),transparent_42%)]" />
 
       <div className="relative mx-auto w-full max-w-7xl px-5 pb-32 pt-28 sm:px-6 lg:px-8">
-        {/* Header */}
         <header className="mb-9">
           <p className="mb-3 text-sm font-medium text-[#A98CFF]">
             Service requests
@@ -183,7 +306,6 @@ export default function BookingsPage() {
           </p>
         </header>
 
-        {/* Stats */}
         <section className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <BookingStatCard
             label="Pending"
@@ -214,7 +336,6 @@ export default function BookingsPage() {
           />
         </section>
 
-        {/* Filters */}
         <section className="mb-8 rounded-3xl border border-white/10 bg-white/[0.035] p-4 backdrop-blur-xl">
           <div className="relative">
             <Search
@@ -234,7 +355,7 @@ export default function BookingsPage() {
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="absolute right-4 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/35 transition hover:bg-white/5 hover:text-white"
+                className="absolute right-4 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-white/35 transition hover:bg-white/5 hover:text-white"
                 aria-label="Clear search"
               >
                 <X size={17} />
@@ -270,7 +391,6 @@ export default function BookingsPage() {
           </div>
         )}
 
-        {/* Results heading */}
         {!loading && !error && (
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
@@ -292,10 +412,8 @@ export default function BookingsPage() {
           </div>
         )}
 
-        {/* Loading */}
         {loading && <BookingsLoadingState />}
 
-        {/* Empty */}
         {!loading && !error && filteredBookings.length === 0 && (
           <div className="rounded-3xl border border-dashed border-white/10 bg-white/[0.02] px-6 py-14 text-center">
             <CalendarDays className="mx-auto text-white/20" size={36} />
@@ -308,7 +426,6 @@ export default function BookingsPage() {
           </div>
         )}
 
-        {/* Booking list */}
         {!loading && !error && filteredBookings.length > 0 && (
           <section className="space-y-3">
             {filteredBookings.map((booking) => (
@@ -325,6 +442,7 @@ export default function BookingsPage() {
       <ClientBookingDetailsModal
         booking={selectedBooking}
         onClose={() => setSelectedBooking(null)}
+        onBookingUpdated={handleBookingUpdated}
       />
     </main>
   );
@@ -360,18 +478,17 @@ function BookingCard({ booking, onOpen }) {
 
         <p className="mt-2 text-xs text-white/30">
           {formattedDate}
-
           {booking.time ? ` • ${formatBookingTime(booking.time)}` : ""}
         </p>
       </div>
 
       <div className="flex shrink-0 items-center gap-3">
         <span
-          className={`rounded-full border px-3 py-1.5 text-xs font-medium capitalize ${getStatusStyles(
+          className={`rounded-full border px-3 py-1.5 text-xs font-medium ${getStatusStyles(
             booking.status,
           )}`}
         >
-          {booking.status || "pending"}
+          {getBookingStatusLabel(booking.status)}
         </span>
 
         <ChevronRight
@@ -383,12 +500,21 @@ function BookingCard({ booking, onOpen }) {
   );
 }
 
-function ClientBookingDetailsModal({ booking, onClose }) {
+function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
   const [showMessageForm, setShowMessageForm] = useState(false);
+
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
+
   const [messageError, setMessageError] = useState("");
   const [messageSuccess, setMessageSuccess] = useState("");
+
+  const [updatingStatus, setUpdatingStatus] = useState("");
+  const [statusError, setStatusError] = useState("");
+
+  const [confirmationAction, setConfirmationAction] = useState(null);
+
+  const [artisanImageError, setArtisanImageError] = useState(false);
 
   useEffect(() => {
     setShowMessageForm(false);
@@ -396,6 +522,10 @@ function ClientBookingDetailsModal({ booking, onClose }) {
     setMessageError("");
     setMessageSuccess("");
     setSending(false);
+    setUpdatingStatus("");
+    setStatusError("");
+    setConfirmationAction(null);
+    setArtisanImageError(false);
   }, [booking?._id]);
 
   if (!booking) return null;
@@ -405,7 +535,15 @@ function ClientBookingDetailsModal({ booking, onClose }) {
     booking.artisan?.user?.name ||
     "Professional";
 
-  const artisanImage = booking.artisan?.user?.profileImage || "";
+  const rawArtisanImage = booking.artisan?.user?.profileImage;
+
+  const artisanImage =
+    typeof rawArtisanImage === "string"
+      ? rawArtisanImage
+      : rawArtisanImage?.url ||
+        rawArtisanImage?.secure_url ||
+        rawArtisanImage?.secureUrl ||
+        "";
 
   const formattedDate = booking.date
     ? new Date(booking.date).toLocaleDateString("en-NG", {
@@ -415,6 +553,48 @@ function ClientBookingDetailsModal({ booking, onClose }) {
         year: "numeric",
       })
     : "Date not provided";
+
+  const normalizedStatus = normalizeBookingStatus(booking.status);
+
+  const timeline = buildBookingTimeline(booking);
+
+  const canCancel = ["pending", "accepted"].includes(normalizedStatus);
+
+  const canConfirmCompletion = normalizedStatus === "awaiting_confirmation";
+
+  const handleStatusChange = (nextStatus) => {
+    if (updatingStatus) return;
+
+    setStatusError("");
+    setConfirmationAction(nextStatus);
+  };
+
+  const confirmStatusChange = async () => {
+    const nextStatus = confirmationAction;
+
+    if (!nextStatus || updatingStatus) {
+      return;
+    }
+
+    setUpdatingStatus(nextStatus);
+    setStatusError("");
+
+    try {
+      const updatedBooking = await updateBookingStatus(booking._id, nextStatus);
+
+      onBookingUpdated?.(updatedBooking);
+
+      window.dispatchEvent(new CustomEvent("notifications:changed"));
+
+      setConfirmationAction(null);
+    } catch (error) {
+      console.error("Update booking status error:", error);
+
+      setStatusError(error?.message || "Unable to update this booking.");
+    } finally {
+      setUpdatingStatus("");
+    }
+  };
 
   const handleSendMessage = async (event) => {
     event.preventDefault();
@@ -439,210 +619,459 @@ function ClientBookingDetailsModal({ booking, onClose }) {
       await sendBookingMessage(booking._id, normalizedMessage);
 
       setMessage("");
+
       setMessageSuccess(`${artisanName} has been notified about your message.`);
 
       window.dispatchEvent(new CustomEvent("notifications:changed"));
     } catch (error) {
       console.error("Send booking message error:", error);
 
-      setMessageError(error.message || "Unable to send your message.");
+      setMessageError(error?.message || "Unable to send your message.");
     } finally {
       setSending(false);
     }
   };
 
+  const closeConfirmation = () => {
+    if (updatingStatus) return;
+
+    setConfirmationAction(null);
+  };
+
   return (
-    <div
-      className="fixed inset-0 z-[300] flex items-center justify-center overflow-y-auto bg-black/85 p-4 backdrop-blur-md"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
-      }}
-    >
-      <div className="my-8 w-full max-w-xl overflow-hidden rounded-[28px] border border-white/10 bg-[#0D0D0F] shadow-[0_30px_100px_rgba(0,0,0,0.65)]">
-        {/* Header */}
-        <div className="relative overflow-hidden border-b border-white/10 px-5 py-6 sm:px-7">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(124,59,255,0.2),transparent_48%)]" />
+    <>
+      <div
+        className="fixed inset-0 z-[300] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md sm:p-6"
+        onMouseDown={(event) => {
+          if (
+            event.target === event.currentTarget &&
+            !updatingStatus &&
+            !sending &&
+            !confirmationAction
+          ) {
+            onClose();
+          }
+        }}
+      >
+        <div className="relative flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#0B0B0D] text-white shadow-[0_40px_120px_rgba(0,0,0,0.75)]">
+          <header className="relative shrink-0 border-b border-white/[0.07] px-5 py-5 sm:px-7">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(124,59,255,0.16),transparent_48%)]" />
 
-          <div className="relative flex items-start justify-between gap-4">
-            <div className="flex min-w-0 items-start gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5">
-                {artisanImage ? (
-                  <img
-                    src={artisanImage}
-                    alt={artisanName}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <MessageCircle size={23} className="text-white/30" />
-                )}
+            <div className="relative flex items-start justify-between gap-4">
+              <div className="flex min-w-0 items-center gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/[0.05]">
+                  {artisanImage && !artisanImageError ? (
+                    <img
+                      src={artisanImage}
+                      alt={artisanName}
+                      className="h-full w-full object-cover"
+                      onError={() => setArtisanImageError(true)}
+                    />
+                  ) : (
+                    <MessageCircle size={23} className="text-white/30" />
+                  )}
+                </div>
+
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-xs font-medium uppercase tracking-[0.15em] text-[#A98CFF]">
+                      Booking details
+                    </p>
+
+                    <span
+                      className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-medium ${getStatusStyles(
+                        booking.status,
+                      )}`}
+                    >
+                      {getBookingStatusLabel(booking.status)}
+                    </span>
+                  </div>
+
+                  <h2 className="mt-2 truncate text-xl font-semibold sm:text-2xl">
+                    {booking.service || "Service request"}
+                  </h2>
+
+                  <p className="mt-1 truncate text-sm text-white/40">
+                    {artisanName}
+                  </p>
+                </div>
               </div>
 
-              <div className="min-w-0">
-                <p className="text-xs uppercase tracking-[0.16em] text-[#A98CFF]">
-                  Booking details
-                </p>
-
-                <h2 className="mt-2 truncate text-2xl font-semibold">
-                  {booking.service || "Service request"}
-                </h2>
-
-                <p className="mt-1 truncate text-sm text-white/45">
-                  {artisanName}
-                </p>
-
-                <span
-                  className={`mt-3 inline-flex rounded-full border px-3 py-1.5 text-xs font-medium capitalize ${getStatusStyles(
-                    booking.status,
-                  )}`}
-                >
-                  {booking.status || "pending"}
-                </span>
-              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={
+                  Boolean(updatingStatus) ||
+                  sending ||
+                  Boolean(confirmationAction)
+                }
+                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-white/40 transition hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Close booking details"
+              >
+                <X size={18} />
+              </button>
             </div>
+          </header>
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/45 transition hover:bg-white/10 hover:text-white"
-              aria-label="Close booking details"
-            >
-              <X size={18} />
-            </button>
-          </div>
-        </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="grid gap-0 lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.75fr)]">
+              <section className="p-5 sm:p-7 lg:border-r lg:border-white/[0.07]">
+                <div>
+                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-white/25">
+                    Appointment
+                  </p>
 
-        {/* Body */}
-        <div className="max-h-[70vh] overflow-y-auto p-5 sm:p-7">
-          <div className="space-y-3">
-            <BookingDetail
-              icon={CalendarDays}
-              label="Date and time"
-              value={`${formattedDate}${
-                booking.time ? ` • ${formatBookingTime(booking.time)}` : ""
-              }`}
-            />
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <BookingDetail
+                      icon={CalendarDays}
+                      label="Date and time"
+                      value={`${formattedDate}${
+                        booking.time
+                          ? ` • ${formatBookingTime(booking.time)}`
+                          : ""
+                      }`}
+                    />
 
-            <BookingDetail
-              icon={MapPin}
-              label="Service address"
-              value={booking.address || "Address not provided"}
-            />
+                    <BookingDetail
+                      icon={MapPin}
+                      label="Service address"
+                      value={booking.address || "Address not provided"}
+                    />
+                  </div>
 
-            <BookingDetail
-              icon={MessageSquareText}
-              label="Work description"
-              value={booking.notes || "No additional notes provided."}
-            />
-          </div>
-
-          {showMessageForm && (
-            <form
-              onSubmit={handleSendMessage}
-              className="mt-6 rounded-3xl border border-[#7C3BFF]/20 bg-[#7C3BFF]/[0.06] p-4 sm:p-5"
-            >
-              <div className="mb-4">
-                <h3 className="font-semibold">Message {artisanName}</h3>
-
-                <p className="mt-1 text-sm leading-6 text-white/40">
-                  Your message will be delivered to the professional as a
-                  booking notification.
-                </p>
-              </div>
-
-              {messageError && (
-                <div className="mb-4 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-                  {messageError}
+                  <div className="mt-3">
+                    <BookingDetail
+                      icon={MessageSquareText}
+                      label="Work description"
+                      value={booking.notes || "No additional notes provided."}
+                    />
+                  </div>
                 </div>
-              )}
 
-              {messageSuccess && (
-                <div className="mb-4 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
-                  {messageSuccess}
+                {statusError && (
+                  <div className="mt-5 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+                    {statusError}
+                  </div>
+                )}
+
+                {canConfirmCompletion && (
+                  <div className="mt-5 rounded-2xl border border-violet-500/20 bg-violet-500/[0.07] p-4">
+                    <div className="flex items-start gap-3">
+                      <CheckCircle2
+                        size={19}
+                        className="mt-0.5 shrink-0 text-violet-300"
+                      />
+
+                      <div>
+                        <p className="text-sm font-medium text-violet-300">
+                          Work marked as finished
+                        </p>
+
+                        <p className="mt-1 text-sm leading-6 text-white/45">
+                          Confirm completion only after you are satisfied that
+                          the agreed work has been completed.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {normalizedStatus === "completed" && (
+                  <div className="mt-5 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.07] p-4">
+                    <div className="flex items-start gap-3">
+                      <CheckCircle2
+                        size={19}
+                        className="mt-0.5 shrink-0 text-emerald-300"
+                      />
+
+                      <div>
+                        <p className="text-sm font-medium text-emerald-300">
+                          Booking completed
+                        </p>
+
+                        <p className="mt-1 text-sm leading-6 text-white/45">
+                          You confirmed that this service has been completed.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {normalizedStatus === "cancelled" && (
+                  <div className="mt-5 rounded-2xl border border-red-500/20 bg-red-500/[0.07] p-4">
+                    <div className="flex items-start gap-3">
+                      <XCircle
+                        size={19}
+                        className="mt-0.5 shrink-0 text-red-300"
+                      />
+
+                      <div>
+                        <p className="text-sm font-medium text-red-300">
+                          Booking cancelled
+                        </p>
+
+                        <p className="mt-1 text-sm leading-6 text-white/45">
+                          This booking has been cancelled and can no longer
+                          continue.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {normalizedStatus === "declined" && (
+                  <div className="mt-5 rounded-2xl border border-red-500/20 bg-red-500/[0.07] p-4">
+                    <div className="flex items-start gap-3">
+                      <XCircle
+                        size={19}
+                        className="mt-0.5 shrink-0 text-red-300"
+                      />
+
+                      <div>
+                        <p className="text-sm font-medium text-red-300">
+                          Booking declined
+                        </p>
+
+                        <p className="mt-1 text-sm leading-6 text-white/45">
+                          The professional declined this service request.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {showMessageForm && (
+                  <form
+                    onSubmit={handleSendMessage}
+                    className="mt-5 rounded-2xl border border-[#7C3BFF]/20 bg-[#7C3BFF]/[0.055] p-4"
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <h3 className="text-sm font-semibold">
+                          Message {artisanName}
+                        </h3>
+
+                        <p className="mt-1 text-xs leading-5 text-white/35">
+                          Send an update about this booking.
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowMessageForm(false);
+                          setMessage("");
+                          setMessageError("");
+                          setMessageSuccess("");
+                        }}
+                        disabled={sending}
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-white/30 transition hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+
+                    {messageError && (
+                      <div className="mt-4 rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs text-red-300">
+                        {messageError}
+                      </div>
+                    )}
+
+                    {messageSuccess && (
+                      <div className="mt-4 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2.5 text-xs text-emerald-300">
+                        {messageSuccess}
+                      </div>
+                    )}
+
+                    <div className="relative mt-4">
+                      <textarea
+                        value={message}
+                        onChange={(event) => {
+                          setMessage(event.target.value);
+                          setMessageError("");
+                          setMessageSuccess("");
+                        }}
+                        rows={4}
+                        maxLength={1000}
+                        placeholder={`Write a message to ${artisanName}...`}
+                        disabled={sending}
+                        className="w-full resize-none rounded-xl border border-white/10 bg-black/30 px-4 py-3 pr-14 text-sm leading-6 text-white outline-none transition placeholder:text-white/20 focus:border-[#7C3BFF] focus:ring-4 focus:ring-[#7C3BFF]/10 disabled:opacity-60"
+                      />
+
+                      <span className="absolute bottom-3 right-3 text-[10px] text-white/20">
+                        {message.length}/1000
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={sending || !message.trim()}
+                        className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#7C3BFF] px-4 text-sm font-semibold transition hover:bg-[#6A2EE6] disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-white/40"
+                      >
+                        {sending ? (
+                          <>
+                            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                            Sending...
+                          </>
+                        ) : (
+                          <>
+                            <Send size={15} />
+                            Send
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </section>
+
+              <aside className="bg-white/[0.018] p-5 sm:p-7">
+                <div className="flex items-center gap-2">
+                  <Clock3 size={16} className="text-white/35" />
+
+                  <p className="text-sm font-semibold">Booking timeline</p>
                 </div>
-              )}
 
-              <div className="relative">
-                <textarea
-                  value={message}
-                  onChange={(event) => {
-                    setMessage(event.target.value);
-                    setMessageError("");
-                    setMessageSuccess("");
-                  }}
-                  rows={5}
-                  maxLength={1000}
-                  placeholder={`Write a message to ${artisanName}...`}
-                  disabled={sending}
-                  className="w-full resize-none rounded-2xl border border-white/10 bg-black/40 px-4 py-4 text-sm leading-6 text-white outline-none transition placeholder:text-white/25 focus:border-[#7C3BFF] focus:ring-4 focus:ring-[#7C3BFF]/10 disabled:opacity-60"
-                />
+                {timeline.length > 0 ? (
+                  <div className="mt-6">
+                    {timeline.map((item, index) => {
+                      const last = index === timeline.length - 1;
 
-                <span className="absolute bottom-3 right-4 text-[11px] text-white/25">
-                  {message.length}/1000
-                </span>
-              </div>
+                      return (
+                        <div
+                          key={`${item.status}-${item.changedAt || index}`}
+                          className="relative flex gap-4 pb-6 last:pb-0"
+                        >
+                          {!last && (
+                            <span className="absolute left-[7px] top-5 h-[calc(100%-6px)] w-px bg-white/10" />
+                          )}
 
-              <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                          <span
+                            className={`relative mt-1.5 h-4 w-4 shrink-0 rounded-full border ${
+                              last
+                                ? "border-[#8B5CF6] bg-[#7C3BFF]"
+                                : "border-[#7C3BFF]/35 bg-[#7C3BFF]/15"
+                            }`}
+                          />
+
+                          <div className="min-w-0">
+                            <p
+                              className={`text-sm font-medium ${
+                                last ? "text-white" : "text-white/60"
+                              }`}
+                            >
+                              {getBookingStatusLabel(item.status)}
+                            </p>
+
+                            <p className="mt-1 text-xs text-white/25">
+                              {formatTimelineDate(item.changedAt)}
+                            </p>
+
+                            {item.actorRole && (
+                              <p className="mt-1 text-[11px] capitalize text-white/20">
+                                By {item.actorRole}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="mt-5 text-sm text-white/30">
+                    No booking activity yet.
+                  </p>
+                )}
+              </aside>
+            </div>
+          </div>
+
+          <footer className="shrink-0 border-t border-white/[0.07] bg-[#0B0B0D]/95 px-5 py-4 sm:px-7">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              {canCancel && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setShowMessageForm(false);
-                    setMessage("");
-                    setMessageError("");
-                    setMessageSuccess("");
-                  }}
-                  disabled={sending}
-                  className="h-11 cursor-pointer rounded-xl border border-white/10 px-5 text-sm font-medium text-white/60 transition hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  onClick={() => handleStatusChange("cancelled")}
+                  disabled={
+                    Boolean(updatingStatus) || Boolean(confirmationAction)
+                  }
+                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-500/[0.06] px-5 text-sm font-medium text-red-300 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Cancel
+                  <XCircle size={16} />
+                  Cancel booking
                 </button>
+              )}
 
+              {canConfirmCompletion && (
                 <button
-                  type="submit"
-                  disabled={sending || !message.trim()}
-                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#7C3BFF] px-5 text-sm font-semibold text-white transition hover:bg-[#6A2EE6] disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-white/40"
+                  type="button"
+                  onClick={() => handleStatusChange("completed")}
+                  disabled={
+                    Boolean(updatingStatus) || Boolean(confirmationAction)
+                  }
+                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 text-sm font-semibold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {sending ? (
-                    <>
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      <Send size={16} />
-                      Send message
-                    </>
-                  )}
+                  <CheckCircle2 size={16} />
+                  Confirm completion
                 </button>
-              </div>
-            </form>
-          )}
+              )}
+
+              {!showMessageForm &&
+                !canConfirmCompletion &&
+                !["completed", "cancelled", "declined"].includes(
+                  normalizedStatus,
+                ) && (
+                  <button
+                    type="button"
+                    onClick={() => setShowMessageForm(true)}
+                    disabled={Boolean(updatingStatus)}
+                    className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#7C3BFF] px-5 text-sm font-semibold text-white transition hover:bg-[#6A2EE6] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <MessageSquareText size={16} />
+                    Message professional
+                  </button>
+                )}
+
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={
+                  Boolean(updatingStatus) || Boolean(confirmationAction)
+                }
+                className="h-11 cursor-pointer rounded-xl px-5 text-sm font-medium text-white/40 transition hover:bg-white/[0.05] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 sm:ml-auto"
+              >
+                Close
+              </button>
+            </div>
+          </footer>
         </div>
-
-        {/* Footer */}
-        {!showMessageForm && (
-          <div className="flex flex-col-reverse gap-3 border-t border-white/10 bg-white/[0.02] p-5 sm:flex-row sm:p-6">
-            <button
-              type="button"
-              onClick={onClose}
-              className="h-12 flex-1 cursor-pointer rounded-2xl border border-white/10 bg-white/5 font-medium text-white/65 transition hover:bg-white/10 hover:text-white"
-            >
-              Close
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowMessageForm(true)}
-              className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#7C3BFF] font-semibold text-white transition hover:bg-[#6A2EE6]"
-            >
-              <MessageSquareText size={17} />
-              Message professional
-            </button>
-          </div>
-        )}
       </div>
-    </div>
+
+      <ConfirmationModal
+        open={Boolean(confirmationAction)}
+        title={
+          confirmationAction === "cancelled"
+            ? "Cancel this booking?"
+            : "Confirm job completion?"
+        }
+        description={
+          confirmationAction === "cancelled"
+            ? `You're about to cancel your booking with ${artisanName}. Once cancelled, this booking cannot be resumed.`
+            : `Please confirm only if ${artisanName} has completed the agreed work and you're satisfied with the service.`
+        }
+        confirmLabel={
+          confirmationAction === "cancelled"
+            ? "Yes, cancel booking"
+            : "Yes, confirm completion"
+        }
+        cancelLabel="Go back"
+        variant={confirmationAction === "cancelled" ? "danger" : "success"}
+        loading={Boolean(updatingStatus)}
+        onConfirm={confirmStatusChange}
+        onCancel={closeConfirmation}
+      />
+    </>
   );
 }
 
@@ -667,9 +1096,13 @@ function BookingDetail({ icon: Icon, label, value }) {
 function BookingStatCard({ label, value, icon: Icon, accent = "neutral" }) {
   const styles = {
     neutral: "border-white/10 bg-white/[0.035] text-white",
+
     blue: "border-blue-500/20 bg-blue-500/[0.07] text-blue-300",
+
     amber: "border-amber-500/20 bg-amber-500/[0.07] text-amber-300",
+
     green: "border-emerald-500/20 bg-emerald-500/[0.07] text-emerald-300",
+
     red: "border-red-500/20 bg-red-500/[0.07] text-red-300",
   };
 
