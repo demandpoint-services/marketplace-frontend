@@ -9,6 +9,7 @@ import {
   LockKeyhole,
   Settings,
   Shield,
+  Store,
   UserRound,
 } from "lucide-react";
 
@@ -27,6 +28,14 @@ const settingsItems = [
       "Manage your artisan category, experience and business details.",
     icon: BriefcaseBusiness,
     href: "/settings?section=professional",
+  },
+  {
+    id: "vendor",
+    title: "Become a Vendor",
+    description:
+      "Create your store, sell products and manage marketplace earnings.",
+    icon: Store,
+    href: "/vendor/onboarding",
   },
   {
     id: "subscription",

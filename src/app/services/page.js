@@ -8,9 +8,7 @@ import {
   MapPin,
   Search,
   Star,
-  ShieldCheck,
   UserRound,
-  Clock3,
 } from "lucide-react";
 import SegmentedControl from "@/components/SegmentedControl";
 import { CheckCircle2, CircleSlash2, Layers3 } from "lucide-react";
@@ -293,12 +291,11 @@ export default function ServicesPage() {
 
 function ArtisanCard({ artisan, onOpen }) {
   const user = artisan.user || {};
+
   const isAvailable = artisan.available !== false;
   const isOnline = user.online === true;
+
   const rating = Number(artisan.rating || 0);
-  const subscriptionStatus = String(
-    artisan.subscription?.status || "",
-  ).toLowerCase();
 
   return (
     <article
@@ -309,8 +306,9 @@ function ArtisanCard({ artisan, onOpen }) {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(124,58,255,0.16),transparent_48%)] opacity-0 transition duration-300 group-hover:opacity-100" />
 
       <div className="relative p-5">
-        {/* Profile */}
+        {/* Top */}
         <div className="flex items-start gap-4">
+          {/* Avatar */}
           <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-zinc-900">
             {user.profileImage ? (
               <img
@@ -334,11 +332,12 @@ function ArtisanCard({ artisan, onOpen }) {
             />
           </div>
 
+          {/* Identity */}
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="truncate text-lg font-semibold">
+                  <h3 className="truncate text-lg font-semibold text-white">
                     {user.name || "Professional"}
                   </h3>
 
@@ -350,10 +349,6 @@ function ArtisanCard({ artisan, onOpen }) {
                 <p className="mt-1 truncate text-sm font-medium text-[#A98CFF]">
                   {artisan.category || "Profession not provided"}
                 </p>
-                <div className="mt-2">
-                  <ProfessionalPlanBadge status={subscriptionStatus} />
-                </div>
-                <ProfessionalProfileBadge status={subscriptionStatus} />
               </div>
 
               <span
@@ -367,14 +362,16 @@ function ArtisanCard({ artisan, onOpen }) {
               </span>
             </div>
 
-            <p className="mt-3 flex items-center gap-1.5 truncate text-sm text-white/40">
+            {/* Location */}
+            <p className="mt-4 flex items-center gap-1.5 truncate text-sm text-white/40">
               <MapPin size={14} className="shrink-0" />
+
               {user.location || "Location not provided"}
             </p>
           </div>
         </div>
 
-        {/* Rating and action */}
+        {/* Bottom */}
         <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
           <div className="flex items-center gap-2 text-sm">
             <Star
@@ -383,7 +380,7 @@ function ArtisanCard({ artisan, onOpen }) {
               fill={rating > 0 ? "currentColor" : "none"}
             />
 
-            <span className="font-medium">
+            <span className="font-medium text-white">
               {rating > 0 ? rating.toFixed(1) : "New"}
             </span>
 
@@ -406,59 +403,6 @@ function ArtisanCard({ artisan, onOpen }) {
         </div>
       </div>
     </article>
-  );
-}
-
-function ProfessionalPlanBadge({ status }) {
-  if (status === "trialing") {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
-        <ShieldCheck size={12} />
-        Free trial professional
-      </span>
-    );
-  }
-
-  if (status === "active") {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
-        <BadgeCheck size={12} />
-        Professional
-      </span>
-    );
-  }
-
-  return null;
-}
-
-function ProfessionalProfileBadge({ status }) {
-  if (status === "trialing") {
-    return (
-      <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-4 py-2 text-sm text-amber-300">
-        <Clock3 size={15} />
-        Professional trial
-      </span>
-    );
-  }
-
-  if (status === "active") {
-    return (
-      <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-300">
-        <ShieldCheck size={15} />
-        DemandPoint Professional
-      </span>
-    );
-  }
-
-  return null;
-}
-
-function SummaryStat({ label, value }) {
-  return (
-    <div className="min-w-36 rounded-2xl border border-white/10 bg-white/[0.035] px-5 py-4">
-      <p className="text-2xl font-semibold">{value}</p>
-      <p className="mt-1 text-xs text-white/35">{label}</p>
-    </div>
   );
 }
 

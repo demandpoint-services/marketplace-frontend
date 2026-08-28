@@ -99,11 +99,7 @@ export default function SubscriptionSettings() {
         );
       }
 
-      const authorizationUrl =
-        data.authorizationUrl ||
-        data.authorization_url ||
-        data.data?.authorizationUrl ||
-        data.data?.authorization_url;
+      const authorizationUrl = data.checkout?.authorizationUrl;
 
       if (!authorizationUrl) {
         console.error("Unexpected Paystack response:", data);
@@ -112,6 +108,8 @@ export default function SubscriptionSettings() {
           "Paystack checkout URL was not returned by the server.",
         );
       }
+
+      window.location.assign(authorizationUrl);
 
       window.location.assign(authorizationUrl);
     } catch (err) {

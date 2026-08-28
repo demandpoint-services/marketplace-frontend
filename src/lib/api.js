@@ -78,41 +78,171 @@ export const getMyArtisanProfile = async (token) => {
   return res.json();
 };
 
+// ------------------------------------------------------------
 // CART
-export const getCart = async (token) => {
-  const res = await fetch(`${API_URL}/cart`, {
+// ------------------------------------------------------------
+
+export async function getCart() {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    return {
+      items: [],
+    };
+  }
+
+  const response = await fetch(`${API_URL}/cart`, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
+    cache: "no-store",
   });
-  return res.json();
-};
 
-export const addToCart = async (data, token) => {
-  const res = await fetch(`${API_URL}/cart/add`, {
+  return parseApiResponse(response);
+}
+
+export async function addToCart({ productId, quantity = 1 }) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("Please log in to add products to your cart.");
+  }
+
+  const response = await fetch(`${API_URL}/cart/add`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify({
+      productId,
+      quantity,
+    }),
   });
 
-  return res.json();
-};
+  return parseApiResponse(response);
+}
 
-export const removeFromCart = async (data, token) => {
-  const res = await fetch(`${API_URL}/cart/remove`, {
+export async function updateCartItem(productId, quantity) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/cart/items/${productId}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      quantity,
+    }),
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function removeFromCart(productId) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/cart/items/${productId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function clearCart() {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/cart/clear`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return parseApiResponse(response);
+}
+
+// ============================================================
+// ORDERS / CHECKOUT
+// ============================================================
+
+export async function createOrder(shippingAddress) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/orders/checkout`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify({
+      shippingAddress,
+    }),
   });
 
-  return res.json();
-};
+  return parseApiResponse(response);
+}
+
+export async function getMyOrders() {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/orders/my`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function getOrderById(orderId) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(
+    `${API_URL}/orders/${encodeURIComponent(orderId)}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      cache: "no-store",
+    },
+  );
+
+  return parseApiResponse(response);
+}
+
+// ============================================================
+// Google Login, Account Deletion, Email Verification, and Notifications
+// ============================================================
 
 export async function googleLogin(body) {
   const res = await fetch(`${API_URL}/auth/google`, {
@@ -700,6 +830,266 @@ export async function reportReview(reviewId, { reason, details = "" }) {
       details,
     }),
   });
+
+  return parseApiResponse(response);
+}
+
+// ============================================================
+// VENDOR
+// ============================================================
+
+export async function getMyVendorProfile() {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/vendors/me`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+
+    cache: "no-store",
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function createVendorProfile(payload) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/vendors/onboard`, {
+    method: "POST",
+
+    headers: {
+      Authorization: `Bearer ${token}`,
+
+      "Content-Type": "application/json",
+    },
+
+    body: JSON.stringify(payload),
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function updateVendorProfile(payload) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/vendors/me`, {
+    method: "PATCH",
+
+    headers: {
+      Authorization: `Bearer ${token}`,
+
+      "Content-Type": "application/json",
+    },
+
+    body: JSON.stringify(payload),
+  });
+
+  return parseApiResponse(response);
+}
+
+// ============================================================
+// PRODUCTS
+// ============================================================
+
+export async function getVendorProducts() {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/products/vendor/me`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function getVendorProduct(productId) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(
+    `${API_URL}/products/vendor/me/${encodeURIComponent(productId)}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      cache: "no-store",
+    },
+  );
+
+  return parseApiResponse(response);
+}
+
+export async function createProduct(payload) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/products`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function updateProduct(productId, payload) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(
+    `${API_URL}/products/${encodeURIComponent(productId)}`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    },
+  );
+
+  return parseApiResponse(response);
+}
+
+export async function archiveProduct(productId) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(
+    `${API_URL}/products/${encodeURIComponent(productId)}`,
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+
+  return parseApiResponse(response);
+}
+
+export async function getMarketplaceProducts({
+  category = "",
+  search = "",
+  vendor = "",
+  sort = "newest",
+} = {}) {
+  const params = new URLSearchParams();
+
+  if (category && category !== "all") {
+    params.set("category", category);
+  }
+
+  if (search) {
+    params.set("search", search);
+  }
+
+  if (vendor) {
+    params.set("vendor", vendor);
+  }
+
+  if (sort) {
+    params.set("sort", sort);
+  }
+
+  const query = params.toString();
+
+  const response = await fetch(
+    `${API_URL}/products${query ? `?${query}` : ""}`,
+    {
+      cache: "no-store",
+    },
+  );
+
+  return parseApiResponse(response);
+}
+
+export async function getMarketplaceProduct(productId) {
+  const response = await fetch(
+    `${API_URL}/products/${encodeURIComponent(productId)}`,
+    {
+      cache: "no-store",
+    },
+  );
+
+  return parseApiResponse(response);
+}
+
+export async function initializeOrderPayment(orderId) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You must be logged in to make a payment.");
+  }
+
+  const response = await fetch(`${API_URL}/payments/initialize`, {
+    method: "POST",
+
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+
+    body: JSON.stringify({
+      orderId,
+    }),
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function verifyOrderPayment(reference) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You must be logged in to verify a payment.");
+  }
+
+  const response = await fetch(
+    `${API_URL}/payments/verify/${encodeURIComponent(reference)}`,
+    {
+      method: "GET",
+
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    },
+  );
 
   return parseApiResponse(response);
 }
