@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  BriefcaseBusiness,
-  Inbox,
-  LoaderCircle,
-  MessageCircle,
-  Search,
-  X,
-} from "lucide-react";
+import { BriefcaseBusiness, Inbox, MessageCircle, Search, X } from "lucide-react";
 
 export default function ConversationList({
   conversations,
@@ -36,14 +29,22 @@ export default function ConversationList({
   });
 
   return (
-    <aside className="flex h-full min-h-0 flex-col border-r border-white/[0.07] bg-white/[0.018]">
-      <header className="shrink-0 border-b border-white/[0.07] p-4 sm:p-5">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-[0.15em] text-[#A98CFF]">
-            Inbox
-          </p>
+    <aside className="flex h-full min-h-0 flex-col bg-white/[0.018] lg:border-r lg:border-white/[0.07]">
+      <header className="shrink-0 border-b border-white/[0.07] px-4 pb-4 pt-4 sm:p-5">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-[#A98CFF] sm:text-xs">
+              Inbox
+            </p>
 
-          <h2 className="mt-1 text-xl font-semibold">Messages</h2>
+            <h2 className="mt-1 text-lg font-semibold sm:text-xl">Messages</h2>
+          </div>
+
+          {filteredConversations.length > 0 && (
+            <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-medium text-white/35">
+              {filteredConversations.length}
+            </span>
+          )}
         </div>
 
         <div className="relative mt-4">
@@ -124,16 +125,14 @@ function ConversationItem({ conversation, selected, currentUser, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`relative flex w-full cursor-pointer gap-3 border-b border-white/[0.055] p-4 text-left transition sm:p-5 ${
+      className={`relative flex w-full cursor-pointer gap-3 border-b border-white/[0.055] px-4 py-3.5 text-left transition sm:p-5 ${
         selected ? "bg-[#7C3BFF]/10" : "hover:bg-white/[0.035]"
       }`}
     >
-      {selected && (
-        <span className="absolute inset-y-3 left-0 w-1 rounded-r-full bg-[#7C3BFF]" />
-      )}
+      {selected && <span className="absolute inset-y-3 left-0 w-1 rounded-r-full bg-[#7C3BFF]" />}
 
-      <div className="relative h-12 w-12 shrink-0">
-        <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/[0.05]">
+      <div className="relative h-11 w-11 shrink-0 sm:h-12 sm:w-12">
+        <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/[0.05] sm:h-12 sm:w-12">
           {image ? (
             <img
               src={image}
@@ -149,42 +148,36 @@ function ConversationItem({ conversation, selected, currentUser, onClick }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <p
-            className={`truncate text-sm ${
-              unreadCount
-                ? "font-semibold text-white"
-                : "font-medium text-white/70"
+            className={`min-w-0 truncate text-sm ${
+              unreadCount ? "font-semibold text-white" : "font-medium text-white/70"
             }`}
           >
             {participant?.name || "DemandPoint user"}
           </p>
 
           <span className="shrink-0 text-[10px] text-white/20">
-            {formatConversationTime(
-              conversation.lastMessageAt || conversation.updatedAt,
-            )}
+            {formatConversationTime(conversation.lastMessageAt || conversation.updatedAt)}
           </span>
         </div>
 
         {conversation?.booking?.service && (
-          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#A98CFF]/65">
+          <div className="mt-1 flex items-center gap-1.5 text-[10px] text-[#A98CFF]/65 sm:text-[11px]">
             <BriefcaseBusiness size={11} />
 
             <span className="truncate">{conversation.booking.service}</span>
           </div>
         )}
 
-        <div className="mt-1.5 flex items-center gap-3">
+        <div className="mt-1.5 flex min-w-0 items-center gap-2">
+          {" "}
           <p
             className={`min-w-0 flex-1 truncate text-xs ${
               unreadCount ? "text-white/60" : "text-white/30"
             }`}
           >
-            {isOwnMessage(conversation?.lastMessage, currentUser)
-              ? "You: "
-              : ""}
+            {isOwnMessage(conversation?.lastMessage, currentUser) ? "You: " : ""}
             {lastMessageText}
           </p>
-
           {unreadCount > 0 && (
             <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#7C3BFF] px-1.5 text-[10px] font-semibold text-white">
               {unreadCount > 99 ? "99+" : unreadCount}
@@ -200,10 +193,7 @@ function ConversationListLoading() {
   return (
     <div>
       {Array.from({ length: 6 }).map((_, index) => (
-        <div
-          key={index}
-          className="flex animate-pulse gap-3 border-b border-white/[0.055] p-5"
-        >
+        <div key={index} className="flex animate-pulse gap-3 border-b border-white/[0.055] p-5">
           <div className="h-12 w-12 shrink-0 rounded-2xl bg-white/[0.07]" />
 
           <div className="flex-1">

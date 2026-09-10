@@ -64,7 +64,7 @@ export default function ProductDetailsPage() {
           data?.message ||
             (response.status === 404
               ? "This product could not be found."
-              : "Unable to load this product."),
+              : "Unable to load this product.")
         );
       }
 
@@ -135,12 +135,9 @@ export default function ProductDetailsPage() {
 
   const vendor = product?.vendor;
 
-  const vendorName =
-    vendor?.storeName || vendor?.businessName || "DemandPoint vendor";
+  const vendorName = vendor?.storeName || vendor?.businessName || "DemandPoint vendor";
 
-  const vendorLocation = [vendor?.city, vendor?.state]
-    .filter(Boolean)
-    .join(", ");
+  const vendorLocation = [vendor?.city, vendor?.state].filter(Boolean).join(", ");
 
   const changeQuantity = (amount) => {
     setCartMessage("");
@@ -172,9 +169,7 @@ export default function ProductDetailsPage() {
     try {
       await addItem(product._id, quantity);
 
-      setCartMessage(
-        `${quantity} ${quantity === 1 ? "item" : "items"} added to your cart.`,
-      );
+      setCartMessage(`${quantity} ${quantity === 1 ? "item" : "items"} added to your cart.`);
     } catch (err) {
       console.error("Add to cart error:", err);
 
@@ -187,17 +182,13 @@ export default function ProductDetailsPage() {
   const showPreviousImage = () => {
     if (images.length <= 1) return;
 
-    setSelectedImageIndex((current) =>
-      current === 0 ? images.length - 1 : current - 1,
-    );
+    setSelectedImageIndex((current) => (current === 0 ? images.length - 1 : current - 1));
   };
 
   const showNextImage = () => {
     if (images.length <= 1) return;
 
-    setSelectedImageIndex((current) =>
-      current === images.length - 1 ? 0 : current + 1,
-    );
+    setSelectedImageIndex((current) => (current === images.length - 1 ? 0 : current + 1));
   };
 
   if (loading) {
@@ -305,11 +296,7 @@ export default function ProductDetailsPage() {
                           : "border-white/10 opacity-60 hover:opacity-100"
                       }`}
                     >
-                      <img
-                        src={image.url}
-                        alt={image.alt}
-                        className="h-full w-full object-cover"
-                      />
+                      <img src={image.url} alt={image.alt} className="h-full w-full object-cover" />
                     </button>
                   );
                 })}
@@ -329,36 +316,26 @@ export default function ProductDetailsPage() {
 
             {/* Stock */}
             <div className="mt-5 flex items-center gap-2">
-              <span
-                className={`h-2 w-2 rounded-full ${stockState.dotClassName}`}
-              />
+              <span className={`h-2 w-2 rounded-full ${stockState.dotClassName}`} />
 
               <span className={`text-sm font-medium ${stockState.className}`}>
                 {stockState.label}
               </span>
 
-              <span className="text-sm text-white/25">
-                · {stockState.description}
-              </span>
+              <span className="text-sm text-white/25">· {stockState.description}</span>
             </div>
 
             {/* Price */}
             <div className="mt-7">
-              <p className="text-xs uppercase tracking-[0.15em] text-white/25">
-                Price
-              </p>
+              <p className="text-xs uppercase tracking-[0.15em] text-white/25">Price</p>
 
-              <p className="mt-2 text-3xl font-semibold">
-                {formatProductPrice(product)}
-              </p>
+              <p className="mt-2 text-3xl font-semibold">{formatProductPrice(product)}</p>
             </div>
 
             {/* Description */}
             {product.description && (
               <div className="mt-8 border-t border-white/[0.08] pt-7">
-                <h2 className="text-sm font-medium text-white/70">
-                  About this product
-                </h2>
+                <h2 className="text-sm font-medium text-white/70">About this product</h2>
 
                 <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-white/45">
                   {product.description}
@@ -383,9 +360,7 @@ export default function ProductDetailsPage() {
                       <Minus size={16} />
                     </button>
 
-                    <span className="min-w-10 text-center text-sm font-medium">
-                      {quantity}
-                    </span>
+                    <span className="min-w-10 text-center text-sm font-medium">{quantity}</span>
 
                     <button
                       type="button"
@@ -452,14 +427,9 @@ export default function ProductDetailsPage() {
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="truncate font-medium text-white/80">
-                      {vendorName}
-                    </p>
+                    <p className="truncate font-medium text-white/80">{vendorName}</p>
 
-                    <ShieldCheck
-                      size={15}
-                      className="shrink-0 text-emerald-300"
-                    />
+                    <ShieldCheck size={15} className="shrink-0 text-emerald-300" />
                   </div>
 
                   {vendorLocation && (
@@ -473,9 +443,7 @@ export default function ProductDetailsPage() {
                 {vendor?._id && (
                   <button
                     type="button"
-                    onClick={() =>
-                      router.push(`/marketplace/vendors/${vendor._id}`)
-                    }
+                    onClick={() => router.push(`/marketplace/vendors/${vendor._id}`)}
                     className="hidden cursor-pointer text-xs font-medium text-[#A98CFF] transition hover:text-white sm:block"
                   >
                     Visit store
@@ -486,9 +454,7 @@ export default function ProductDetailsPage() {
               {vendor?._id && (
                 <button
                   type="button"
-                  onClick={() =>
-                    router.push(`/marketplace/vendors/${vendor._id}`)
-                  }
+                  onClick={() => router.push(`/marketplace/vendors/${vendor._id}`)}
                   className="mt-4 h-10 w-full cursor-pointer rounded-xl border border-white/10 text-xs font-medium text-white/50 transition hover:bg-white/[0.04] hover:text-white sm:hidden"
                 >
                   Visit store
@@ -527,9 +493,7 @@ function InfoCard({ icon: Icon, title, description }) {
       <div>
         <p className="text-xs font-medium text-white/60">{title}</p>
 
-        <p className="mt-1 text-[11px] leading-5 text-white/25">
-          {description}
-        </p>
+        <p className="mt-1 text-[11px] leading-5 text-white/25">{description}</p>
       </div>
     </div>
   );

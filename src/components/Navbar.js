@@ -5,42 +5,91 @@ import { useEffect, useRef, useState } from "react";
 import {
   House,
   ShoppingBag,
+  ShoppingCart,
   UserRoundSearch,
   CircleUserRound,
   Bell,
-  Search,
+  MessageCircle,
 } from "lucide-react";
 
 import { usePathname } from "next/navigation";
-import { API_URL } from "@/lib/api";
 import { getCurrentUser } from "@/lib/api";
 import useNotificationCount from "@/hooks/useNotificationCount";
-
-const API = API_URL;
+import { useCart } from "@/context/CartContext";
 
 export default function Navbar() {
   const [scrollState, setScrollState] = useState("top");
   const [user, setUser] = useState(null);
   const [mounted, setMounted] = useState(false);
   const [greeting, setGreeting] = useState("");
+  const [activeMenu, setActiveMenu] = useState(null);
+
+  const pathname = usePathname();
+  const timeoutRef = useRef(null);
+
+  /*
+   * =========================================================
+   * CART
+   * =========================================================
+   */
+
+  const { itemCount = 0 } = useCart();
+
+  /*
+   * =========================================================
+   * USER
+   * =========================================================
+   */
 
   useEffect(() => {
+    /*
+     * Load the cached user immediately.
+     *
+     * This prevents authenticated navbar actions from
+     * disappearing while /me is loading.
+     */
+    try {
+      const storedUser = localStorage.getItem("user");
+      const token = localStorage.getItem("token");
+
+      if (storedUser && token) {
+        const parsedUser = JSON.parse(storedUser);
+
+        if (parsedUser) {
+          setUser(parsedUser);
+        }
+      }
+    } catch (error) {
+      console.warn("Unable to restore cached user:", error);
+    }
+
     async function loadUser() {
       try {
-        const user = await getCurrentUser();
+        const currentUser = await getCurrentUser();
 
-        if (!user) {
+        if (!currentUser) {
           setUser(null);
           localStorage.removeItem("user");
           return;
         }
 
-        setUser(user);
-        localStorage.setItem("user", JSON.stringify(user));
+        setUser(currentUser);
+
+        localStorage.setItem("user", JSON.stringify(currentUser));
       } catch (err) {
-        console.error(err);
-        setUser(null);
-        localStorage.removeItem("user");
+        /*
+         * Do not immediately destroy the cached authenticated
+         * navbar state because a temporary network/Render
+         * timeout should not make navigation controls vanish.
+         */
+        console.error("Navbar user refresh error:", err);
+
+        const token = localStorage.getItem("token");
+        const storedUser = localStorage.getItem("user");
+
+        if (!token || !storedUser) {
+          setUser(null);
+        }
       } finally {
         setMounted(true);
       }
@@ -49,13 +98,15 @@ export default function Navbar() {
     loadUser();
   }, []);
 
-  const [activeMenu, setActiveMenu] = useState(null);
-  const pathname = usePathname();
-
-  const timeoutRef = useRef(null);
+  /*
+   * =========================================================
+   * MEGA MENU
+   * =========================================================
+   */
 
   const handleEnter = (menu) => {
     clearTimeout(timeoutRef.current);
+
     timeoutRef.current = setTimeout(() => {
       setActiveMenu(menu);
     }, 120);
@@ -63,41 +114,76 @@ export default function Navbar() {
 
   const handleLeave = () => {
     clearTimeout(timeoutRef.current);
+
     timeoutRef.current = setTimeout(() => {
       setActiveMenu(null);
     }, 150);
   };
 
+  /*
+   * =========================================================
+   * SCROLL
+   * =========================================================
+   */
+
   useEffect(() => {
     const handleScroll = () => {
       const y = window.scrollY;
 
-      if (y < 20) setScrollState("top");
-      else if (y < 80) setScrollState("mid");
-      else setScrollState("scrolled");
+      if (y < 20) {
+        setScrollState("top");
+      } else if (y < 80) {
+        setScrollState("mid");
+      } else {
+        setScrollState("scrolled");
+      }
     };
+
+    handleScroll();
 
     window.addEventListener("scroll", handleScroll);
 
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
+
+  /*
+   * =========================================================
+   * LOGOUT
+   * =========================================================
+   */
 
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+
     document.cookie = "token=; Max-Age=0; path=/";
+
     window.location.href = "/";
   };
 
   const styles = {
     top: "bg-transparent border-transparent",
-    mid: "bg-white/5 backdrop-blur-md ",
+    mid: "bg-white/5 backdrop-blur-md",
     scrolled: "bg-black/80 backdrop-blur-lg",
   };
+
+  /*
+   * =========================================================
+   * NOTIFICATIONS
+   * =========================================================
+   */
 
   const { unreadCount } = useNotificationCount({
     enabled: Boolean(user),
   });
+
+  /*
+   * =========================================================
+   * GREETING
+   * =========================================================
+   */
 
   useEffect(() => {
     const updateGreeting = () => {
@@ -116,25 +202,35 @@ export default function Navbar() {
 
     const interval = window.setInterval(updateGreeting, 60 * 1000);
 
-    return () => window.clearInterval(interval);
+    return () => {
+      window.clearInterval(interval);
+    };
   }, []);
+
+  const cartHref = user ? "/cart" : "/login";
+  const notificationHref = user ? "/notifications" : "/login";
+  const messagesHref = user ? "/messages" : "/login";
 
   return (
     <>
+      {/* ================================================= */}
+      {/* DESKTOP NAVBAR */}
+      {/* ================================================= */}
+
       <header
-        className={`hidden md:block fixed top-0 w-full z-[120] transition-all duration-300 ${styles[scrollState]}`}
+        className={`fixed top-0 z-[120] hidden w-full transition-all duration-300 md:block ${styles[scrollState]}`}
       >
-        <div className="max-w-7xl mx-auto px-6 md:px-14 py-4 flex justify-between items-center">
-          {" "}
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 md:px-14">
           {/* LOGO */}
+
           <Link href="/" className="flex items-center">
-            <img
-              src="/logo.png"
-              alt="Demand Point Logo"
-              className="h-6 w-auto object-contain"
-            />
+            <img src="/logo.png" alt="Demand Point Logo" className="h-6 w-auto object-contain" />
           </Link>
-          {/* ================= DESKTOP (UNCHANGED) ================= */}
+
+          {/* ================================================= */}
+          {/* DESKTOP NAVIGATION */}
+          {/* ================================================= */}
+
           <div
             className="relative hidden md:flex"
             onMouseEnter={() => clearTimeout(timeoutRef.current)}
@@ -170,36 +266,45 @@ export default function Navbar() {
               </div>
             </nav>
 
-            {/* ===== MEGA MENU (UNCHANGED) ===== */}
+            {/* ================================================= */}
+            {/* MEGA MENU */}
+            {/* ================================================= */}
+
             <div
               className={`absolute left-0 top-full mt-2 w-[700px] transition-all duration-300 ${
                 activeMenu
-                  ? "opacity-100 translate-y-0 pointer-events-auto"
-                  : "opacity-0 translate-y-2 pointer-events-none"
+                  ? "pointer-events-auto translate-y-0 opacity-100"
+                  : "pointer-events-none translate-y-2 opacity-0"
               }`}
             >
-              <div className="rounded-2xl bg-black/90 backdrop-blur-xl border border-white/10 p-6 shadow-2xl">
+              <div className="rounded-2xl border border-white/10 bg-black/90 p-6 shadow-2xl backdrop-blur-xl">
                 {activeMenu === "services" && (
                   <div className="grid grid-cols-2 gap-6">
                     <div>
-                      <p className="text-xs text-gray-400 mb-3">Categories</p>
+                      <p className="mb-3 text-xs text-gray-400">Categories</p>
+
                       <ul className="space-y-2 text-sm">
                         <li>
                           <Link href="/services">Plumbing</Link>
                         </li>
+
                         <li>
                           <Link href="/services">Electrical</Link>
                         </li>
+
                         <li>
                           <Link href="/services">Cleaning</Link>
                         </li>
+
                         <li>
                           <Link href="/services">Repairs</Link>
                         </li>
                       </ul>
                     </div>
+
                     <div>
-                      <p className="text-xs text-gray-400 mb-3">Top Artisans</p>
+                      <p className="mb-3 text-xs text-gray-400">Top Artisans</p>
+
                       <ul className="space-y-2 text-sm">
                         <li>Elite Repairs ⭐</li>
                         <li>FixPro Services ⭐</li>
@@ -211,24 +316,30 @@ export default function Navbar() {
                 {activeMenu === "products" && (
                   <div className="grid grid-cols-2 gap-6">
                     <div>
-                      <p className="text-xs text-gray-400 mb-3">Shop</p>
+                      <p className="mb-3 text-xs text-gray-400">Shop</p>
+
                       <ul className="space-y-2 text-sm">
                         <li>
                           <Link href="/marketplace">Handmade</Link>
                         </li>
+
                         <li>
                           <Link href="/marketplace">Fashion</Link>
                         </li>
+
                         <li>
                           <Link href="/marketplace">Furniture</Link>
                         </li>
+
                         <li>
                           <Link href="/marketplace">Gifts</Link>
                         </li>
                       </ul>
                     </div>
+
                     <div>
-                      <p className="text-xs text-gray-400 mb-3">Trending</p>
+                      <p className="mb-3 text-xs text-gray-400">Trending</p>
+
                       <ul className="space-y-2 text-sm">
                         <li>Custom Bags</li>
                         <li>Wooden Decor</li>
@@ -240,21 +351,26 @@ export default function Navbar() {
                 {activeMenu === "spaces" && (
                   <div className="grid grid-cols-2 gap-6">
                     <div>
-                      <p className="text-xs text-gray-400 mb-3">Spaces</p>
+                      <p className="mb-3 text-xs text-gray-400">Spaces</p>
+
                       <ul className="space-y-2 text-sm">
                         <li>
                           <Link href="/comingsoon">Event Centers</Link>
                         </li>
+
                         <li>
                           <Link href="/comingsoon">Studios</Link>
                         </li>
+
                         <li>
                           <Link href="/comingsoon">Co-working</Link>
                         </li>
                       </ul>
                     </div>
+
                     <div>
-                      <p className="text-xs text-gray-400 mb-3">Popular</p>
+                      <p className="mb-3 text-xs text-gray-400">Popular</p>
+
                       <ul className="space-y-2 text-sm">
                         <li>Grand Hall Abuja</li>
                         <li>Tech Hub Lagos</li>
@@ -273,45 +389,76 @@ export default function Navbar() {
               </div>
             </div>
           </div>
-          {/* RIGHT SIDE (UNCHANGED) */}
+
+          {/* ================================================= */}
+          {/* DESKTOP RIGHT SIDE */}
+          {/* ================================================= */}
+
           <div className="flex items-center gap-3">
-            {/* 👇 hide ONLY these on mobile */}
-            <div className="hidden md:flex items-center gap-3">
+            <div className="hidden items-center gap-3 md:flex">
+              {/* ================================================= */}
+              {/* CART - ALWAYS VISIBLE */}
+              {/* ================================================= */}
+
+              <Link
+                href={cartHref}
+                className={`relative flex h-10 w-10 items-center justify-center rounded-full border transition ${
+                  pathname.startsWith("/cart")
+                    ? "border-[#7C3BFF]/40 bg-[#7C3BFF]/15 text-white"
+                    : "border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
+                }`}
+                aria-label={`Cart${
+                  itemCount ? ` with ${itemCount} item${itemCount === 1 ? "" : "s"}` : ""
+                }`}
+                title="Cart"
+              >
+                <ShoppingCart size={18} />
+
+                {user && <CartBadge count={itemCount} />}
+              </Link>
+
               {!user ? (
                 <>
-                  <Link
-                    href="/login"
-                    className="text-sm font-medium text-white/80"
-                  >
+                  <Link href="/login" className="text-sm font-medium text-white/80">
                     Sign in
                   </Link>
+
                   <Link
                     href="/register"
-                    className="bg-[#6100FF] hover:bg-[#5000CC] text-white px-4 py-1.5 rounded-2xl text-sm font-semibold"
+                    className="rounded-2xl bg-[#6100FF] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[#5000CC]"
                   >
                     Join Now
                   </Link>
                 </>
               ) : (
                 <>
+                  {/* NOTIFICATIONS */}
+
                   <Link
                     href="/notifications"
-                    className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition hover:bg-white/10 hover:text-white"
+                    className={`relative flex h-10 w-10 items-center justify-center rounded-full border transition ${
+                      pathname.startsWith("/notifications")
+                        ? "border-[#7C3BFF]/40 bg-[#7C3BFF]/15 text-white"
+                        : "border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
+                    }`}
                     aria-label="Notifications"
+                    title="Notifications"
                   >
                     <Bell size={18} />
 
                     <NotificationBadge count={unreadCount} />
                   </Link>
+
                   <Link
                     href="/dashboard"
-                    className="text-white px-4 py-1.5 rounded-2xl text-sm font-semibold hover:text-white/80"
+                    className="rounded-2xl px-4 py-1.5 text-sm font-semibold text-white hover:text-white/80"
                   >
                     Dashboard
                   </Link>
+
                   <button
                     onClick={logout}
-                    className="bg-[rgb(207,0,0)] hover:bg-[rgb(189,0,0)] text-white px-4 py-1.5 rounded-2xl text-sm font-semibold cursor-pointer"
+                    className="cursor-pointer rounded-2xl bg-[rgb(207,0,0)] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[rgb(189,0,0)]"
                   >
                     Logout
                   </button>
@@ -322,230 +469,205 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* ================= MOBILE TOP BAR ================= */}
+      {/* ================================================= */}
+      {/* MOBILE TOP BAR */}
+      {/* ================================================= */}
+
       {mounted && (
-        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[999] md:hidden w-[92vw] max-w-md">
-          <div
-            className="
-        flex
-        items-center
-        justify-between
-        rounded-full
-        bg-black/80
-        backdrop-blur-xl
-        border
-        border-white/10
-        shadow-2xl
-        px-4
-        py-3
-      "
-          >
-            {/* User */}
+        <div className="fixed left-1/2 top-3 z-[999] w-[92vw] max-w-md -translate-x-1/2 md:hidden">
+          <div className="flex items-center justify-between rounded-full border border-white/10 bg-black/80 px-4 py-3 shadow-2xl backdrop-blur-xl">
+            {/* USER */}
+
             <Link
               href={user ? "/dashboard" : "/login"}
-              className="flex items-center gap-3 active:scale-95 transition-transform duration-150"
+              className="flex min-w-0 items-center gap-3 transition-transform duration-150 active:scale-95"
             >
-              <div className="relative">
-                <div className="w-10 h-10 rounded-full overflow-hidden bg-[#6100FF] flex items-center justify-center">
+              <div className="relative shrink-0">
+                <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-[#6100FF]">
                   {user?.profileImage ? (
                     <img
                       src={user.profileImage}
                       alt={user.name}
-                      className="w-full h-full object-cover"
+                      className="h-full w-full object-cover"
                     />
                   ) : (
                     <CircleUserRound size={22} />
                   )}
                 </div>
 
-                <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 border-2 border-black" />
+                {user && (
+                  <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-black bg-green-500" />
+                )}
               </div>
 
-              <div className="leading-tight">
+              <div className="min-w-0 leading-tight">
                 <p className="text-[11px] text-gray-500">{greeting} 👋</p>
 
-                <h3 className="max-w-[150px] truncate text-sm font-semibold text-white">
+                <h3 className="max-w-[130px] truncate text-sm font-semibold text-white sm:max-w-[150px]">
                   {user?.name || "Guest"}
                 </h3>
               </div>
             </Link>
 
-            {/* Notification */}
-            <Link
-              href={user ? "/notifications" : "/login"}
-              className="relative flex h-11 w-11 items-center justify-center rounded-full transition-transform duration-150 active:scale-95"
-            >
-              <Bell size={20} />
+            {/* MOBILE ACTIONS */}
 
-              <NotificationBadge count={unreadCount} />
-            </Link>
+            <div className="flex shrink-0 items-center gap-1">
+              {/* CART */}
+
+              <Link
+                href={cartHref}
+                className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-all duration-150 active:scale-95 ${
+                  pathname.startsWith("/cart") ? "bg-[#6100FF] text-white" : "text-white/75"
+                }`}
+                aria-label={`Cart${
+                  itemCount ? ` with ${itemCount} item${itemCount === 1 ? "" : "s"}` : ""
+                }`}
+              >
+                <ShoppingCart size={20} />
+
+                {user && <CartBadge count={itemCount} />}
+              </Link>
+
+              {/* NOTIFICATIONS */}
+
+              <Link
+                href={notificationHref}
+                className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-all duration-150 active:scale-95 ${
+                  pathname.startsWith("/notifications")
+                    ? "bg-[#6100FF] text-white"
+                    : "text-white/75"
+                }`}
+                aria-label="Notifications"
+              >
+                <Bell size={20} />
+
+                <NotificationBadge count={unreadCount} />
+              </Link>
+            </div>
           </div>
         </div>
       )}
 
-      {/* ================= MOBILE BOTTOM NAV ================= */}
+      {/* ================================================= */}
+      {/* MOBILE BOTTOM NAV */}
+      {/* ================================================= */}
 
-      <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[999] md:hidden">
-        <div
-          className="
-      flex
-      items-center
-      justify-between
-      w-[92vw]
-      max-w-sm
-      rounded-full
-      bg-black/80
-      backdrop-blur-xl
-      border border-white/10
-      shadow-2xl
-      px-2
-      py-2
-    "
-        >
+      <div className="fixed bottom-5 left-1/2 z-[999] -translate-x-1/2 md:hidden">
+        <div className="flex w-[92vw] max-w-sm items-center justify-between rounded-full border border-white/10 bg-black/80 px-2 py-2 shadow-2xl backdrop-blur-xl">
           {/* HOME */}
 
-          <Link
-            href="/"
-            className="flex-1 flex flex-col items-center gap-1 active:scale-95 transition-transform duration-150"
-          >
-            <div
-              className={`relative h-11 w-11 rounded-full flex items-center justify-center transition-all duration-300 ${
-                pathname === "/"
-                  ? "bg-[#6100FF] text-white scale-110 shadow-[0_0_25px_rgba(97,0,255,.45)]"
-                  : "text-gray-400"
-              }`}
-            >
-              <House size={20} />
-            </div>
+          <MobileNavItem href="/" active={pathname === "/"} label="Home" icon={House} />
 
-            <span
-              className={`text-[11px] transition-colors ${
-                pathname === "/" ? "text-white" : "text-gray-400"
-              }`}
-            >
-              Home
-            </span>
-          </Link>
+          {/* ================================================= */}
+          {/* MESSAGES */}
+          {/* ================================================= */}
+
+          <MobileNavItem
+            href={messagesHref}
+            active={pathname.startsWith("/messages") || pathname.startsWith("/conversations")}
+            label="Chat"
+            icon={MessageCircle}
+          />
 
           {/* HIRE */}
 
-          <Link
+          <MobileNavItem
             href="/services"
-            className="flex-1 flex flex-col items-center gap-1 active:scale-95 transition-transform duration-150"
-          >
-            <div
-              className={`relative h-11 w-11 rounded-full flex items-center justify-center transition-all duration-300 ${
-                pathname.startsWith("/services")
-                  ? "bg-[#6100FF] text-white scale-110 shadow-[0_0_25px_rgba(97,0,255,.45)]"
-                  : "text-gray-400"
-              }`}
-            >
-              <UserRoundSearch size={20} />
-            </div>
-
-            <span
-              className={`text-[11px] ${
-                pathname.startsWith("/services")
-                  ? "text-white"
-                  : "text-gray-400"
-              }`}
-            >
-              Hire
-            </span>
-          </Link>
+            active={pathname.startsWith("/services")}
+            label="Hire"
+            icon={UserRoundSearch}
+          />
 
           {/* SHOP */}
 
-          <Link
-            href="/marketplace/products"
-            className="flex-1 flex flex-col items-center gap-1 active:scale-95 transition-transform duration-150"
-          >
-            <div
-              className={`relative h-11 w-11 rounded-full flex items-center justify-center transition-all duration-300 ${
-                pathname.startsWith("/marketplace/products")
-                  ? "bg-[#6100FF] text-white scale-110 shadow-[0_0_25px_rgba(97,0,255,.45)]"
-                  : "text-gray-400"
-              }`}
-            >
-              <ShoppingBag size={20} />
-            </div>
-
-            <span
-              className={`text-[11px] ${
-                pathname.startsWith("/marketplace/products")
-                  ? "text-white"
-                  : "text-gray-400"
-              }`}
-            >
-              Shop
-            </span>
-          </Link>
-
-          {/* NOTIFICATIONS */}
-
-          <Link
-            href={user ? "/notifications" : "/login"}
-            className="flex-1 flex flex-col items-center gap-1 active:scale-95 transition-transform duration-150"
-          >
-            <div
-              className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ${
-                pathname.startsWith("/notifications")
-                  ? "scale-110 bg-[#6100FF] text-white shadow-[0_0_25px_rgba(97,0,255,.45)]"
-                  : "text-gray-400"
-              }`}
-            >
-              <Bell size={20} />
-
-              <NotificationBadge count={unreadCount} />
-            </div>
-
-            <span
-              className={`text-[11px] ${
-                pathname.startsWith("/notifications")
-                  ? "text-white"
-                  : "text-gray-400"
-              }`}
-            >
-              Alerts
-            </span>
-          </Link>
+          <MobileNavItem
+            href="/marketplace"
+            active={
+              pathname === "/marketplace" ||
+              pathname.startsWith("/marketplace/products") ||
+              pathname.startsWith("/marketplace/product/")
+            }
+            label="Shop"
+            icon={ShoppingBag}
+          />
 
           {/* PROFILE */}
 
-          <Link
+          <MobileNavItem
             href={user ? "/profile" : "/login"}
-            className="flex-1 flex flex-col items-center gap-1 active:scale-95 transition-transform duration-150"
-          >
-            <div
-              className={`relative h-11 w-11 rounded-full flex items-center justify-center transition-all duration-300 ${
-                pathname.startsWith("/profile")
-                  ? "bg-[#6100FF] text-white scale-110 shadow-[0_0_25px_rgba(97,0,255,.45)]"
-                  : "text-gray-400"
-              }`}
-            >
-              <CircleUserRound size={20} />
-            </div>
-
-            <span
-              className={`text-[11px] ${
-                pathname.startsWith("/profile") ? "text-white" : "text-gray-400"
-              }`}
-            >
-              Profile
-            </span>
-          </Link>
+            active={pathname.startsWith("/profile")}
+            label="Profile"
+            icon={CircleUserRound}
+          />
         </div>
       </div>
     </>
   );
 }
 
-function NotificationBadge({ count }) {
-  if (!count) return null;
+/*
+ * =========================================================
+ * MOBILE NAV ITEM
+ * =========================================================
+ */
+
+function MobileNavItem({ href, active, label, icon: Icon }) {
+  return (
+    <Link
+      href={href}
+      className="flex flex-1 flex-col items-center gap-1 transition-transform duration-150 active:scale-95"
+    >
+      <div
+        className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 ${
+          active
+            ? "scale-110 bg-[#6100FF] text-white shadow-[0_0_25px_rgba(97,0,255,.45)]"
+            : "text-gray-400"
+        }`}
+      >
+        <Icon size={20} />
+      </div>
+
+      <span className={`text-[11px] ${active ? "text-white" : "text-gray-400"}`}>{label}</span>
+    </Link>
+  );
+}
+
+/*
+ * =========================================================
+ * CART BADGE
+ * =========================================================
+ */
+
+function CartBadge({ count }) {
+  const safeCount = Number(count || 0);
+
+  if (safeCount <= 0) {
+    return null;
+  }
 
   return (
-    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-black bg-red-500 px-1 text-[10px] font-bold text-white">
-      {count > 99 ? "99+" : count}
+    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-black bg-[#7C3BFF] px-1 text-[10px] font-bold leading-none text-white">
+      {safeCount > 99 ? "99+" : safeCount}
+    </span>
+  );
+}
+
+/*
+ * =========================================================
+ * NOTIFICATION BADGE
+ * =========================================================
+ */
+
+function NotificationBadge({ count }) {
+  const safeCount = Number(count || 0);
+
+  if (safeCount <= 0) {
+    return null;
+  }
+
+  return (
+    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-black bg-red-500 px-1 text-[10px] font-bold leading-none text-white">
+      {safeCount > 99 ? "99+" : safeCount}
     </span>
   );
 }

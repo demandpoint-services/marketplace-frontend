@@ -4,13 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useRouter } from "next/navigation";
 
-import {
-  CircleAlert,
-  LoaderCircle,
-  MessageCircle,
-  RefreshCw,
-  X,
-} from "lucide-react";
+import { CircleAlert, LoaderCircle, MessageCircle, RefreshCw, X } from "lucide-react";
 
 import ConversationList from "@/components/messages/ConversationList";
 import ChatPanel from "@/components/messages/ChatPanel";
@@ -65,9 +59,7 @@ export default function MessagesPage() {
       try {
         const data = await getConversations();
 
-        const incoming = Array.isArray(data?.conversations)
-          ? data.conversations
-          : [];
+        const incoming = Array.isArray(data?.conversations) ? data.conversations : [];
 
         setConversations(incoming);
 
@@ -91,14 +83,11 @@ export default function MessagesPage() {
         setRefreshing(false);
       }
     },
-    [router],
+    [router]
   );
 
   const loadMessages = useCallback(
-    async (
-      conversationId,
-      { page = 1, appendOlder = false, silent = false } = {},
-    ) => {
+    async (conversationId, { page = 1, appendOlder = false, silent = false } = {}) => {
       if (!conversationId) {
         return;
       }
@@ -121,10 +110,7 @@ export default function MessagesPage() {
           setMessages((current) => {
             const existingIds = new Set(current.map((message) => message._id));
 
-            return [
-              ...incoming.filter((message) => !existingIds.has(message._id)),
-              ...current,
-            ];
+            return [...incoming.filter((message) => !existingIds.has(message._id)), ...current];
           });
         } else {
           setMessages(incoming);
@@ -142,7 +128,7 @@ export default function MessagesPage() {
         setLoadingMore(false);
       }
     },
-    [],
+    []
   );
 
   useEffect(() => {
@@ -174,9 +160,8 @@ export default function MessagesPage() {
         const requestedConversationId = params.get("conversation");
 
         const initialConversation =
-          incoming.find(
-            (conversation) => conversation._id === requestedConversationId,
-          ) || (window.innerWidth >= 1024 ? incoming[0] : null);
+          incoming.find((conversation) => conversation._id === requestedConversationId) ||
+          (window.innerWidth >= 1024 ? incoming[0] : null);
 
         if (initialConversation) {
           setSelectedConversation(initialConversation);
@@ -217,15 +202,12 @@ export default function MessagesPage() {
               ? {
                   ...conversation,
                   ...(updated || {}),
-                  clientUnreadCount:
-                    updated?.clientUnreadCount ??
-                    conversation.clientUnreadCount,
+                  clientUnreadCount: updated?.clientUnreadCount ?? conversation.clientUnreadCount,
                   artisanUnreadCount:
-                    updated?.artisanUnreadCount ??
-                    conversation.artisanUnreadCount,
+                    updated?.artisanUnreadCount ?? conversation.artisanUnreadCount,
                 }
-              : conversation,
-          ),
+              : conversation
+          )
         );
 
         window.dispatchEvent(new CustomEvent("messages:changed"));
@@ -363,17 +345,36 @@ export default function MessagesPage() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-black text-white">
+    <main className="relative min-h-[100dvh] overflow-hidden bg-black text-white">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(124,58,255,0.14),transparent_42%)]" />
 
-      <div className="relative mx-auto w-full max-w-7xl px-4 pb-28 pt-24 sm:px-6 lg:px-8">
-        <header className="mb-5 flex items-end justify-between gap-4">
+      <div
+        className={`
+        relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8
+
+        ${
+          selectedConversation
+            ? "pb-[108px] pt-[88px] lg:pb-28 lg:pt-24"
+            : "pb-[108px] pt-[92px] lg:pb-28 lg:pt-24"
+        }
+      `}
+      >
+        {/* ================================================= */}
+        {/* PAGE HEADER */}
+        {/* Hide on mobile while a conversation is open */}
+        {/* ================================================= */}
+
+        <header
+          className={`
+          mb-5 items-end justify-between gap-4 py-4
+
+          ${selectedConversation ? "hidden lg:flex" : "flex"}
+        `}
+        >
           <div>
             <p className="text-sm font-medium text-[#A98CFF]">Conversations</p>
 
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-              Messages
-            </h1>
+            <h1 className="mt-1 text-3xl font-semibold tracking-tight">Messages</h1>
 
             <p className="mt-2 hidden max-w-xl text-sm text-white/35 sm:block">
               Keep conversations about your bookings organised in one place.
@@ -392,6 +393,10 @@ export default function MessagesPage() {
           </button>
         </header>
 
+        {/* ================================================= */}
+        {/* ERROR */}
+        {/* ================================================= */}
+
         {error && (
           <div className="mb-4 flex items-start justify-between gap-4 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
             <div className="flex items-start gap-3">
@@ -400,18 +405,51 @@ export default function MessagesPage() {
               <span>{error}</span>
             </div>
 
-            <button type="button" onClick={() => setError("")}>
+            <button type="button" onClick={() => setError("")} className="cursor-pointer">
               <X size={16} />
             </button>
           </div>
         )}
 
-        <section className="h-[calc(100vh-190px)] min-h-[560px] overflow-hidden rounded-[28px] border border-white/10 bg-[#0B0B0D] shadow-[0_35px_100px_rgba(0,0,0,0.55)]">
+        {/* ================================================= */}
+        {/* MESSAGING AREA */}
+        {/* ================================================= */}
+
+        <section
+          className={`
+          min-h-0 overflow-hidden border border-white/10
+          bg-[#0B0B0D]
+          shadow-[0_35px_100px_rgba(0,0,0,0.55)]
+
+          lg:h-[calc(100vh-190px)]
+          lg:min-h-[560px]
+          lg:rounded-[28px]
+
+          ${
+            selectedConversation
+              ? `
+                h-[calc(100dvh-196px)]
+                rounded-[24px]
+              `
+              : `
+                h-[calc(100dvh-230px)]
+                min-h-[500px]
+                rounded-[28px]
+              `
+          }
+        `}
+        >
           <div className="grid h-full min-h-0 lg:grid-cols-[340px_minmax(0,1fr)]">
+            {/* =============================================== */}
+            {/* CONVERSATION LIST */}
+            {/* =============================================== */}
+
             <div
-              className={`h-full min-h-0 ${
-                selectedConversation ? "hidden lg:block" : "block"
-              }`}
+              className={`
+              h-full min-h-0
+
+              ${selectedConversation ? "hidden lg:block" : "block"}
+            `}
             >
               <ConversationList
                 conversations={conversations}
@@ -424,10 +462,16 @@ export default function MessagesPage() {
               />
             </div>
 
+            {/* =============================================== */}
+            {/* CHAT PANEL */}
+            {/* =============================================== */}
+
             <div
-              className={`h-full min-h-0 ${
-                selectedConversation ? "block" : "hidden lg:block"
-              }`}
+              className={`
+              h-full min-h-0
+
+              ${selectedConversation ? "block" : "hidden lg:block"}
+            `}
             >
               <ChatPanel
                 conversation={selectedConversation}

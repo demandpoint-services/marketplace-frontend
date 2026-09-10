@@ -118,14 +118,10 @@ function formatTimelineDate(value) {
 }
 
 function buildBookingTimeline(booking) {
-  const history = Array.isArray(booking?.statusHistory)
-    ? [...booking.statusHistory]
-    : [];
+  const history = Array.isArray(booking?.statusHistory) ? [...booking.statusHistory] : [];
 
   if (
-    !history.some(
-      (item) => normalizeBookingStatus(item.status) === "pending",
-    ) &&
+    !history.some((item) => normalizeBookingStatus(item.status) === "pending") &&
     booking?.createdAt
   ) {
     history.push({
@@ -139,9 +135,7 @@ function buildBookingTimeline(booking) {
 
   if (
     currentStatus !== "pending" &&
-    !history.some(
-      (item) => normalizeBookingStatus(item.status) === currentStatus,
-    )
+    !history.some((item) => normalizeBookingStatus(item.status) === currentStatus)
   ) {
     const statusDateMap = {
       accepted: booking?.acceptedAt,
@@ -164,11 +158,7 @@ function buildBookingTimeline(booking) {
       ...item,
       status: normalizeBookingStatus(item.status),
     }))
-    .sort(
-      (a, b) =>
-        new Date(a.changedAt || 0).getTime() -
-        new Date(b.changedAt || 0).getTime(),
-    );
+    .sort((a, b) => new Date(a.changedAt || 0).getTime() - new Date(b.changedAt || 0).getTime());
 }
 
 export default function BookingsPage() {
@@ -224,35 +214,28 @@ export default function BookingsPage() {
 
     setBookings((currentBookings) =>
       currentBookings.map((booking) =>
-        booking._id === updatedBooking._id ? updatedBooking : booking,
-      ),
+        booking._id === updatedBooking._id ? updatedBooking : booking
+      )
     );
 
     setSelectedBooking(updatedBooking);
   }, []);
 
   const pendingCount = useMemo(
-    () =>
-      bookings.filter(
-        (booking) => normalizeBookingStatus(booking.status) === "pending",
-      ).length,
-    [bookings],
+    () => bookings.filter((booking) => normalizeBookingStatus(booking.status) === "pending").length,
+    [bookings]
   );
 
   const acceptedCount = useMemo(
     () =>
-      bookings.filter(
-        (booking) => normalizeBookingStatus(booking.status) === "accepted",
-      ).length,
-    [bookings],
+      bookings.filter((booking) => normalizeBookingStatus(booking.status) === "accepted").length,
+    [bookings]
   );
 
   const completedCount = useMemo(
     () =>
-      bookings.filter(
-        (booking) => normalizeBookingStatus(booking.status) === "completed",
-      ).length,
-    [bookings],
+      bookings.filter((booking) => normalizeBookingStatus(booking.status) === "completed").length,
+    [bookings]
   );
 
   const cancelledCount = useMemo(
@@ -262,7 +245,7 @@ export default function BookingsPage() {
 
         return status === "cancelled" || status === "declined";
       }).length,
-    [bookings],
+    [bookings]
   );
 
   const filteredBookings = useMemo(() => {
@@ -271,21 +254,13 @@ export default function BookingsPage() {
     return bookings.filter((booking) => {
       const rawStatus = normalizeBookingStatus(booking.status);
 
-      const normalizedStatus =
-        rawStatus === "declined" ? "cancelled" : rawStatus;
+      const normalizedStatus = rawStatus === "declined" ? "cancelled" : rawStatus;
 
-      const matchesStatus =
-        activeFilter === "all" || normalizedStatus === activeFilter;
+      const matchesStatus = activeFilter === "all" || normalizedStatus === activeFilter;
 
-      const artisanName =
-        booking.artisan?.businessName || booking.artisan?.user?.name || "";
+      const artisanName = booking.artisan?.businessName || booking.artisan?.user?.name || "";
 
-      const searchableText = [
-        booking.service,
-        artisanName,
-        booking.address,
-        booking.notes,
-      ]
+      const searchableText = [booking.service, artisanName, booking.address, booking.notes]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
@@ -302,27 +277,17 @@ export default function BookingsPage() {
 
       <div className="relative mx-auto w-full max-w-7xl px-5 pb-32 pt-28 sm:px-6 lg:px-8">
         <header className="mb-9">
-          <p className="mb-3 text-sm font-medium text-[#A98CFF]">
-            Service requests
-          </p>
+          <p className="mb-3 text-sm font-medium text-[#A98CFF]">Service requests</p>
 
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            My bookings
-          </h1>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">My bookings</h1>
 
           <p className="mt-3 max-w-xl text-sm leading-6 text-white/45 sm:text-base">
-            Review your requests, monitor status updates, and manage upcoming
-            appointments.
+            Review your requests, monitor status updates, and manage upcoming appointments.
           </p>
         </header>
 
         <section className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <BookingStatCard
-            label="Pending"
-            value={pendingCount}
-            icon={Clock3}
-            accent="amber"
-          />
+          <BookingStatCard label="Pending" value={pendingCount} icon={Clock3} accent="amber" />
 
           <BookingStatCard
             label="Accepted"
@@ -338,12 +303,7 @@ export default function BookingsPage() {
             accent="green"
           />
 
-          <BookingStatCard
-            label="Cancelled"
-            value={cancelledCount}
-            icon={XCircle}
-            accent="red"
-          />
+          <BookingStatCard label="Cancelled" value={cancelledCount} icon={XCircle} accent="red" />
         </section>
 
         <section className="mb-8 rounded-3xl border border-white/10 bg-white/[0.035] p-4 backdrop-blur-xl">
@@ -408,9 +368,7 @@ export default function BookingsPage() {
                 {activeFilter === "all"
                   ? "All bookings"
                   : `${
-                      bookingFilters.find(
-                        (filter) => filter.id === activeFilter,
-                      )?.label
+                      bookingFilters.find((filter) => filter.id === activeFilter)?.label
                     } bookings`}
               </h2>
 
@@ -460,9 +418,7 @@ export default function BookingsPage() {
 
 function BookingCard({ booking, onOpen }) {
   const artisanName =
-    booking.artisan?.businessName ||
-    booking.artisan?.user?.name ||
-    "Professional";
+    booking.artisan?.businessName || booking.artisan?.user?.name || "Professional";
 
   const formattedDate = booking.date
     ? new Date(booking.date).toLocaleDateString("en-NG", {
@@ -480,9 +436,7 @@ function BookingCard({ booking, onOpen }) {
       className="group flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.035] p-4 text-left transition hover:border-white/20 hover:bg-white/[0.055] sm:p-5"
     >
       <div className="min-w-0">
-        <p className="truncate font-semibold">
-          {booking.service || "Service request"}
-        </p>
+        <p className="truncate font-semibold">{booking.service || "Service request"}</p>
 
         <p className="mt-1 truncate text-sm text-white/40">{artisanName}</p>
 
@@ -495,16 +449,13 @@ function BookingCard({ booking, onOpen }) {
       <div className="flex shrink-0 items-center gap-3">
         <span
           className={`rounded-full border px-3 py-1.5 text-xs font-medium ${getStatusStyles(
-            booking.status,
+            booking.status
           )}`}
         >
           {getBookingStatusLabel(booking.status)}
         </span>
 
-        <ChevronRight
-          size={17}
-          className="text-white/20 transition group-hover:text-white/60"
-        />
+        <ChevronRight size={17} className="text-white/20 transition group-hover:text-white/60" />
       </div>
     </button>
   );
@@ -576,9 +527,7 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
 
         console.error("Load booking review error:", error);
 
-        setReviewError(
-          error?.message || "Unable to retrieve review information.",
-        );
+        setReviewError(error?.message || "Unable to retrieve review information.");
       } finally {
         if (!cancelled) {
           setLoadingReview(false);
@@ -596,19 +545,14 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
   if (!booking) return null;
 
   const artisanName =
-    booking.artisan?.businessName ||
-    booking.artisan?.user?.name ||
-    "Professional";
+    booking.artisan?.businessName || booking.artisan?.user?.name || "Professional";
 
   const rawArtisanImage = booking.artisan?.user?.profileImage;
 
   const artisanImage =
     typeof rawArtisanImage === "string"
       ? rawArtisanImage
-      : rawArtisanImage?.url ||
-        rawArtisanImage?.secure_url ||
-        rawArtisanImage?.secureUrl ||
-        "";
+      : rawArtisanImage?.url || rawArtisanImage?.secure_url || rawArtisanImage?.secureUrl || "";
 
   const formattedDate = booking.date
     ? new Date(booking.date).toLocaleDateString("en-NG", {
@@ -751,7 +695,7 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
   return (
     <>
       <div
-        className="fixed inset-0 z-[300] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md sm:p-6"
+        className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 p-3 backdrop-blur-md sm:p-6"
         onMouseDown={(event) => {
           if (
             event.target === event.currentTarget &&
@@ -790,7 +734,7 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
 
                     <span
                       className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-medium ${getStatusStyles(
-                        booking.status,
+                        booking.status
                       )}`}
                     >
                       {getBookingStatusLabel(booking.status)}
@@ -801,20 +745,14 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
                     {booking.service || "Service request"}
                   </h2>
 
-                  <p className="mt-1 truncate text-sm text-white/40">
-                    {artisanName}
-                  </p>
+                  <p className="mt-1 truncate text-sm text-white/40">{artisanName}</p>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={onClose}
-                disabled={
-                  Boolean(updatingStatus) ||
-                  sending ||
-                  Boolean(confirmationAction)
-                }
+                disabled={Boolean(updatingStatus) || sending || Boolean(confirmationAction)}
                 className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-white/40 transition hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 aria-label="Close booking details"
               >
@@ -836,9 +774,7 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
                       icon={CalendarDays}
                       label="Date and time"
                       value={`${formattedDate}${
-                        booking.time
-                          ? ` • ${formatBookingTime(booking.time)}`
-                          : ""
+                        booking.time ? ` • ${formatBookingTime(booking.time)}` : ""
                       }`}
                     />
 
@@ -867,10 +803,7 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
                 {canConfirmCompletion && (
                   <div className="mt-5 rounded-2xl border border-violet-500/20 bg-violet-500/[0.07] p-4">
                     <div className="flex items-start gap-3">
-                      <CheckCircle2
-                        size={19}
-                        className="mt-0.5 shrink-0 text-violet-300"
-                      />
+                      <CheckCircle2 size={19} className="mt-0.5 shrink-0 text-violet-300" />
 
                       <div>
                         <p className="text-sm font-medium text-violet-300">
@@ -878,8 +811,8 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
                         </p>
 
                         <p className="mt-1 text-sm leading-6 text-white/45">
-                          Confirm completion only after you are satisfied that
-                          the agreed work has been completed.
+                          Confirm completion only after you are satisfied that the agreed work has
+                          been completed.
                         </p>
                       </div>
                     </div>
@@ -888,17 +821,13 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
 
                 {normalizedStatus === "completed" && (
                   <div className="mt-5 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.07] p-4">
-                    <p className="text-sm font-medium text-emerald-300">
-                      Booking completed
-                    </p>
+                    <p className="text-sm font-medium text-emerald-300">Booking completed</p>
 
                     <p className="mt-1 text-sm leading-6 text-white/45">
                       This job has been confirmed as completed.
                     </p>
 
-                    {reviewError && (
-                      <p className="mt-3 text-xs text-red-300">{reviewError}</p>
-                    )}
+                    {reviewError && <p className="mt-3 text-xs text-red-300">{reviewError}</p>}
 
                     {loadingReview ? (
                       <div className="mt-4 h-10 w-32 animate-pulse rounded-xl bg-white/[0.06]" />
@@ -923,19 +852,13 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
                 {normalizedStatus === "cancelled" && (
                   <div className="mt-5 rounded-2xl border border-red-500/20 bg-red-500/[0.07] p-4">
                     <div className="flex items-start gap-3">
-                      <XCircle
-                        size={19}
-                        className="mt-0.5 shrink-0 text-red-300"
-                      />
+                      <XCircle size={19} className="mt-0.5 shrink-0 text-red-300" />
 
                       <div>
-                        <p className="text-sm font-medium text-red-300">
-                          Booking cancelled
-                        </p>
+                        <p className="text-sm font-medium text-red-300">Booking cancelled</p>
 
                         <p className="mt-1 text-sm leading-6 text-white/45">
-                          This booking has been cancelled and can no longer
-                          continue.
+                          This booking has been cancelled and can no longer continue.
                         </p>
                       </div>
                     </div>
@@ -945,15 +868,10 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
                 {normalizedStatus === "declined" && (
                   <div className="mt-5 rounded-2xl border border-red-500/20 bg-red-500/[0.07] p-4">
                     <div className="flex items-start gap-3">
-                      <XCircle
-                        size={19}
-                        className="mt-0.5 shrink-0 text-red-300"
-                      />
+                      <XCircle size={19} className="mt-0.5 shrink-0 text-red-300" />
 
                       <div>
-                        <p className="text-sm font-medium text-red-300">
-                          Booking declined
-                        </p>
+                        <p className="text-sm font-medium text-red-300">Booking declined</p>
 
                         <p className="mt-1 text-sm leading-6 text-white/45">
                           The professional declined this service request.
@@ -970,9 +888,7 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
                   >
                     <div className="flex items-center justify-between gap-4">
                       <div>
-                        <h3 className="text-sm font-semibold">
-                          Message {artisanName}
-                        </h3>
+                        <h3 className="text-sm font-semibold">Message {artisanName}</h3>
 
                         <p className="mt-1 text-xs leading-5 text-white/35">
                           Send an update about this booking.
@@ -1102,76 +1018,171 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
                     })}
                   </div>
                 ) : (
-                  <p className="mt-5 text-sm text-white/30">
-                    No booking activity yet.
-                  </p>
+                  <p className="mt-5 text-sm text-white/30">No booking activity yet.</p>
                 )}
               </aside>
             </div>
           </div>
 
-          <footer className="shrink-0 border-t border-white/[0.07] bg-[#0B0B0D]/95 px-5 py-4 sm:px-7">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <footer className="shrink-0 border-t border-white/[0.07] bg-[#0B0B0D]/95 px-4 py-4 sm:px-7">
+            <div
+              className={`
+      grid gap-2.5
+      sm:flex sm:items-center sm:gap-3
+      ${
+        canCancel &&
+        !showMessageForm &&
+        !canConfirmCompletion &&
+        !["completed", "cancelled", "declined"].includes(normalizedStatus)
+          ? "grid-cols-2"
+          : "grid-cols-1"
+      }
+    `}
+            >
+              {/* CANCEL BOOKING */}
               {canCancel && (
                 <button
                   type="button"
                   onClick={() => handleStatusChange("cancelled")}
-                  disabled={
-                    Boolean(updatingStatus) || Boolean(confirmationAction)
-                  }
-                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-500/[0.06] px-5 text-sm font-medium text-red-300 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={Boolean(updatingStatus) || Boolean(confirmationAction)}
+                  className="
+          inline-flex
+          h-11
+          min-w-0
+          cursor-pointer
+          items-center
+          justify-center
+          gap-1.5
+          rounded-xl
+          border
+          border-red-500/20
+          bg-red-500/[0.06]
+          px-3
+          text-xs
+          font-medium
+          text-red-300
+          transition
+          hover:bg-red-500/10
+          disabled:cursor-not-allowed
+          disabled:opacity-50
+          sm:px-5
+          sm:text-sm
+        "
                 >
-                  <XCircle size={16} />
-                  Cancel booking
+                  <XCircle size={16} className="shrink-0" />
+
+                  <span className="truncate">Cancel booking</span>
                 </button>
               )}
 
+              {/* CONFIRM COMPLETION */}
               {canConfirmCompletion && (
                 <button
                   type="button"
                   onClick={() => handleStatusChange("completed")}
-                  disabled={
-                    Boolean(updatingStatus) || Boolean(confirmationAction)
-                  }
-                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 text-sm font-semibold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={Boolean(updatingStatus) || Boolean(confirmationAction)}
+                  className="
+          inline-flex
+          h-11
+          cursor-pointer
+          items-center
+          justify-center
+          gap-2
+          rounded-xl
+          bg-emerald-500
+          px-4
+          text-sm
+          font-semibold
+          text-white
+          transition
+          hover:bg-emerald-600
+          disabled:cursor-not-allowed
+          disabled:opacity-50
+          sm:px-5
+        "
                 >
-                  <CheckCircle2 size={16} />
-                  Confirm completion
+                  <CheckCircle2 size={16} className="shrink-0" />
+
+                  <span className="sm:hidden">Confirm</span>
+
+                  <span className="hidden sm:inline">Confirm completion</span>
                 </button>
               )}
 
+              {/* MESSAGE PROFESSIONAL */}
               {!showMessageForm &&
                 !canConfirmCompletion &&
-                !["completed", "cancelled", "declined"].includes(
-                  normalizedStatus,
-                ) && (
+                !["completed", "cancelled", "declined"].includes(normalizedStatus) && (
                   <button
                     type="button"
                     onClick={handleOpenConversation}
                     disabled={Boolean(updatingStatus) || openingConversation}
-                    className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#7C3BFF] font-semibold text-white transition hover:bg-[#6A2EE6] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="
+            inline-flex
+            h-11
+            min-w-0
+            cursor-pointer
+            items-center
+            justify-center
+            gap-1.5
+            rounded-xl
+            bg-[#7C3BFF]
+            px-3
+            text-xs
+            font-semibold
+            text-white
+            transition
+            hover:bg-[#6A2EE6]
+            disabled:cursor-not-allowed
+            disabled:opacity-50
+            sm:h-12
+            sm:flex-1
+            sm:px-5
+            sm:text-sm
+          "
                   >
                     {openingConversation ? (
                       <>
-                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
-                        Opening...
+                        <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+
+                        <span>Opening...</span>
                       </>
                     ) : (
                       <>
-                        <MessageSquareText size={17} />
-                        Message professional
+                        <MessageSquareText size={17} className="shrink-0" />
+
+                        {/* MOBILE */}
+                        <span className="sm:hidden">Message</span>
+
+                        {/* DESKTOP */}
+                        <span className="hidden sm:inline">Message professional</span>
                       </>
                     )}
                   </button>
                 )}
 
+              {/* CLOSE - DESKTOP ONLY */}
               <button
                 type="button"
                 onClick={onClose}
-                disabled={
-                  Boolean(updatingStatus) || Boolean(confirmationAction)
-                }
-                className="h-11 cursor-pointer rounded-xl px-5 text-sm font-medium text-white/40 transition hover:bg-white/[0.05] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 sm:ml-auto"
+                disabled={Boolean(updatingStatus) || Boolean(confirmationAction)}
+                className="
+        hidden
+        h-11
+        cursor-pointer
+        rounded-xl
+        px-5
+        text-sm
+        font-medium
+        text-white/40
+        transition
+        hover:bg-white/[0.05]
+        hover:text-white
+        disabled:cursor-not-allowed
+        disabled:opacity-40
+        sm:ml-auto
+        sm:block
+      "
               >
                 Close
               </button>
@@ -1183,9 +1194,7 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
       <ConfirmationModal
         open={Boolean(confirmationAction)}
         title={
-          confirmationAction === "cancelled"
-            ? "Cancel this booking?"
-            : "Confirm job completion?"
+          confirmationAction === "cancelled" ? "Cancel this booking?" : "Confirm job completion?"
         }
         description={
           confirmationAction === "cancelled"
@@ -1193,9 +1202,7 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
             : `Please confirm only if ${artisanName} has completed the agreed work and you're satisfied with the service.`
         }
         confirmLabel={
-          confirmationAction === "cancelled"
-            ? "Yes, cancel booking"
-            : "Yes, confirm completion"
+          confirmationAction === "cancelled" ? "Yes, cancel booking" : "Yes, confirm completion"
         }
         cancelLabel="Go back"
         variant={confirmationAction === "cancelled" ? "danger" : "success"}
@@ -1237,9 +1244,7 @@ function BookingDetail({ icon: Icon, label, value }) {
       <div className="min-w-0">
         <p className="text-xs text-white/35">{label}</p>
 
-        <p className="mt-1 break-words text-sm leading-6 text-white/75">
-          {value}
-        </p>
+        <p className="mt-1 break-words text-sm leading-6 text-white/75">{value}</p>
       </div>
     </div>
   );
