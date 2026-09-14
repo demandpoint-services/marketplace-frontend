@@ -1204,6 +1204,7 @@ function ClientBookingDetailsModal({ booking, onClose, onBookingUpdated }) {
         confirmLabel={
           confirmationAction === "cancelled" ? "Yes, cancel booking" : "Yes, confirm completion"
         }
+        loadingLabel={confirmationAction === "cancelled" ? "Cancelling..." : "Confirming..."}
         cancelLabel="Go back"
         variant={confirmationAction === "cancelled" ? "danger" : "success"}
         loading={Boolean(updatingStatus)}

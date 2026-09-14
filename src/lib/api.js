@@ -227,15 +227,12 @@ export async function getOrderById(orderId) {
     throw new Error("You are not logged in.");
   }
 
-  const response = await fetch(
-    `${API_URL}/orders/${encodeURIComponent(orderId)}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      cache: "no-store",
+  const response = await fetch(`${API_URL}/orders/${encodeURIComponent(orderId)}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
     },
-  );
+    cache: "no-store",
+  });
 
   return parseApiResponse(response);
 }
@@ -316,8 +313,7 @@ export async function getNotifications({
 }
 
 export async function getUnreadNotificationCount() {
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("token") : null;
+  const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
   if (!token) {
     return {
@@ -329,12 +325,9 @@ export async function getUnreadNotificationCount() {
 }
 
 export async function markNotificationAsRead(notificationId) {
-  const data = await apiClient(
-    `${API_URL}/notifications/${notificationId}/read`,
-    {
-      method: "PATCH",
-    },
-  );
+  const data = await apiClient(`${API_URL}/notifications/${notificationId}/read`, {
+    method: "PATCH",
+  });
 
   dispatchNotificationsChanged();
 
@@ -383,37 +376,77 @@ export async function updateNotificationPreferences(updates) {
 }
 
 export async function updateBookingStatus(bookingId, status) {
-  const token = localStorage.getItem("token");
+  const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
   if (!token) {
     throw new Error("You are not logged in.");
   }
 
-  const response = await fetch(
-    `${API_URL}/bookings/${encodeURIComponent(bookingId)}/status`,
-    {
+  const controller = new AbortController();
+
+  const timeoutId = setTimeout(() => {
+    controller.abort();
+  }, 20000);
+
+  try {
+    const response = await fetch(`${API_URL}/bookings/${encodeURIComponent(bookingId)}/status`, {
       method: "PATCH",
+
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ status }),
-    },
-  );
 
-  const data = await response.json();
+      body: JSON.stringify({
+        status,
+      }),
 
-  if (!response.ok) {
-    const error = new Error(
-      data?.message || "Unable to update booking status.",
-    );
-    error.code = data?.code;
-    error.status = response.status;
-    error.data = data;
+      signal: controller.signal,
+    });
+
+    const text = await response.text();
+
+    let data = {};
+
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = {
+          message: text,
+        };
+      }
+    }
+
+    if (!response.ok) {
+      const error = new Error(data?.message || "Unable to update booking status.");
+
+      error.code = data?.code;
+      error.status = response.status;
+      error.data = data;
+
+      throw error;
+    }
+
+    return data;
+  } catch (error) {
+    if (error?.name === "AbortError") {
+      throw new Error("The booking update took too long. Please try again.");
+    }
+
+    if (
+      error instanceof TypeError &&
+      String(error.message || "")
+        .toLowerCase()
+        .includes("fetch")
+    ) {
+      throw new Error("Unable to reach the server. Please check your connection and try again.");
+    }
+
     throw error;
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  return data;
 }
 
 export async function sendBookingMessage(bookingId, message) {
@@ -490,23 +523,18 @@ export async function verifySubscriptionPayment(reference) {
     throw new Error("You are not logged in.");
   }
 
-  const response = await fetch(
-    `${API_URL}/subscriptions/verify/${encodeURIComponent(reference)}`,
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      cache: "no-store",
+  const response = await fetch(`${API_URL}/subscriptions/verify/${encodeURIComponent(reference)}`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
     },
-  );
+    cache: "no-store",
+  });
 
   const contentType = response.headers.get("content-type");
 
   if (!contentType?.includes("application/json")) {
-    throw new Error(
-      "The subscription service returned an unexpected response.",
-    );
+    throw new Error("The subscription service returned an unexpected response.");
   }
 
   const data = await response.json();
@@ -538,17 +566,13 @@ export async function cancelSubscriptionRenewal() {
   const contentType = response.headers.get("content-type");
 
   if (!contentType?.includes("application/json")) {
-    throw new Error(
-      "The subscription service returned an unexpected response.",
-    );
+    throw new Error("The subscription service returned an unexpected response.");
   }
 
   const data = await response.json();
 
   if (!response.ok) {
-    const error = new Error(
-      data?.message || "Unable to cancel automatic renewal.",
-    );
+    const error = new Error(data?.message || "Unable to cancel automatic renewal.");
 
     error.status = response.status;
     error.code = data?.code;
@@ -583,9 +607,7 @@ async function parseApiResponse(response) {
   }
 
   if (!response.ok) {
-    const error = new Error(
-      data?.message || "Something went wrong. Please try again.",
-    );
+    const error = new Error(data?.message || "Something went wrong. Please try again.");
 
     error.status = response.status;
     error.data = data;
@@ -620,15 +642,12 @@ export async function getConversation(conversationId) {
     throw new Error("You are not logged in.");
   }
 
-  const response = await fetch(
-    `${API_URL}/messages/conversations/${conversationId}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      cache: "no-store",
+  const response = await fetch(`${API_URL}/messages/conversations/${conversationId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
     },
-  );
+    cache: "no-store",
+  });
 
   return parseApiResponse(response);
 }
@@ -640,23 +659,17 @@ export async function openBookingConversation(bookingId) {
     throw new Error("You are not logged in.");
   }
 
-  const response = await fetch(
-    `${API_URL}/messages/bookings/${bookingId}/conversation`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+  const response = await fetch(`${API_URL}/messages/bookings/${bookingId}/conversation`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
     },
-  );
+  });
 
   return parseApiResponse(response);
 }
 
-export async function getConversationMessages(
-  conversationId,
-  { page = 1, limit = 30 } = {},
-) {
+export async function getConversationMessages(conversationId, { page = 1, limit = 30 } = {}) {
   const token = getStoredToken();
 
   if (!token) {
@@ -675,7 +688,7 @@ export async function getConversationMessages(
         Authorization: `Bearer ${token}`,
       },
       cache: "no-store",
-    },
+    }
   );
 
   return parseApiResponse(response);
@@ -683,7 +696,7 @@ export async function getConversationMessages(
 
 export async function sendConversationMessage(
   conversationId,
-  { text = "", attachments = [] } = {},
+  { text = "", attachments = [] } = {}
 ) {
   const token = getStoredToken();
 
@@ -691,20 +704,17 @@ export async function sendConversationMessage(
     throw new Error("You are not logged in.");
   }
 
-  const response = await fetch(
-    `${API_URL}/messages/conversations/${conversationId}/messages`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        text,
-        attachments,
-      }),
+  const response = await fetch(`${API_URL}/messages/conversations/${conversationId}/messages`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify({
+      text,
+      attachments,
+    }),
+  });
 
   return parseApiResponse(response);
 }
@@ -716,15 +726,12 @@ export async function markConversationAsRead(conversationId) {
     throw new Error("You are not logged in.");
   }
 
-  const response = await fetch(
-    `${API_URL}/messages/conversations/${conversationId}/read`,
-    {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+  const response = await fetch(`${API_URL}/messages/conversations/${conversationId}/read`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
     },
-  );
+  });
 
   return parseApiResponse(response);
 }
@@ -793,21 +800,15 @@ export async function getBookingReview(bookingId) {
   return parseApiResponse(response);
 }
 
-export async function getArtisanReviews(
-  artisanId,
-  { page = 1, limit = 10 } = {},
-) {
+export async function getArtisanReviews(artisanId, { page = 1, limit = 10 } = {}) {
   const params = new URLSearchParams({
     page: String(page),
     limit: String(limit),
   });
 
-  const response = await fetch(
-    `${API_URL}/reviews/artisan/${artisanId}?${params.toString()}`,
-    {
-      cache: "no-store",
-    },
-  );
+  const response = await fetch(`${API_URL}/reviews/artisan/${artisanId}?${params.toString()}`, {
+    cache: "no-store",
+  });
 
   return parseApiResponse(response);
 }
@@ -928,15 +929,12 @@ export async function getVendorProduct(productId) {
     throw new Error("You are not logged in.");
   }
 
-  const response = await fetch(
-    `${API_URL}/products/vendor/me/${encodeURIComponent(productId)}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      cache: "no-store",
+  const response = await fetch(`${API_URL}/products/vendor/me/${encodeURIComponent(productId)}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
     },
-  );
+    cache: "no-store",
+  });
 
   return parseApiResponse(response);
 }
@@ -967,17 +965,14 @@ export async function updateProduct(productId, payload) {
     throw new Error("You are not logged in.");
   }
 
-  const response = await fetch(
-    `${API_URL}/products/${encodeURIComponent(productId)}`,
-    {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
+  const response = await fetch(`${API_URL}/products/${encodeURIComponent(productId)}`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify(payload),
+  });
 
   return parseApiResponse(response);
 }
@@ -989,15 +984,12 @@ export async function archiveProduct(productId) {
     throw new Error("You are not logged in.");
   }
 
-  const response = await fetch(
-    `${API_URL}/products/${encodeURIComponent(productId)}`,
-    {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+  const response = await fetch(`${API_URL}/products/${encodeURIComponent(productId)}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
     },
-  );
+  });
 
   return parseApiResponse(response);
 }
@@ -1028,23 +1020,17 @@ export async function getMarketplaceProducts({
 
   const query = params.toString();
 
-  const response = await fetch(
-    `${API_URL}/products${query ? `?${query}` : ""}`,
-    {
-      cache: "no-store",
-    },
-  );
+  const response = await fetch(`${API_URL}/products${query ? `?${query}` : ""}`, {
+    cache: "no-store",
+  });
 
   return parseApiResponse(response);
 }
 
 export async function getMarketplaceProduct(productId) {
-  const response = await fetch(
-    `${API_URL}/products/${encodeURIComponent(productId)}`,
-    {
-      cache: "no-store",
-    },
-  );
+  const response = await fetch(`${API_URL}/products/${encodeURIComponent(productId)}`, {
+    cache: "no-store",
+  });
 
   return parseApiResponse(response);
 }
@@ -1079,17 +1065,14 @@ export async function verifyOrderPayment(reference) {
     throw new Error("You must be logged in to verify a payment.");
   }
 
-  const response = await fetch(
-    `${API_URL}/payments/verify/${encodeURIComponent(reference)}`,
-    {
-      method: "GET",
+  const response = await fetch(`${API_URL}/payments/verify/${encodeURIComponent(reference)}`, {
+    method: "GET",
 
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
     },
-  );
+  });
 
   return parseApiResponse(response);
 }

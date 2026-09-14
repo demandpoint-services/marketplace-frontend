@@ -14,10 +14,7 @@ import {
   XCircle,
 } from "lucide-react";
 
-import {
-  getBookingStatusLabel,
-  getStatusStyles,
-} from "@/app/artisan/dashboard/dashboardConfig";
+import { getBookingStatusLabel, getStatusStyles } from "@/app/artisan/dashboard/dashboardConfig";
 
 import ConfirmationModal from "@/components/ConfirmationModal";
 
@@ -61,13 +58,9 @@ function formatTimelineDate(value) {
 }
 
 function buildTimeline(booking) {
-  const history = Array.isArray(booking?.statusHistory)
-    ? [...booking.statusHistory]
-    : [];
+  const history = Array.isArray(booking?.statusHistory) ? [...booking.statusHistory] : [];
 
-  const hasPending = history.some(
-    (item) => normalizeBookingStatus(item.status) === "pending",
-  );
+  const hasPending = history.some((item) => normalizeBookingStatus(item.status) === "pending");
 
   if (!hasPending && booking?.createdAt) {
     history.push({
@@ -82,9 +75,7 @@ function buildTimeline(booking) {
   if (
     currentStatus &&
     currentStatus !== "pending" &&
-    !history.some(
-      (item) => normalizeBookingStatus(item.status) === currentStatus,
-    )
+    !history.some((item) => normalizeBookingStatus(item.status) === currentStatus)
   ) {
     const statusDateMap = {
       accepted: booking?.acceptedAt,
@@ -107,11 +98,7 @@ function buildTimeline(booking) {
       ...item,
       status: normalizeBookingStatus(item.status),
     }))
-    .sort(
-      (a, b) =>
-        new Date(a.changedAt || 0).getTime() -
-        new Date(b.changedAt || 0).getTime(),
-    );
+    .sort((a, b) => new Date(a.changedAt || 0).getTime() - new Date(b.changedAt || 0).getTime());
 }
 
 const artisanActions = {
@@ -120,15 +107,13 @@ const artisanActions = {
       status: "accepted",
       label: "Accept job",
       icon: CheckCircle2,
-      className:
-        "border-emerald-500/20 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/15",
+      className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/15",
     },
     {
       status: "declined",
       label: "Decline",
       icon: XCircle,
-      className:
-        "border-red-500/20 bg-red-500/[0.07] text-red-300 hover:bg-red-500/15",
+      className: "border-red-500/20 bg-red-500/[0.07] text-red-300 hover:bg-red-500/15",
     },
   ],
 
@@ -137,8 +122,7 @@ const artisanActions = {
       status: "in_progress",
       label: "Start job",
       icon: Play,
-      className:
-        "border-cyan-500/20 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/15",
+      className: "border-cyan-500/20 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/15",
     },
   ],
 
@@ -147,8 +131,7 @@ const artisanActions = {
       status: "awaiting_confirmation",
       label: "Mark work finished",
       icon: ShieldCheck,
-      className:
-        "border-violet-500/20 bg-violet-500/10 text-violet-300 hover:bg-violet-500/15",
+      className: "border-violet-500/20 bg-violet-500/10 text-violet-300 hover:bg-violet-500/15",
     },
   ],
 };
@@ -163,19 +146,13 @@ function BookingDetail({ icon: Icon, label, value }) {
       <div className="min-w-0">
         <p className="text-xs text-white/30">{label}</p>
 
-        <p className="mt-1 break-words text-sm leading-6 text-white/75">
-          {value}
-        </p>
+        <p className="mt-1 break-words text-sm leading-6 text-white/75">{value}</p>
       </div>
     </div>
   );
 }
 
-export default function BookingDetailsModal({
-  booking,
-  onClose,
-  onBookingUpdated,
-}) {
+export default function BookingDetailsModal({ booking, onClose, onBookingUpdated }) {
   const [updatingStatus, setUpdatingStatus] = useState("");
   const [error, setError] = useState("");
   const [clientImageError, setClientImageError] = useState(false);
@@ -203,10 +180,7 @@ export default function BookingDetailsModal({
   const clientImage =
     typeof rawClientImage === "string"
       ? rawClientImage
-      : rawClientImage?.url ||
-        rawClientImage?.secure_url ||
-        rawClientImage?.secureUrl ||
-        "";
+      : rawClientImage?.url || rawClientImage?.secure_url || rawClientImage?.secureUrl || "";
 
   const formattedDate = booking.date
     ? new Date(booking.date).toLocaleDateString("en-NG", {
@@ -271,11 +245,7 @@ export default function BookingDetailsModal({
       <div
         className="fixed inset-0 z-[300] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md sm:p-6"
         onMouseDown={(event) => {
-          if (
-            event.target === event.currentTarget &&
-            !updatingStatus &&
-            !confirmationAction
-          ) {
+          if (event.target === event.currentTarget && !updatingStatus && !confirmationAction) {
             onClose();
           }
         }}
@@ -308,16 +278,14 @@ export default function BookingDetailsModal({
 
                     <span
                       className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-medium ${getStatusStyles(
-                        booking.status,
+                        booking.status
                       )}`}
                     >
                       {getBookingStatusLabel(booking.status)}
                     </span>
                   </div>
 
-                  <h2 className="mt-2 truncate text-xl font-semibold sm:text-2xl">
-                    {clientName}
-                  </h2>
+                  <h2 className="mt-2 truncate text-xl font-semibold sm:text-2xl">{clientName}</h2>
 
                   <p className="mt-1 truncate text-sm text-white/40">
                     {booking.service || "Service request"}
@@ -328,9 +296,7 @@ export default function BookingDetailsModal({
               <button
                 type="button"
                 onClick={onClose}
-                disabled={
-                  Boolean(updatingStatus) || Boolean(confirmationAction)
-                }
+                disabled={Boolean(updatingStatus) || Boolean(confirmationAction)}
                 className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-white/40 transition hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 aria-label="Close booking details"
               >
@@ -353,9 +319,7 @@ export default function BookingDetailsModal({
                     icon={CalendarDays}
                     label="Date and time"
                     value={`${formattedDate}${
-                      booking.time
-                        ? ` • ${formatBookingTime(booking.time)}`
-                        : ""
+                      booking.time ? ` • ${formatBookingTime(booking.time)}` : ""
                     }`}
                   />
 
@@ -383,10 +347,7 @@ export default function BookingDetailsModal({
                 {normalizedStatus === "awaiting_confirmation" && (
                   <div className="mt-5 rounded-2xl border border-violet-500/20 bg-violet-500/[0.07] p-4">
                     <div className="flex items-start gap-3">
-                      <ShieldCheck
-                        size={19}
-                        className="mt-0.5 shrink-0 text-violet-300"
-                      />
+                      <ShieldCheck size={19} className="mt-0.5 shrink-0 text-violet-300" />
 
                       <div>
                         <p className="text-sm font-medium text-violet-300">
@@ -394,8 +355,8 @@ export default function BookingDetailsModal({
                         </p>
 
                         <p className="mt-1 text-sm leading-6 text-white/45">
-                          You've marked the work as finished. {clientName} must
-                          now confirm completion before the booking is closed.
+                          You've marked the work as finished. {clientName} must now confirm
+                          completion before the booking is closed.
                         </p>
                       </div>
                     </div>
@@ -405,15 +366,10 @@ export default function BookingDetailsModal({
                 {normalizedStatus === "completed" && (
                   <div className="mt-5 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.07] p-4">
                     <div className="flex items-start gap-3">
-                      <CheckCircle2
-                        size={19}
-                        className="mt-0.5 shrink-0 text-emerald-300"
-                      />
+                      <CheckCircle2 size={19} className="mt-0.5 shrink-0 text-emerald-300" />
 
                       <div>
-                        <p className="text-sm font-medium text-emerald-300">
-                          Booking completed
-                        </p>
+                        <p className="text-sm font-medium text-emerald-300">Booking completed</p>
 
                         <p className="mt-1 text-sm leading-6 text-white/45">
                           {clientName} has confirmed completion of this job.
@@ -426,15 +382,10 @@ export default function BookingDetailsModal({
                 {normalizedStatus === "declined" && (
                   <div className="mt-5 rounded-2xl border border-red-500/20 bg-red-500/[0.07] p-4">
                     <div className="flex items-start gap-3">
-                      <XCircle
-                        size={19}
-                        className="mt-0.5 shrink-0 text-red-300"
-                      />
+                      <XCircle size={19} className="mt-0.5 shrink-0 text-red-300" />
 
                       <div>
-                        <p className="text-sm font-medium text-red-300">
-                          Booking declined
-                        </p>
+                        <p className="text-sm font-medium text-red-300">Booking declined</p>
 
                         <p className="mt-1 text-sm leading-6 text-white/45">
                           You declined this service request.
@@ -447,15 +398,10 @@ export default function BookingDetailsModal({
                 {normalizedStatus === "cancelled" && (
                   <div className="mt-5 rounded-2xl border border-red-500/20 bg-red-500/[0.07] p-4">
                     <div className="flex items-start gap-3">
-                      <XCircle
-                        size={19}
-                        className="mt-0.5 shrink-0 text-red-300"
-                      />
+                      <XCircle size={19} className="mt-0.5 shrink-0 text-red-300" />
 
                       <div>
-                        <p className="text-sm font-medium text-red-300">
-                          Booking cancelled
-                        </p>
+                        <p className="text-sm font-medium text-red-300">Booking cancelled</p>
 
                         <p className="mt-1 text-sm leading-6 text-white/45">
                           {clientName} cancelled this booking.
@@ -520,9 +466,7 @@ export default function BookingDetailsModal({
                     })}
                   </div>
                 ) : (
-                  <p className="mt-5 text-sm text-white/30">
-                    No booking activity yet.
-                  </p>
+                  <p className="mt-5 text-sm text-white/30">No booking activity yet.</p>
                 )}
               </aside>
             </div>
@@ -542,9 +486,7 @@ export default function BookingDetailsModal({
                       key={action.status}
                       type="button"
                       onClick={() => handleStatusChange(action.status)}
-                      disabled={
-                        Boolean(updatingStatus) || Boolean(confirmationAction)
-                      }
+                      disabled={Boolean(updatingStatus) || Boolean(confirmationAction)}
                       className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${action.className}`}
                     >
                       {busy ? (
@@ -561,9 +503,7 @@ export default function BookingDetailsModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  disabled={
-                    Boolean(updatingStatus) || Boolean(confirmationAction)
-                  }
+                  disabled={Boolean(updatingStatus) || Boolean(confirmationAction)}
                   className="h-11 cursor-pointer rounded-xl px-5 text-sm font-medium text-white/40 transition hover:bg-white/[0.05] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 sm:ml-auto"
                 >
                   Close
@@ -593,9 +533,7 @@ export default function BookingDetailsModal({
       <ConfirmationModal
         open={Boolean(confirmationAction)}
         title={
-          confirmationAction === "declined"
-            ? "Decline this booking?"
-            : "Mark work as finished?"
+          confirmationAction === "declined" ? "Decline this booking?" : "Mark work as finished?"
         }
         description={
           confirmationAction === "declined"
@@ -603,10 +541,9 @@ export default function BookingDetailsModal({
             : `This will let ${clientName} know that you've finished the agreed work. They'll be asked to review the job and confirm completion.`
         }
         confirmLabel={
-          confirmationAction === "declined"
-            ? "Yes, decline booking"
-            : "Yes, work is finished"
+          confirmationAction === "declined" ? "Yes, decline booking" : "Yes, work is finished"
         }
+        loadingLabel={confirmationAction === "declined" ? "Declining..." : "Updating..."}
         cancelLabel="Go back"
         variant={confirmationAction === "declined" ? "danger" : "primary"}
         loading={Boolean(updatingStatus)}
