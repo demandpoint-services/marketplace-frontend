@@ -1319,8 +1319,26 @@ export async function getMySpaceBookings({ status = "", upcoming = false } = {})
   const query = params.toString();
 
   const response = await fetch(`${API_URL}/space-bookings/me${query ? `?${query}` : ""}`, {
-    headers: { Authorization: `Bearer ${token}` }, cache: "no-store"
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
   });
+  return parseApiResponse(response);
+}
+
+export async function getSpaceBooking(bookingId) {
+  const token = getStoredToken();
+
+  if (!token) {
+    throw new Error("Please log in to view this booking.");
+  }
+
+  const response = await fetch(`${API_URL}/space-bookings/${encodeURIComponent(bookingId)}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
+  });
+
   return parseApiResponse(response);
 }
 
@@ -1328,10 +1346,13 @@ export async function cancelMySpaceBooking(bookingId, reason = "") {
   const token = getStoredToken();
   if (!token) throw new Error("Please log in to manage this booking.");
 
-  const response = await fetch(`${API_URL}/space-bookings/${encodeURIComponent(bookingId)}/cancel`, {
-    method: "PATCH",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ reason }),
-  });
+  const response = await fetch(
+    `${API_URL}/space-bookings/${encodeURIComponent(bookingId)}/cancel`,
+    {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ reason }),
+    }
+  );
   return parseApiResponse(response);
 }
