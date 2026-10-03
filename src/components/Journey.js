@@ -1,136 +1,296 @@
-import { ArrowRight, Sparkles } from "lucide-react";
-import Link from "next/link";
+"use client";
+
+import { useEffect, useState } from "react";
+import { CheckCircle2 } from "lucide-react";
+import { getPlatformStats } from "@/lib/api";
 
 export default function Journey() {
+  const [stats, setStats] = useState({
+    professionals: null,
+    verifiedProfessionals: null,
+    products: null,
+    completedBookings: null,
+  });
+
+  const [statsLoading, setStatsLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadStats = async () => {
+      try {
+        const data = await getPlatformStats();
+
+        if (!cancelled) {
+          setStats({
+            professionals: data?.stats?.professionals ?? 0,
+            verifiedProfessionals: data?.stats?.verifiedProfessionals ?? 0,
+            products: data?.stats?.products ?? 0,
+            completedBookings: data?.stats?.completedBookings ?? 0,
+          });
+        }
+      } catch (error) {
+        console.error("Platform stats loading error:", error);
+      } finally {
+        if (!cancelled) {
+          setStatsLoading(false);
+        }
+      }
+    };
+
+    loadStats();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const displayStat = (value) => {
+    if (statsLoading) return "—";
+    if (typeof value !== "number") return "—";
+
+    // Show small numbers exactly
+    if (value < 10) {
+      return value.toLocaleString();
+    }
+
+    const milestones = [
+      { value: 10_000_000, label: "10M+" },
+      { value: 5_000_000, label: "5M+" },
+      { value: 2_000_000, label: "2M+" },
+      { value: 1_000_000, label: "1M+" },
+
+      { value: 500_000, label: "500K+" },
+      { value: 200_000, label: "200K+" },
+      { value: 100_000, label: "100K+" },
+      { value: 50_000, label: "50K+" },
+      { value: 20_000, label: "20K+" },
+      { value: 10_000, label: "10K+" },
+
+      { value: 5_000, label: "5K+" },
+      { value: 2_000, label: "2K+" },
+      { value: 1_000, label: "1K+" },
+
+      { value: 500, label: "500+" },
+      { value: 200, label: "200+" },
+      { value: 100, label: "100+" },
+
+      { value: 50, label: "50+" },
+      { value: 20, label: "20+" },
+      { value: 10, label: "10+" },
+    ];
+
+    const milestone = milestones.find((milestone) => value >= milestone.value);
+
+    return milestone?.label ?? value.toLocaleString();
+  };
+
   return (
-    <section className="relative bg-black py-24 md:py-32 overflow-hidden">
-      {/* Background Glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(124,58,237,0.12),transparent_40%)]" />
+    <section className="relative overflow-hidden bg-black py-20 sm:py-24 md:py-32">
+      {/* Ambient glow */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute left-1/2 top-0 h-[420px] w-[600px] -translate-x-1/2 rounded-full bg-[#6100FF]/10 blur-[140px]" />
+      </div>
 
-      <div className="relative max-w-5xl mx-auto px-6">
-        {/* Top Intro */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-start mb-20">
-          {/* Left */}
-          <div>
-            <p className="text-sm uppercase tracking-[0.25em] text-[#7C3BFF] mb-5">
-              DEMAND POINT ECOSYSTEM
-            </p>
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
+        {/* ===================================================== */}
+        {/* HEADING */}
+        {/* ===================================================== */}
+        <div className="mx-auto mb-12 max-w-3xl text-center sm:mb-16">
+          <div className="mb-4 inline-flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#7C3BFF]" />
 
-            <h2 className="text-4xl sm:text-5xl font-semibold tracking-tight text-white leading-[1.05] mb-6">
-              Explore services, products & premium spaces in one platform
-            </h2>
-
-            <p className="text-lg text-white/60 leading-relaxed max-w-2xl">
-              Demand Point connects trusted professionals, verified vendors, and
-              venue owners into one intelligent marketplace designed for
-              seamless bookings, secure transactions, and real-time discovery.
+            <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-white/45 sm:text-xs">
+              Demand Point Today
             </p>
           </div>
 
-          {/* Right CTA Card */}
-          <div className="relative rounded-[32px] border border-white/10 bg-white/[0.03] backdrop-blur-xl p-8 overflow-hidden">
-            {/* Grid Background */}
-            <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:36px_36px]" />
+          <h2
+            className="
+              text-3xl
+              font-semibold
+              leading-[1.08]
+              tracking-[-0.04em]
+              text-white
+              sm:text-4xl
+              md:text-5xl
+            "
+          >
+            A marketplace growing
+            <span className="block text-white/45">one connection at a time.</span>
+          </h2>
 
-            <div className="relative">
-              <div className="w-14 h-14 rounded-2xl bg-[#7C3BFF]/15 border border-[#7C3BFF]/20 flex items-center justify-center mb-8">
-                <Sparkles className="w-7 h-7 text-[#A855F7]" />
-              </div>
+          <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-white/50 sm:text-base">
+            Real activity across Demand Point, updated directly from the marketplace.
+          </p>
+        </div>
 
-              <h3 className="text-2xl md:text-3xl font-semibold text-white leading-tight mb-5">
-                Discover trusted professionals instantly
-              </h3>
+        {/* ===================================================== */}
+        {/* LIVE STATS */}
+        {/* ===================================================== */}
+        <div
+          className="
+            relative
+            overflow-hidden
+            rounded-[26px]
+            border
+            border-white/[0.09]
+            bg-white/[0.025]
+            sm:rounded-[32px]
+          "
+        >
+          {/* Grid background */}
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.018)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.018)_1px,transparent_1px)] bg-[size:40px_40px]" />
 
-              <p className="text-white/60 leading-relaxed mb-10 text-lg">
-                Hire artisans, shop handmade products, and book premium venues
-                with one seamless digital experience built for trust and
-                convenience.
+          {/* Center glow */}
+          <div className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#6100FF]/10 blur-[100px]" />
+
+          <div className="relative grid grid-cols-1 sm:grid-cols-3">
+            {/* ================================================= */}
+            {/* PROFESSIONALS */}
+            {/* ================================================= */}
+            <div
+              className="
+                relative
+                px-6
+                py-9
+                text-center
+                sm:px-8
+                sm:py-12
+                md:py-14
+              "
+            >
+              <p
+                className="
+                  text-5xl
+                  font-semibold
+                  tracking-[-0.055em]
+                  text-white
+                  sm:text-5xl
+                  md:text-6xl
+                "
+              >
+                {displayStat(stats.professionals)}
               </p>
 
-              <Link href="/services">
-                <button className="cursor-pointer group inline-flex items-center gap-3 rounded-full bg-white text-black px-7 py-4 font-medium transition-all duration-300 hover:scale-[1.02]">
-                  Explore services
-                  <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
-                </button>
-              </Link>
+              <p className="mt-3 text-sm font-medium text-white/60">Professionals listed</p>
+
+              {stats.verifiedProfessionals > 0 && (
+                <div className="mt-3 flex items-center justify-center gap-1.5 text-xs text-white/35">
+                  <CheckCircle2 size={13} className="text-[#8B63FF]" />
+
+                  <span>{stats.verifiedProfessionals.toLocaleString()} verified</span>
+                </div>
+              )}
+
+              {/* Mobile divider */}
+              <div className="absolute bottom-0 left-6 right-6 h-px bg-white/[0.08] sm:hidden" />
             </div>
 
-            {/* Glow */}
-            <div className="absolute -bottom-20 -right-10 w-56 h-56 bg-[#7C3BFF]/20 blur-3xl rounded-full" />
+            {/* ================================================= */}
+            {/* PRODUCTS */}
+            {/* ================================================= */}
+            <div
+              className="
+                relative
+                px-6
+                py-9
+                text-center
+                sm:border-l
+                sm:border-white/[0.08]
+                sm:px-8
+                sm:py-12
+                md:py-14
+              "
+            >
+              <p
+                className="
+                  text-5xl
+                  font-semibold
+                  tracking-[-0.055em]
+                  text-white
+                  sm:text-5xl
+                  md:text-6xl
+                "
+              >
+                {displayStat(stats.products)}
+              </p>
+
+              <p className="mt-3 text-sm font-medium text-white/60">Products available</p>
+
+              <p className="mt-3 text-xs text-white/30">Across the marketplace</p>
+
+              {/* Mobile divider */}
+              <div className="absolute bottom-0 left-6 right-6 h-px bg-white/[0.08] sm:hidden" />
+            </div>
+
+            {/* ================================================= */}
+            {/* COMPLETED BOOKINGS */}
+            {/* ================================================= */}
+            <div
+              className="
+                relative
+                px-6
+                py-9
+                text-center
+                sm:border-l
+                sm:border-white/[0.08]
+                sm:px-8
+                sm:py-12
+                md:py-14
+              "
+            >
+              <p
+                className="
+                  text-5xl
+                  font-semibold
+                  tracking-[-0.055em]
+                  text-white
+                  sm:text-5xl
+                  md:text-6xl
+                "
+              >
+                {displayStat(stats.completedBookings)}
+              </p>
+
+              <p className="mt-3 text-sm font-medium text-white/60">Completed bookings</p>
+
+              <p className="mt-3 text-xs text-white/30">Through Demand Point</p>
+            </div>
+          </div>
+
+          {/* ===================================================== */}
+          {/* FOOTER */}
+          {/* ===================================================== */}
+          <div className="relative border-t border-white/[0.08] px-5 py-5 sm:px-8">
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-xs text-white/35 sm:text-sm">
+              <span>Services</span>
+
+              <span className="h-1 w-1 rounded-full bg-white/20" />
+
+              <span>Products</span>
+
+              <span className="h-1 w-1 rounded-full bg-white/20" />
+
+              <span>Spaces</span>
+
+              <span className="hidden text-white/20 sm:inline">—</span>
+
+              <span className="w-full text-white/45 sm:w-auto">one connected marketplace</span>
+            </div>
           </div>
         </div>
 
-        {/* Customer Story Card */}
-        <div className="relative overflow-hidden rounded-[40px] border border-white/10 bg-[#0A0A0A]">
-          {/* Background Image */}
-          <div className="absolute inset-0">
-            <img
-              src="/customer2.jpg"
-              alt="Demand Point Customer Story"
-              className="w-full h-full object-cover opacity-70"
-            />
+        {/* Live indicator */}
+        <div className="mt-5 flex items-center justify-center gap-2">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-30" />
 
-            {/* Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/100 md:via-black/20 to-black/100 md:to-black/20" />
-          </div>
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+          </span>
 
-          <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-10 items-end min-h-[620px] p-8 md:p-14">
-            {/* Left Content */}
-            <div className="max-w-xl">
-              <p className="text-sm uppercase tracking-[0.2em] text-white/70 mb-6">
-                CUSTOMER STORY
-              </p>
-
-              <h3 className="text-4xl md:text-5xl font-semibold text-white leading-[1.1] mb-6">
-                See how Demand Point powers modern bookings & commerce
-              </h3>
-
-              <p className="text-white/70 text-lg leading-relaxed mb-10">
-                From artisan services to venue reservations and product sales,
-                Demand Point helps users discover opportunities faster while
-                enabling vendors and professionals to grow their businesses in
-                one connected ecosystem.
-              </p>
-
-              <button className="group inline-flex items-center gap-3 text-white text-lg font-medium cursor-pointer">
-                Read story
-                <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
-              </button>
-            </div>
-
-            {/* Stats */}
-            <div className="flex flex-col sm:flex-row gap-10 lg:justify-end">
-              <div>
-                <h4 className="text-5xl font-semibold text-white mb-2">10K+</h4>
-
-                <p className="text-white text-sm">
-                  Active users across services & bookings
-                </p>
-              </div>
-
-              <div>
-                <h4 className="text-5xl font-semibold text-white mb-2">3+</h4>
-
-                <p className="text-white text-sm">
-                  Integrated marketplaces in one platform
-                </p>
-              </div>
-            </div>
-          </div>
+          <span className="text-[11px] text-white/30 sm:text-xs">Live platform activity</span>
         </div>
-
-        {/* Brand Logos */}
-        {/* <div className="mt-14 flex flex-wrap items-center justify-center gap-10 opacity-40">
-          <span className="text-2xl font-semibold text-white">ARTISANS</span>
-
-          <span className="text-2xl font-semibold text-white">VENDORS</span>
-
-          <span className="text-2xl font-semibold text-white">VENUES</span>
-
-          <span className="text-2xl font-semibold text-white">BOOKINGS</span>
-
-          <span className="text-2xl font-semibold text-white">MARKETPLACE</span>
-        </div> */}
       </div>
     </section>
   );

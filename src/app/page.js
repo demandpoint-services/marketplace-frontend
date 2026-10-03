@@ -3,6 +3,8 @@ import TrustedCompanies from "@/components/TrustedCompanies";
 import Features from "@/components/Features";
 import Journey from "@/components/Journey";
 import Testimonials from "@/components/Testimonials";
+import HowItWorks from "@/components/HowItWorks";
+import MarketplacePreview from "@/components/MarketplacePreview";
 import Footer from "@/components/Footer";
 
 export default function Home() {
@@ -11,8 +13,10 @@ export default function Home() {
       <Hero />
       <TrustedCompanies />
       <Features />
+      <HowItWorks />
+      <MarketplacePreview />
       <Journey />
-      <Testimonials />
+      {/* <Testimonials /> */}
     </main>
   );
 }

@@ -1,9 +1,16 @@
 import "./globals.css";
 
 import LayoutClient from "@/components/LayoutClient";
-import { Inter, Geist_Mono } from "next/font/google";
+import { Inter, Geist_Mono, Montserrat } from "next/font/google";
 import { CartProvider } from "@/context/CartContext";
 import { GoogleOAuthProvider } from "@react-oauth/google";
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-montserrat",
+  display: "swap",
+});
 
 const inter = Inter({
   subsets: ["latin"],
@@ -112,7 +119,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${inter.variable} ${geistMono.variable} ${montserrat.variable}`}>
       <body className="min-h-screen bg-black font-sans text-white antialiased md:pb-0">
         <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}>
           {/* 

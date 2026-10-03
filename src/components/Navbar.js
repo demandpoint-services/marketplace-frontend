@@ -355,15 +355,15 @@ export default function Navbar() {
 
                       <ul className="space-y-2 text-sm">
                         <li>
-                          <Link href="/comingsoon">Event Centers</Link>
+                          <Link href="/marketplace/spaces?category=event_center">Event Centers</Link>
                         </li>
 
                         <li>
-                          <Link href="/comingsoon">Studios</Link>
+                          <Link href="/marketplace/spaces?category=studio">Studios</Link>
                         </li>
 
                         <li>
-                          <Link href="/comingsoon">Co-working</Link>
+                          <Link href="/marketplace/spaces?category=workspace">Co-working</Link>
                         </li>
                       </ul>
                     </div>
@@ -372,8 +372,8 @@ export default function Navbar() {
                       <p className="mb-3 text-xs text-gray-400">Popular</p>
 
                       <ul className="space-y-2 text-sm">
-                        <li>Grand Hall Abuja</li>
-                        <li>Tech Hub Lagos</li>
+                        <li><Link href="/marketplace/spaces">Explore all spaces</Link></li>
+                        <li><Link href="/space-bookings">My space bookings</Link></li>
                       </ul>
                     </div>
                   </div>

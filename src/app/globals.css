@@ -14,18 +14,9 @@ body {
 
 .hero-bg {
   background:
-    radial-gradient(
-      circle at 20% 30%,
-      rgba(0, 255, 200, 0.15),
-      transparent 40%
-    ),
-    radial-gradient(
-      circle at 80% 20%,
-      rgba(0, 200, 255, 0.15),
-      transparent 40%
-    ),
-    radial-gradient(circle at 50% 80%, rgba(0, 255, 150, 0.1), transparent 40%),
-    #000;
+    radial-gradient(circle at 20% 30%, rgba(0, 255, 200, 0.15), transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(0, 200, 255, 0.15), transparent 40%),
+    radial-gradient(circle at 50% 80%, rgba(0, 255, 150, 0.1), transparent 40%), #000;
 }
 
 @keyframes float {
@@ -36,5 +27,32 @@ body {
 
   50% {
     transform: translateY(-12px);
+  }
+}
+
+@keyframes trusted-marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.trusted-marquee {
+  animation: trusted-marquee 30s linear infinite;
+  will-change: transform;
+}
+
+@media (max-width: 640px) {
+  .trusted-marquee {
+    animation-duration: 22s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trusted-marquee {
+    animation-play-state: paused;
   }
 }

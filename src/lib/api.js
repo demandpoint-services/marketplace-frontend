@@ -1076,3 +1076,262 @@ export async function verifyOrderPayment(reference) {
 
   return parseApiResponse(response);
 }
+
+// ============================================================
+// SPACES
+// ============================================================
+
+export async function getMarketplaceSpaces({
+  category = "",
+  search = "",
+  city = "",
+  state = "",
+  minCapacity = "",
+  minPrice = "",
+  maxPrice = "",
+  verified = false,
+  sort = "newest",
+} = {}) {
+  const params = new URLSearchParams();
+
+  if (category && category !== "all") {
+    params.set("category", category);
+  }
+
+  if (search) {
+    params.set("search", search);
+  }
+
+  if (city) {
+    params.set("city", city);
+  }
+
+  if (state) {
+    params.set("state", state);
+  }
+
+  if (minCapacity) {
+    params.set("minCapacity", String(minCapacity));
+  }
+
+  if (minPrice) {
+    params.set("minPrice", String(minPrice));
+  }
+
+  if (maxPrice) {
+    params.set("maxPrice", String(maxPrice));
+  }
+
+  if (verified) {
+    params.set("verified", "true");
+  }
+
+  if (sort) {
+    params.set("sort", sort);
+  }
+
+  const query = params.toString();
+
+  const response = await fetch(`${API_URL}/spaces${query ? `?${query}` : ""}`, {
+    cache: "no-store",
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function getMarketplaceSpace(spaceId) {
+  const response = await fetch(`${API_URL}/spaces/${encodeURIComponent(spaceId)}`, {
+    cache: "no-store",
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function getMySpaces() {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/spaces/owner/me`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+
+    cache: "no-store",
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function getMySpace(spaceId) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/spaces/owner/me/${encodeURIComponent(spaceId)}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+
+    cache: "no-store",
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function createSpace(payload) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/spaces`, {
+    method: "POST",
+
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+
+    body: JSON.stringify(payload),
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function updateSpace(spaceId, payload) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/spaces/${encodeURIComponent(spaceId)}`, {
+    method: "PATCH",
+
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+
+    body: JSON.stringify(payload),
+  });
+
+  return parseApiResponse(response);
+}
+
+export async function archiveSpace(spaceId) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/spaces/${encodeURIComponent(spaceId)}`, {
+    method: "DELETE",
+
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return parseApiResponse(response);
+}
+
+// Statistics
+export async function getPlatformStats() {
+  const response = await fetch(`${API_URL}/platform/stats`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    cache: "no-store",
+  });
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(data?.message || "Unable to load platform statistics.");
+  }
+
+  return data;
+}
+
+// ============================================================
+// SPACE AVAILABILITY + BOOKINGS
+// ============================================================
+
+export async function checkMarketplaceSpaceAvailability(spaceId, { date, startTime, endTime }) {
+  const params = new URLSearchParams({ date, startTime, endTime });
+  const response = await fetch(
+    `${API_URL}/spaces/${encodeURIComponent(spaceId)}/availability?${params.toString()}`,
+    { cache: "no-store" }
+  );
+  return parseApiResponse(response);
+}
+
+export async function createSpaceBooking(payload) {
+  const token = getStoredToken();
+  if (!token) throw new Error("Please log in to reserve this space.");
+
+  const response = await fetch(`${API_URL}/space-bookings`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return parseApiResponse(response);
+}
+
+export async function initializeSpaceBookingPayment(bookingId) {
+  const token = getStoredToken();
+  if (!token) throw new Error("Please log in to continue to payment.");
+
+  const response = await fetch(
+    `${API_URL}/space-bookings/${encodeURIComponent(bookingId)}/payment/initialize`,
+    { method: "POST", headers: { Authorization: `Bearer ${token}` } }
+  );
+  return parseApiResponse(response);
+}
+
+export async function verifySpaceBookingPayment(reference) {
+  const token = getStoredToken();
+  if (!token) throw new Error("Please log in to verify this payment.");
+
+  const response = await fetch(
+    `${API_URL}/space-bookings/payment/verify/${encodeURIComponent(reference)}`,
+    { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }
+  );
+  return parseApiResponse(response);
+}
+
+export async function getMySpaceBookings({ status = "", upcoming = false } = {}) {
+  const token = getStoredToken();
+  if (!token) throw new Error("Please log in to view your space bookings.");
+
+  const params = new URLSearchParams();
+  if (status) params.set("status", status);
+  if (upcoming) params.set("upcoming", "true");
+  const query = params.toString();
+
+  const response = await fetch(`${API_URL}/space-bookings/me${query ? `?${query}` : ""}`, {
+    headers: { Authorization: `Bearer ${token}` }, cache: "no-store"
+  });
+  return parseApiResponse(response);
+}
+
+export async function cancelMySpaceBooking(bookingId, reason = "") {
+  const token = getStoredToken();
+  if (!token) throw new Error("Please log in to manage this booking.");
+
+  const response = await fetch(`${API_URL}/space-bookings/${encodeURIComponent(bookingId)}/cancel`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ reason }),
+  });
+  return parseApiResponse(response);
+}

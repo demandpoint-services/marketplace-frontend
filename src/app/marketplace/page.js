@@ -120,7 +120,7 @@ export default function MarketplacePage() {
       () => {
         loadProducts();
       },
-      search ? 350 : 0,
+      search ? 350 : 0
     );
 
     return () => clearTimeout(timer);
@@ -157,7 +157,7 @@ export default function MarketplacePage() {
         beauty: 0,
         home: 0,
         other: 0,
-      },
+      }
     );
   }, [products]);
 
@@ -167,8 +167,7 @@ export default function MarketplacePage() {
     setSort("newest");
   };
 
-  const hasFilters =
-    Boolean(search.trim()) || activeCategory !== "all" || sort !== "newest";
+  const hasFilters = Boolean(search.trim()) || activeCategory !== "all" || sort !== "newest";
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-black text-white">
@@ -181,17 +180,15 @@ export default function MarketplacePage() {
         {/* Header */}
         <header className="mb-9 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="mb-3 text-sm font-medium text-[#A98CFF]">
-              DemandPoint Marketplace
-            </p>
+            <p className="mb-3 text-sm font-medium text-[#A98CFF]">DemandPoint Marketplace</p>
 
             <h1 className="max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
               Find products from trusted sellers
             </h1>
 
             <p className="mt-4 max-w-2xl text-sm leading-7 text-white/45 sm:text-base">
-              Shop products from artisans, creators and verified vendors across
-              the DemandPoint ecosystem.
+              Shop products from artisans, creators and verified vendors across the DemandPoint
+              ecosystem.
             </p>
           </div>
 
@@ -246,11 +243,7 @@ export default function MarketplacePage() {
                 className="h-14 w-full cursor-pointer appearance-none rounded-2xl border border-white/10 bg-black/40 pl-11 pr-10 text-sm text-white outline-none transition focus:border-[#7C3BFF] focus:ring-4 focus:ring-[#7C3BFF]/10"
               >
                 {SORT_OPTIONS.map((option) => (
-                  <option
-                    key={option.value}
-                    value={option.value}
-                    className="bg-[#111111]"
-                  >
+                  <option key={option.value} value={option.value} className="bg-[#111111]">
                     {option.label}
                   </option>
                 ))}
@@ -336,9 +329,7 @@ export default function MarketplacePage() {
                     ? `Results for "${search.trim()}"`
                     : "Explore products"
                   : `${
-                      CATEGORIES.find(
-                        (category) => category.id === activeCategory,
-                      )?.label
+                      CATEGORIES.find((category) => category.id === activeCategory)?.label
                     } products`}
               </h2>
 
@@ -373,8 +364,7 @@ export default function MarketplacePage() {
             <h2 className="mt-6 text-xl font-semibold">No products found</h2>
 
             <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-white/40">
-              We couldn't find any available products matching your current
-              search or category.
+              We couldn't find any available products matching your current search or category.
             </p>
 
             {hasFilters && (
@@ -396,9 +386,7 @@ export default function MarketplacePage() {
               <MarketplaceProductCard
                 key={product._id}
                 product={product}
-                onOpen={() =>
-                  router.push(`/marketplace/products/${product._id}`)
-                }
+                onOpen={() => router.push(`/marketplace/products/${product._id}`)}
               />
             ))}
           </section>
@@ -410,10 +398,6 @@ export default function MarketplacePage() {
 
           <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_330px] lg:items-center lg:p-10">
             <div>
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#7C3BFF]/20 bg-[#7C3BFF]/10 text-[#B59AFF]">
-                <Building2 size={22} />
-              </div>
-
               <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#A98CFF]">
                 Rent a Space
               </p>
@@ -423,8 +407,8 @@ export default function MarketplacePage() {
               </h2>
 
               <p className="mt-4 max-w-xl text-sm leading-7 text-white/45">
-                Discover workspaces, studios, venues, event centres and other
-                rentable spaces across DemandPoint.
+                Discover workspaces, studios, venues, event centres and other rentable spaces across
+                DemandPoint.
               </p>
 
               <button
@@ -472,9 +456,7 @@ function MarketplaceProductCard({ product, onOpen }) {
 
   const vendorName = product?.vendor?.storeName || "DemandPoint vendor";
 
-  const vendorLocation = [product?.vendor?.city, product?.vendor?.state]
-    .filter(Boolean)
-    .join(", ");
+  const vendorLocation = [product?.vendor?.city, product?.vendor?.state].filter(Boolean).join(", ");
 
   const stock = Number(product?.stock || 0);
 
@@ -542,9 +524,7 @@ function MarketplaceProductCard({ product, onOpen }) {
 
               <span>{rating.toFixed(1)}</span>
 
-              {reviewCount > 0 && (
-                <span className="text-white/25">({reviewCount})</span>
-              )}
+              {reviewCount > 0 && <span className="text-white/25">({reviewCount})</span>}
             </div>
           )}
         </div>
@@ -562,13 +542,9 @@ function MarketplaceProductCard({ product, onOpen }) {
 
         <div className="mt-5 flex items-end justify-between gap-3 border-t border-white/[0.07] pt-4">
           <div>
-            <p className="text-lg font-semibold">
-              {formatProductPrice(product)}
-            </p>
+            <p className="text-lg font-semibold">{formatProductPrice(product)}</p>
 
-            <p className={`mt-1 text-[11px] ${stockState.className}`}>
-              {stockState.label}
-            </p>
+            <p className={`mt-1 text-[11px] ${stockState.className}`}>{stockState.label}</p>
           </div>
 
           <span className="inline-flex h-9 items-center justify-center rounded-xl bg-white px-3.5 text-xs font-semibold text-black transition group-hover:bg-[#7C3BFF] group-hover:text-white">
@@ -689,8 +665,5 @@ function formatProductPrice(product) {
 function formatCategory(value) {
   if (!value) return "Other";
 
-  return (
-    CATEGORIES.find((category) => category.id === value)?.label ||
-    value.replaceAll("_", " ")
-  );
+  return CATEGORIES.find((category) => category.id === value)?.label || value.replaceAll("_", " ");
 }
