@@ -171,9 +171,15 @@ export default function SpaceOwnerBookingsPage() {
   }, [bookings]);
 
   const filteredBookings = useMemo(() => {
-    if (filter === "all") return bookings;
+    const filtered =
+      filter === "all" ? bookings : bookings.filter((booking) => booking.status === filter);
 
-    return bookings.filter((booking) => booking.status === filter);
+    return [...filtered].sort((a, b) => {
+      const dateA = new Date(a.createdAt || 0).getTime();
+      const dateB = new Date(b.createdAt || 0).getTime();
+
+      return dateB - dateA;
+    });
   }, [bookings, filter]);
 
   const canComplete = (booking) =>
