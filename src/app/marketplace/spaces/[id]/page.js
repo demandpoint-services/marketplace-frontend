@@ -15,6 +15,9 @@ import {
   ShieldCheck,
   Users,
   X,
+  ChevronLeft,
+  ChevronRight,
+  Expand,
 } from "lucide-react";
 import {
   checkMarketplaceSpaceAvailability,
@@ -101,6 +104,8 @@ export default function SpaceDetailsPage() {
   const router = useRouter();
 
   const [space, setSpace] = useState(null);
+  const [activeImage, setActiveImage] = useState(0);
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -285,6 +290,44 @@ export default function SpaceDetailsPage() {
     [space]
   );
 
+  const galleryImages = useMemo(() => {
+    const photos = images.filter((item) => item.type !== "video");
+
+    if (photos.length) return photos;
+
+    return space?.coverImage ? [{ url: space.coverImage, alt: space.name }] : [];
+  }, [images, space]);
+
+  const selectedImage = galleryImages[activeImage] || galleryImages[0];
+
+  const previousImage = useCallback(() => {
+    setActiveImage((current) => (current - 1 + galleryImages.length) % galleryImages.length);
+  }, [galleryImages.length]);
+
+  const nextImage = useCallback(() => {
+    setActiveImage((current) => (current + 1) % galleryImages.length);
+  }, [galleryImages.length]);
+
+  useEffect(() => {
+    if (!galleryOpen) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setGalleryOpen(false);
+
+      if (event.key === "ArrowLeft" && galleryImages.length > 1) {
+        previousImage();
+      }
+
+      if (event.key === "ArrowRight" && galleryImages.length > 1) {
+        nextImage();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [galleryOpen, galleryImages.length, previousImage, nextImage]);
+
   async function check() {
     if (!date || !startTime || !endTime) {
       setError("Choose a date, start time and end time first.");
@@ -411,10 +454,51 @@ export default function SpaceDetailsPage() {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_420px] xl:gap-12">
           {/* LEFT SIDE */}
           <div>
-            <div className="overflow-hidden rounded-[30px] border border-white/10 bg-white/[.035]">
-              <div className="aspect-[16/10] bg-white/[.03]">
-                {hero ? (
-                  <img src={hero} alt={space.name} className="h-full w-full object-cover" />
+            <div className="relative overflow-hidden rounded-[30px] border border-white/10 bg-white/[.035]">
+              <div className="relative aspect-[16/10] bg-white/[.03]">
+                {selectedImage?.url ? (
+                  <>
+                    <img
+                      src={selectedImage.url}
+                      alt={selectedImage.alt || space.name}
+                      className="h-full w-full object-cover"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setGalleryOpen(true)}
+                      aria-label="View photo fullscreen"
+                      className="absolute right-4 top-4 rounded-xl border border-white/20 bg-black/65 p-3 text-white backdrop-blur-md transition hover:bg-black/85"
+                    >
+                      <Expand size={19} />
+                    </button>
+
+                    {galleryImages.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={previousImage}
+                          aria-label="Previous photo"
+                          className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-black/65 p-3 text-white transition hover:bg-[#6100FF]"
+                        >
+                          <ChevronLeft size={23} />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={nextImage}
+                          aria-label="Next photo"
+                          className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-black/65 p-3 text-white transition hover:bg-[#6100FF]"
+                        >
+                          <ChevronRight size={23} />
+                        </button>
+
+                        <div className="absolute bottom-4 right-4 rounded-full bg-black/70 px-4 py-2 text-xs text-white backdrop-blur-md">
+                          {activeImage + 1} / {galleryImages.length}
+                        </div>
+                      </>
+                    )}
+                  </>
                 ) : (
                   <div className="flex h-full items-center justify-center">
                     <Building2 size={64} className="text-white/15" />
@@ -423,15 +507,27 @@ export default function SpaceDetailsPage() {
               </div>
             </div>
 
-            {images.length > 1 && (
-              <div className="mt-3 flex gap-3 overflow-x-auto">
-                {images.slice(1, 6).map((m, i) => (
-                  <img
-                    key={m.publicId || i}
-                    src={m.url}
-                    alt={m.alt || space.name}
-                    className="h-24 w-32 shrink-0 rounded-2xl border border-white/10 object-cover"
-                  />
+            {galleryImages.length > 1 && (
+              <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
+                {galleryImages.map((photo, index) => (
+                  <button
+                    key={photo.publicId || photo.url || index}
+                    type="button"
+                    onClick={() => setActiveImage(index)}
+                    aria-label={`View photo ${index + 1}`}
+                    aria-pressed={activeImage === index}
+                    className={`relative h-24 w-32 shrink-0 overflow-hidden rounded-2xl border-2 transition ${
+                      activeImage === index
+                        ? "border-[#8B5CF6]"
+                        : "border-white/10 hover:border-white/40"
+                    }`}
+                  >
+                    <img
+                      src={photo.url}
+                      alt={photo.alt || `${space.name} photo ${index + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
                 ))}
               </div>
             )}
@@ -783,6 +879,56 @@ export default function SpaceDetailsPage() {
           </aside>
         </div>
       </div>
+
+      {galleryOpen && selectedImage?.url && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Space photo gallery"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95 p-4"
+        >
+          <button
+            type="button"
+            onClick={() => setGalleryOpen(false)}
+            aria-label="Close gallery"
+            className="absolute right-5 top-5 z-20 rounded-full bg-white/10 p-3 text-white hover:bg-white/20"
+          >
+            <X size={23} />
+          </button>
+
+          <img
+            src={selectedImage.url}
+            alt={selectedImage.alt || space.name}
+            className="max-h-[85vh] max-w-full object-contain"
+          />
+
+          {galleryImages.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={previousImage}
+                aria-label="Previous photo"
+                className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white hover:bg-[#6100FF] sm:left-8"
+              >
+                <ChevronLeft size={26} />
+              </button>
+
+              <button
+                type="button"
+                onClick={nextImage}
+                aria-label="Next photo"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white hover:bg-[#6100FF] sm:right-8"
+              >
+                <ChevronRight size={26} />
+              </button>
+            </>
+          )}
+
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-5 py-2 text-sm text-white">
+            {activeImage + 1} of {galleryImages.length}
+          </div>
+        </div>
+      )}
 
       <style jsx>{`
         .input {

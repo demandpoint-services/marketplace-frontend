@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CircleAlert, X } from "lucide-react";
+import { ArrowRight, Building2, CircleAlert, X } from "lucide-react";
 import { API_URL, getCurrentUser } from "@/lib/api";
+import SpacesTab from "@/components/SpacesTab";
 
 import {
   acceptedFileTypes,
@@ -67,16 +68,15 @@ export default function ArtisanDashboard() {
 
   const pendingCount = useMemo(
     () => bookings.filter((booking) => booking.status === "pending").length,
-    [bookings],
+    [bookings]
   );
 
   const hasProfessionalAccess =
-    subscription?.access?.hasAccess ??
-    ["trialing", "active"].includes(subscription?.status);
+    subscription?.access?.hasAccess ?? ["trialing", "active"].includes(subscription?.status);
 
   const completedCount = useMemo(
     () => bookings.filter((booking) => booking.status === "completed").length,
-    [bookings],
+    [bookings]
   );
 
   const loadDashboard = useCallback(async () => {
@@ -90,55 +90,45 @@ export default function ArtisanDashboard() {
         throw new Error("You are not logged in.");
       }
 
-      const [
-        currentUser,
-        bookingsResponse,
-        portfolioResponse,
-        subscriptionResponse,
-      ] = await Promise.all([
-        getCurrentUser(),
+      const [currentUser, bookingsResponse, portfolioResponse, subscriptionResponse] =
+        await Promise.all([
+          getCurrentUser(),
 
-        fetch(`${API}/bookings/artisan`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }),
+          fetch(`${API}/bookings/artisan`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }),
 
-        fetch(`${API}/portfolio`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }),
+          fetch(`${API}/portfolio`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }),
 
-        fetch(`${API}/subscriptions/me`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }),
-      ]);
+          fetch(`${API}/subscriptions/me`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }),
+        ]);
 
       const bookingsData = await bookingsResponse.json();
       const portfolioData = await portfolioResponse.json();
       const subscriptionData = await subscriptionResponse.json();
 
       if (!bookingsResponse.ok) {
-        console.error(
-          "Bookings error:",
-          bookingsData.message || "Unable to load bookings.",
-        );
+        console.error("Bookings error:", bookingsData.message || "Unable to load bookings.");
       }
 
       if (!portfolioResponse.ok) {
-        console.error(
-          "Portfolio error:",
-          portfolioData.message || "Unable to load portfolio.",
-        );
+        console.error("Portfolio error:", portfolioData.message || "Unable to load portfolio.");
       }
 
       if (!subscriptionResponse.ok) {
         console.error(
           "Subscription error:",
-          subscriptionData.message || "Unable to load subscription.",
+          subscriptionData.message || "Unable to load subscription."
         );
 
         setSubscription(null);
@@ -148,15 +138,9 @@ export default function ArtisanDashboard() {
 
       setUser(currentUser);
 
-      setBookings(
-        bookingsResponse.ok && Array.isArray(bookingsData) ? bookingsData : [],
-      );
+      setBookings(bookingsResponse.ok && Array.isArray(bookingsData) ? bookingsData : []);
 
-      setPortfolio(
-        portfolioResponse.ok && Array.isArray(portfolioData)
-          ? portfolioData
-          : [],
-      );
+      setPortfolio(portfolioResponse.ok && Array.isArray(portfolioData) ? portfolioData : []);
 
       localStorage.setItem("user", JSON.stringify(currentUser));
     } catch (err) {
@@ -206,9 +190,7 @@ export default function ArtisanDashboard() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.message || "Unable to refresh subscription status.",
-        );
+        throw new Error(data.message || "Unable to refresh subscription status.");
       }
 
       setSubscription(data?.subscription || null);
@@ -244,7 +226,7 @@ export default function ArtisanDashboard() {
   const openUploadModal = () => {
     if (!hasProfessionalAccess) {
       setError(
-        "Your professional subscription is inactive. Renew your subscription to upload portfolio work.",
+        "Your professional subscription is inactive. Renew your subscription to upload portfolio work."
       );
 
       setActiveTab("settings");
@@ -252,9 +234,7 @@ export default function ArtisanDashboard() {
     }
 
     if (portfolio.length >= MAX_PORTFOLIO_ITEMS) {
-      setError(
-        `You can upload a maximum of ${MAX_PORTFOLIO_ITEMS} portfolio items.`,
-      );
+      setError(`You can upload a maximum of ${MAX_PORTFOLIO_ITEMS} portfolio items.`);
       return;
     }
 
@@ -277,9 +257,7 @@ export default function ArtisanDashboard() {
     setError("");
 
     if (!acceptedFileTypes.includes(file.type)) {
-      setError(
-        "Unsupported file type. Upload JPG, PNG, WEBP, MP4, WEBM, MOV, PDF, DOC or DOCX.",
-      );
+      setError("Unsupported file type. Upload JPG, PNG, WEBP, MP4, WEBM, MOV, PDF, DOC or DOCX.");
 
       event.target.value = "";
       return;
@@ -290,11 +268,7 @@ export default function ArtisanDashboard() {
 
     if (file.size > maximumFileSize) {
       const readableLimit =
-        mediaType === "image"
-          ? "5 MB"
-          : mediaType === "video"
-            ? "50 MB"
-            : "10 MB";
+        mediaType === "image" ? "5 MB" : mediaType === "video" ? "50 MB" : "10 MB";
 
       setError(`${mediaType} files must not exceed ${readableLimit}.`);
 
@@ -303,9 +277,7 @@ export default function ArtisanDashboard() {
     }
 
     if (portfolio.length >= MAX_PORTFOLIO_ITEMS) {
-      setError(
-        `You can upload a maximum of ${MAX_PORTFOLIO_ITEMS} portfolio items.`,
-      );
+      setError(`You can upload a maximum of ${MAX_PORTFOLIO_ITEMS} portfolio items.`);
 
       event.target.value = "";
       return;
@@ -323,11 +295,7 @@ export default function ArtisanDashboard() {
     const mediaType = getMediaType(file);
 
     const resourceType =
-      mediaType === "video"
-        ? "video"
-        : mediaType === "document"
-          ? "raw"
-          : "image";
+      mediaType === "video" ? "video" : mediaType === "document" ? "raw" : "image";
 
     const formData = new FormData();
 
@@ -340,7 +308,7 @@ export default function ArtisanDashboard() {
       {
         method: "POST",
         body: formData,
-      },
+      }
     );
 
     const data = await response.json();
@@ -380,9 +348,7 @@ export default function ArtisanDashboard() {
     }
 
     if (portfolio.length >= MAX_PORTFOLIO_ITEMS) {
-      setError(
-        `You can upload a maximum of ${MAX_PORTFOLIO_ITEMS} portfolio items.`,
-      );
+      setError(`You can upload a maximum of ${MAX_PORTFOLIO_ITEMS} portfolio items.`);
       return;
     }
 
@@ -440,9 +406,7 @@ export default function ArtisanDashboard() {
   const handleDeletePortfolioItem = (itemId) => {
     if (deletingItemId) return;
 
-    const item = portfolio.find(
-      (portfolioItem) => portfolioItem._id === itemId,
-    );
+    const item = portfolio.find((portfolioItem) => portfolioItem._id === itemId);
 
     if (!item) {
       setError("Portfolio item not found.");
@@ -507,8 +471,8 @@ export default function ArtisanDashboard() {
               ...booking,
               ...updatedBooking,
             }
-          : booking,
-      ),
+          : booking
+      )
     );
 
     setSelectedBooking((currentBooking) => {
@@ -553,8 +517,7 @@ export default function ArtisanDashboard() {
       localStorage.removeItem("user");
       localStorage.removeItem("pendingVerificationEmail");
 
-      document.cookie =
-        "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; samesite=lax";
+      document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; samesite=lax";
 
       window.location.href = "/";
     } catch (err) {
@@ -607,33 +570,52 @@ export default function ArtisanDashboard() {
           </div>
         )}
 
-        <DashboardNav
-          tabs={dashboardTabs}
-          activeTab={activeTab}
-          onChange={setActiveTab}
-        />
+        <DashboardNav tabs={dashboardTabs} activeTab={activeTab} onChange={setActiveTab} />
 
         <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
-          <DashboardSidebar
-            tabs={dashboardTabs}
-            activeTab={activeTab}
-            onChange={setActiveTab}
-          />
+          <DashboardSidebar tabs={dashboardTabs} activeTab={activeTab} onChange={setActiveTab} />
 
           <section className="min-w-0">
             {activeTab === "overview" && (
-              <OverviewTab
-                user={user}
-                bookings={bookings}
-                portfolio={portfolio}
-                subscription={subscription}
-                pendingCount={pendingCount}
-                completedCount={completedCount}
-                onChangeTab={setActiveTab}
-                onSelectBooking={setSelectedBooking}
-                onSelectPortfolio={setSelectedPortfolioItem}
-                onUpload={openUploadModal}
-              />
+              <div className="space-y-6">
+                <div className="flex flex-col gap-4 rounded-[24px] border border-[#7C3BFF]/25 bg-[linear-gradient(110deg,rgba(97,0,255,.15),rgba(255,255,255,.02))] p-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#6100FF]/20">
+                      <Building2 size={22} className="text-[#B49DFF]" />
+                    </div>
+
+                    <div>
+                      <h3 className="font-semibold">Have a space to rent out?</h3>
+
+                      <p className="mt-1 text-xs leading-5 text-white/45">
+                        Create listings and manage your space reservations.
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("spaces")}
+                    className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#6100FF] px-5 text-sm font-semibold text-white transition hover:bg-[#7119FF]"
+                  >
+                    Manage spaces
+                    <ArrowRight size={16} />
+                  </button>
+                </div>
+
+                <OverviewTab
+                  user={user}
+                  bookings={bookings}
+                  portfolio={portfolio}
+                  subscription={subscription}
+                  pendingCount={pendingCount}
+                  completedCount={completedCount}
+                  onChangeTab={setActiveTab}
+                  onSelectBooking={setSelectedBooking}
+                  onSelectPortfolio={setSelectedPortfolioItem}
+                  onUpload={openUploadModal}
+                />
+              </div>
             )}
 
             {activeTab === "bookings" && (
@@ -651,11 +633,10 @@ export default function ArtisanDashboard() {
               />
             )}
 
+            {activeTab === "spaces" && <SpacesTab />}
+
             {activeTab === "profile" && (
-              <ProfileTab
-                user={user}
-                onDeleteAccount={() => setShowDeleteModal(true)}
-              />
+              <ProfileTab user={user} onDeleteAccount={() => setShowDeleteModal(true)} />
             )}
 
             {activeTab === "settings" && <DashboardSettingsTab />}

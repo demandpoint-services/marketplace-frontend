@@ -1356,3 +1356,25 @@ export async function cancelMySpaceBooking(bookingId, reason = "") {
   );
   return parseApiResponse(response);
 }
+
+// ============================================================
+// SPACE OWNER RESERVATIONS
+// ============================================================
+
+export async function getOwnerSpaceBookings() {
+  const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+
+  const response = await fetch(`${API_URL}/space-bookings/owner/me`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
+  });
+
+  return parseApiResponse(response);
+}

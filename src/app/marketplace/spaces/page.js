@@ -10,6 +10,7 @@ import {
   Search,
   SlidersHorizontal,
   Users,
+  Plus,
 } from "lucide-react";
 import { getMarketplaceSpaces } from "@/lib/api";
 
@@ -88,12 +89,25 @@ export default function SpacesMarketplacePage() {
               availability before you reserve.
             </p>
           </div>
-          <button
-            onClick={() => router.push("/space-bookings")}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[.04] px-5 text-sm font-medium text-white/70 hover:bg-white/[.08] hover:text-white"
-          >
-            <Building2 size={17} /> My space bookings
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => router.push("/spaces/dashboard")}
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-[#7C3BFF]/30 bg-[#6100FF] px-5 text-sm font-semibold text-white transition hover:bg-[#7119FF]"
+            >
+              <Plus size={18} />
+              List your space
+            </button>
+
+            <button
+              type="button"
+              onClick={() => router.push("/space-bookings")}
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[.04] px-5 text-sm font-medium text-white/70 transition hover:bg-white/[.08] hover:text-white"
+            >
+              <Building2 size={17} />
+              My space bookings
+            </button>
+          </div>
         </header>
 
         <section className="mb-7 rounded-3xl border border-white/10 bg-white/[.035] p-4 backdrop-blur-xl">

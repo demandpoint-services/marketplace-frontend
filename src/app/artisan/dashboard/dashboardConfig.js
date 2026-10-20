@@ -1,5 +1,6 @@
 import {
   BriefcaseBusiness,
+  Building2,
   CalendarDays,
   LayoutDashboard,
   Settings,
@@ -38,6 +39,11 @@ export const dashboardTabs = [
     id: "portfolio",
     label: "Portfolio",
     icon: BriefcaseBusiness,
+  },
+  {
+    id: "spaces",
+    label: "Spaces",
+    icon: Building2,
   },
   {
     id: "profile",
@@ -101,7 +107,5 @@ export function getMaximumFileSize(mediaType) {
 export function formatFileSize(bytes) {
   if (!bytes) return "0 MB";
   const megabytes = bytes / (1024 * 1024);
-  return megabytes < 1
-    ? `${Math.ceil(bytes / 1024)} KB`
-    : `${megabytes.toFixed(1)} MB`;
+  return megabytes < 1 ? `${Math.ceil(bytes / 1024)} KB` : `${megabytes.toFixed(1)} MB`;
 }
