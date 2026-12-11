@@ -1,0 +1,456 @@
+[
+  {
+    "number": "1",
+    "title": "Introduction",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Demand Point Skills and Services Ltd operates DemandPoint, an online marketplace connecting customers with independent businesses, vendors, artisans, professional service providers and workspace owners."
+      },
+      {
+        "type": "p",
+        "text": "This Privacy Policy explains how we collect, use, disclose, retain and protect personal information when individuals access our website, mobile application and related services."
+      },
+      {
+        "type": "p",
+        "text": "Demand Point Skills and Services Ltd is responsible for personal data processed for its own marketplace operations."
+      },
+      {
+        "type": "p",
+        "text": "We are committed to handling personal information responsibly and in accordance with the Nigeria Data Protection Act 2023 and other applicable data protection requirements."
+      }
+    ]
+  },
+  {
+    "number": "2",
+    "title": "Scope",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "This policy applies to visitors, registered customers, vendors, artisans, professional service providers, workspace owners and other individuals who interact with DemandPoint."
+      }
+    ]
+  },
+  {
+    "number": "3",
+    "title": "Information We Collect",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Depending on how you use the platform, we may collect the following categories of information:"
+      },
+      {
+        "type": "heading",
+        "text": "3.1 Account and Profile Information"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Full name.",
+          "Email address.",
+          "Telephone number.",
+          "Account credentials and authentication information.",
+          "Profile photographs.",
+          "Account preferences.",
+          "Business and professional profile information."
+        ]
+      },
+      {
+        "type": "heading",
+        "text": "3.2 Identity and Business Verification"
+      },
+      {
+        "type": "p",
+        "text": "Where verification is required, we may collect relevant identity information, business registration details, professional qualifications and supporting documents."
+      },
+      {
+        "type": "p",
+        "text": "Verification may be conducted through authorised third-party verification providers where available."
+      },
+      {
+        "type": "p",
+        "text": "We collect only information reasonably necessary for the relevant verification process."
+      },
+      {
+        "type": "heading",
+        "text": "3.3 Transaction Information"
+      },
+      {
+        "type": "p",
+        "text": "We may collect information relating to product purchases, professional service bookings, workspace reservations, transaction amounts, payment references, order history, cancellations, refunds and disputes."
+      },
+      {
+        "type": "heading",
+        "text": "3.4 Payment Information"
+      },
+      {
+        "type": "p",
+        "text": "Payments may be processed through authorised third-party payment providers."
+      },
+      {
+        "type": "p",
+        "text": "DemandPoint may receive transaction references, payment status and other information necessary to confirm and administer transactions."
+      },
+      {
+        "type": "p",
+        "text": "Where applicable, providers may submit settlement account details to receive eligible payments."
+      },
+      {
+        "type": "p",
+        "text": "DemandPoint does not intend to collect or store full payment card numbers, card security codes or banking passwords through its marketplace systems."
+      },
+      {
+        "type": "heading",
+        "text": "3.5 Location and Delivery Information"
+      },
+      {
+        "type": "p",
+        "text": "We may collect delivery addresses, service addresses, business locations, workspace locations and manually selected service areas."
+      },
+      {
+        "type": "p",
+        "text": "Where device-based location functionality is introduced, we will request appropriate permissions and provide information about its intended use."
+      },
+      {
+        "type": "p",
+        "text": "Private residential and transaction-specific addresses will not be intentionally displayed as public profile information."
+      },
+      {
+        "type": "heading",
+        "text": "3.6 Communications and User Content"
+      },
+      {
+        "type": "p",
+        "text": "We may process messages exchanged through the platform, customer support correspondence, reviews, ratings, listing descriptions, uploaded images and information submitted in connection with complaints or disputes."
+      },
+      {
+        "type": "heading",
+        "text": "3.7 Technical and Usage Information"
+      },
+      {
+        "type": "p",
+        "text": "Depending on the services used, we may collect IP addresses, device information, browser information, application versions, access timestamps, diagnostic information and interactions with platform features."
+      }
+    ]
+  },
+  {
+    "number": "4",
+    "title": "Google Sign-In and Third-Party Authentication",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Where Google Sign-In is available, users may choose to authenticate using their Google account."
+      },
+      {
+        "type": "p",
+        "text": "Subject to the permissions granted by the user, DemandPoint may receive basic Google account information, including name, email address, profile photograph and a unique account identifier."
+      },
+      {
+        "type": "p",
+        "text": "We use this information to create and authenticate accounts and maintain account security. When an account is created with Google, we store the name, email address, Google account identifier and profile photo URL, where provided, with the DemandPoint account. Profile information may be visible where users choose to publish it on DemandPoint."
+      },
+      {
+        "type": "p",
+        "text": "DemandPoint does not request access to Gmail messages, Google Drive files, contacts or other unrelated Google account content for basic Google Sign-In."
+      },
+      {
+        "type": "p",
+        "text": "Google user data will be handled in accordance with this Privacy Policy and applicable Google API Services User Data Policy requirements, including Limited Use requirements where applicable."
+      },
+      {
+        "type": "p",
+        "text": "Users may manage or revoke DemandPoint's access through their Google Account settings. Revoking access does not automatically delete an existing DemandPoint account."
+      }
+    ]
+  },
+  {
+    "number": "5",
+    "title": "How We Use Personal Information",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "We may process personal information to:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Create, authenticate and manage user accounts.",
+          "Facilitate product purchases, service bookings and workspace reservations.",
+          "Process payments and administer eligible refunds and settlements.",
+          "Facilitate delivery and service fulfilment.",
+          "Verify identities, businesses and professional qualifications.",
+          "Enable communication between relevant marketplace participants.",
+          "Provide customer support and resolve complaints.",
+          "Prevent fraud, abuse and unauthorised access.",
+          "Maintain and improve platform functionality and security.",
+          "Send relevant account and transaction notifications.",
+          "Comply with applicable legal and regulatory obligations.",
+          "Provide marketing communications where permitted by law."
+        ]
+      }
+    ]
+  },
+  {
+    "number": "6",
+    "title": "Lawful Bases for Processing",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Depending on the purpose and circumstances, personal information may be processed on the basis of:"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Performance of a contract or steps requested before entering into a contract.",
+          "Compliance with legal obligations.",
+          "Consent, where required.",
+          "Legitimate interests, where these are not overridden by the rights and interests of the individual.",
+          "Other lawful grounds permitted under applicable data protection legislation."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Where processing relies on consent, users may withdraw that consent without affecting the lawfulness of processing carried out before withdrawal."
+      }
+    ]
+  },
+  {
+    "number": "7",
+    "title": "Sharing Personal Information",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "We may disclose relevant personal information to:"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Vendors, artisans and workspace owners involved in a customer's transaction.",
+          "Customers who require relevant provider information.",
+          "Authorised payment processors.",
+          "Approved logistics and delivery providers.",
+          "Identity and business verification providers, where used.",
+          "Hosting, storage, security and technical service providers.",
+          "Professional advisers and relevant regulatory or law enforcement authorities where legally appropriate."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Information shared with marketplace participants should be limited to what is reasonably necessary to facilitate the relevant transaction."
+      },
+      {
+        "type": "p",
+        "text": "Certain profile details, business listings, reviews and ratings may be publicly visible."
+      },
+      {
+        "type": "p",
+        "text": "We do not sell personal information or Google user data."
+      },
+      {
+        "type": "p",
+        "text": "Third-party providers may process information under their own applicable privacy policies and legal obligations."
+      }
+    ]
+  },
+  {
+    "number": "8",
+    "title": "Cookies and Similar Technologies",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "DemandPoint may use cookies, local storage and similar technologies to maintain authentication sessions, remember preferences, support security and enable website functionality."
+      },
+      {
+        "type": "p",
+        "text": "Where optional analytics or advertising technologies are introduced, appropriate notices and consent mechanisms will be provided where required by law."
+      },
+      {
+        "type": "p",
+        "text": "Users may manage cookies through their browser settings. Disabling essential cookies or storage may affect certain platform features."
+      }
+    ]
+  },
+  {
+    "number": "9",
+    "title": "International Data Transfers",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Some technology and infrastructure providers may process or store personal information outside Nigeria."
+      },
+      {
+        "type": "p",
+        "text": "Where international transfers occur, DemandPoint will take appropriate steps to ensure that such transfers comply with applicable data protection requirements and that suitable safeguards are in place."
+      }
+    ]
+  },
+  {
+    "number": "10",
+    "title": "Data Retention",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Personal information will be retained for as long as reasonably necessary to provide marketplace services, maintain transaction records, resolve disputes, prevent fraud and comply with legal obligations."
+      },
+      {
+        "type": "p",
+        "text": "Retention periods may vary depending on the nature of the information, the purpose of processing and applicable legal requirements."
+      },
+      {
+        "type": "p",
+        "text": "Information that is no longer required will be securely deleted or anonymised where appropriate."
+      }
+    ]
+  },
+  {
+    "number": "11",
+    "title": "Information Security",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "DemandPoint uses reasonable technical and organisational measures designed to protect personal information against unauthorised access, disclosure, alteration, loss and misuse."
+      },
+      {
+        "type": "p",
+        "text": "These measures may include access controls, secure authentication, encrypted communications and restricted administrative access."
+      },
+      {
+        "type": "p",
+        "text": "No online system can guarantee absolute security."
+      },
+      {
+        "type": "p",
+        "text": "Users should protect their credentials and promptly report suspected unauthorised account activity."
+      },
+      {
+        "type": "p",
+        "text": "Where a personal data breach occurs, DemandPoint will assess the incident and provide notifications as required by applicable law."
+      }
+    ]
+  },
+  {
+    "number": "12",
+    "title": "Your Data Protection Rights",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Subject to applicable law, individuals may have the right to:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Obtain information about the processing of their personal data.",
+          "Access their personal information.",
+          "Request correction of inaccurate or incomplete information.",
+          "Request deletion of personal information.",
+          "Object to certain processing activities.",
+          "Request restriction of processing.",
+          "Request data portability where applicable.",
+          "Withdraw consent where processing is based on consent.",
+          "Challenge applicable decisions based solely on automated processing.",
+          "Submit a complaint to the Nigeria Data Protection Commission."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Requests may be submitted to privacy@demandpoint.app."
+      },
+      {
+        "type": "p",
+        "text": "Reasonable identity verification may be required before processing a request."
+      }
+    ]
+  },
+  {
+    "number": "13",
+    "title": "Account Deletion",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "To delete your account, sign in, open [Account settings] and select Delete Account. You can also submit an account deletion request to privacy@demandpoint.app."
+      },
+      {
+        "type": "p",
+        "text": "Certain information may be retained where necessary to comply with legal obligations, maintain financial records, resolve outstanding disputes or prevent fraud."
+      },
+      {
+        "type": "p",
+        "text": "Account deletion does not automatically cancel outstanding orders, bookings or other contractual obligations."
+      }
+    ]
+  },
+  {
+    "number": "14",
+    "title": "Marketing Communications",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Users may opt out of promotional communications through available unsubscribe mechanisms or by contacting DemandPoint."
+      },
+      {
+        "type": "p",
+        "text": "Essential security, account and transaction-related communications may continue where necessary."
+      }
+    ]
+  },
+  {
+    "number": "15",
+    "title": "Children's Privacy",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "To register for a DemandPoint account, you must be at least 18 years old and legally capable of entering into binding agreements. When you create an account, you represent that you meet these requirements under the Terms of Service."
+      },
+      {
+        "type": "p",
+        "text": "We do not knowingly collect personal information from children for marketplace account registration."
+      },
+      {
+        "type": "p",
+        "text": "Where inappropriate collection is identified, reasonable steps will be taken to address it in accordance with applicable law."
+      }
+    ]
+  },
+  {
+    "number": "16",
+    "title": "Third-Party Websites and Services",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "DemandPoint may contain links to third-party websites and services."
+      },
+      {
+        "type": "p",
+        "text": "Those services may be governed by their own privacy policies. Users are encouraged to review the relevant policies before providing personal information."
+      }
+    ]
+  },
+  {
+    "number": "17",
+    "title": "Changes to This Privacy Policy",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "This policy may be updated to reflect changes in platform operations, technology or applicable law."
+      },
+      {
+        "type": "p",
+        "text": "Material changes will be communicated where appropriate."
+      },
+      {
+        "type": "p",
+        "text": "The current version will be available on the DemandPoint website."
+      }
+    ]
+  },
+  {
+    "number": "18",
+    "title": "Contact Information",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "For privacy enquiries, data protection requests and concerns, contact Demand Point Skills and Services Ltd at privacy@demandpoint.app."
+      }
+    ]
+  }
+]

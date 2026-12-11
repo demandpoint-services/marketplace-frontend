@@ -1,0 +1,213 @@
+[
+  {
+    "number": "1",
+    "title": "Purpose and Scope",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "This Shipping and Delivery Policy outlines the procedures, responsibilities and conditions applicable to physical products purchased through Demand Point."
+      },
+      {
+        "type": "p",
+        "text": "Demand Point operates an online marketplace connecting customers with independent businesses and vendors."
+      },
+      {
+        "type": "p",
+        "text": "Artisan services and workspace bookings are subject to their respective service delivery and booking arrangements."
+      }
+    ]
+  },
+  {
+    "number": "2",
+    "title": "Fulfilment Model",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Demand Point does not currently operate its own fulfilment centre or warehouse."
+      },
+      {
+        "type": "p",
+        "text": "Products are stored, prepared, packaged and dispatched by independent vendors."
+      },
+      {
+        "type": "p",
+        "text": "Delivery may be arranged through approved third-party logistics providers or vendor-managed delivery arrangements, where available."
+      }
+    ]
+  },
+  {
+    "number": "3",
+    "title": "Delivery Options",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Available delivery options may depend on:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Vendor location.",
+          "Customer delivery address.",
+          "Product size, weight and handling requirements.",
+          "Logistics provider coverage and availability.",
+          "Selected delivery method."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Applicable delivery charges and estimated delivery timelines will be disclosed before payment or otherwise agreed with the customer before dispatch."
+      },
+      {
+        "type": "p",
+        "text": "Same-day, next-day and other expedited delivery options may be offered in supported locations where available."
+      },
+      {
+        "type": "p",
+        "text": "International delivery is not generally supported unless expressly stated for a particular transaction."
+      }
+    ]
+  },
+  {
+    "number": "4",
+    "title": "Vendor Responsibilities",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Vendors are responsible for:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Ensuring products match their descriptions and advertised condition.",
+          "Preparing and packaging products securely.",
+          "Dispatching products within the communicated processing period.",
+          "Providing accurate shipment and tracking information where available.",
+          "Complying with applicable packaging, product safety and transportation requirements.",
+          "Cooperating with investigations concerning missing, delayed or damaged shipments."
+        ]
+      }
+    ]
+  },
+  {
+    "number": "5",
+    "title": "Customer Responsibilities",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Customers are responsible for:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Providing a complete and accurate delivery address.",
+          "Providing valid contact information.",
+          "Being available to receive deliveries or making appropriate alternative arrangements.",
+          "Inspecting delivered packages where reasonably possible.",
+          "Promptly reporting missing, incorrect or damaged items."
+        ]
+      }
+    ]
+  },
+  {
+    "number": "6",
+    "title": "Delivery Charges and Timelines",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Delivery charges depend on the selected delivery method, destination, product characteristics and applicable logistics arrangements."
+      },
+      {
+        "type": "p",
+        "text": "Estimated delivery timelines are provided in good faith but may be affected by traffic, weather, public holidays, operational disruptions or other circumstances."
+      },
+      {
+        "type": "p",
+        "text": "Where a significant delay occurs, Demand Point will take reasonable steps to assist the customer in obtaining an update or appropriate resolution."
+      }
+    ]
+  },
+  {
+    "number": "7",
+    "title": "Shipment Tracking",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Tracking information will be provided where supported by the relevant vendor or logistics provider."
+      },
+      {
+        "type": "p",
+        "text": "Customers may receive shipment updates through their Demand Point account, notifications or other available communication channels."
+      }
+    ]
+  },
+  {
+    "number": "8",
+    "title": "Failed Deliveries",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Where delivery cannot be completed due to an incorrect address, customer unavailability or refusal without a valid reason, the shipment may be returned to the vendor."
+      },
+      {
+        "type": "p",
+        "text": "Reasonable additional delivery or return charges may apply where disclosed and permitted by applicable law."
+      },
+      {
+        "type": "p",
+        "text": "Customers will be informed of the available options for redelivery, collection, cancellation or refund, as appropriate."
+      }
+    ]
+  },
+  {
+    "number": "9",
+    "title": "Lost, Damaged or Incorrect Shipments",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Customers should promptly report lost, damaged or incorrect deliveries through Demand Point's customer support channels."
+      },
+      {
+        "type": "p",
+        "text": "Demand Point may request relevant photographs, delivery records, tracking information or other supporting evidence."
+      },
+      {
+        "type": "p",
+        "text": "Demand Point will coordinate with the vendor and relevant logistics provider to investigate the issue and facilitate an appropriate resolution, which may include replacement, redelivery or refund."
+      }
+    ]
+  },
+  {
+    "number": "10",
+    "title": "Returns and Reverse Logistics",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Approved product returns will be handled in accordance with Demand Point's Returns Policy."
+      },
+      {
+        "type": "p",
+        "text": "Return arrangements may involve courier collection, designated drop-off locations or direct return to the vendor."
+      }
+    ]
+  },
+  {
+    "number": "11",
+    "title": "Consumer Rights",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Nothing in this policy limits any statutory rights or remedies available to customers under the Federal Competition and Consumer Protection Act 2018 or other applicable Nigerian laws."
+      }
+    ]
+  },
+  {
+    "number": "12",
+    "title": "Contact",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Delivery enquiries and complaints may be submitted by emailing support@demandpoint.app."
+      }
+    ]
+  }
+]

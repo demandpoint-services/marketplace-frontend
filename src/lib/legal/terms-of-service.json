@@ -1,0 +1,589 @@
+[
+  {
+    "number": "1",
+    "title": "Introduction and Acceptance",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "These Terms of Service govern access to and use of DemandPoint, including its website, mobile application and related marketplace services."
+      },
+      {
+        "type": "p",
+        "text": "DemandPoint is operated by Demand Point Skills and Services Ltd."
+      },
+      {
+        "type": "p",
+        "text": "By accessing the platform, creating an account or completing a transaction, users agree to the applicable Terms of Service and related marketplace policies."
+      },
+      {
+        "type": "p",
+        "text": "Users who do not agree to these terms should discontinue use of the relevant services."
+      }
+    ]
+  },
+  {
+    "number": "2",
+    "title": "Marketplace Services",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "DemandPoint provides an online marketplace through which customers may discover and transact with independent businesses, vendors, artisans, professional service providers and workspace owners."
+      },
+      {
+        "type": "p",
+        "text": "The platform facilitates:"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Product listings and purchases.",
+          "Artisan and professional service bookings.",
+          "Workspace and other supported space reservations.",
+          "Communication between marketplace participants.",
+          "Transaction administration.",
+          "Payment facilitation.",
+          "Delivery coordination where available.",
+          "Customer support and dispute resolution."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Unless expressly stated otherwise, the products, services and spaces offered by independent providers are supplied by those providers rather than DemandPoint itself."
+      },
+      {
+        "type": "p",
+        "text": "DemandPoint remains responsible for its own obligations and conduct as a marketplace operator under applicable law."
+      }
+    ]
+  },
+  {
+    "number": "3",
+    "title": "Eligibility",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "By creating an account, you represent that you are at least 18 years old and legally capable of entering into binding agreements. If you are registering on behalf of a business, you represent that you have the necessary authority to act on its behalf."
+      },
+      {
+        "type": "p",
+        "text": "Users must comply with applicable laws and provide accurate information."
+      }
+    ]
+  },
+  {
+    "number": "4",
+    "title": "Account Registration and Security",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Certain features require a registered account."
+      },
+      {
+        "type": "p",
+        "text": "Users agree to:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Provide accurate and current registration information.",
+          "Maintain the confidentiality of their login credentials.",
+          "Update relevant account information when necessary.",
+          "Avoid impersonation and fraudulent account creation.",
+          "Notify DemandPoint of suspected unauthorised account access."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "DemandPoint may require identity, business, professional or ownership verification before granting access to particular marketplace features."
+      },
+      {
+        "type": "p",
+        "text": "Google Sign-In and other supported authentication methods may be offered subject to their availability and applicable terms."
+      }
+    ]
+  },
+  {
+    "number": "5",
+    "title": "Customer Responsibilities",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Customers are responsible for reviewing relevant listings, prices, availability, booking conditions and transaction details before confirming an order or booking."
+      },
+      {
+        "type": "p",
+        "text": "Customers must provide accurate delivery and service information, use authorised payment channels and communicate respectfully with marketplace providers."
+      },
+      {
+        "type": "p",
+        "text": "Customers must not misuse payment disputes, cancellation procedures, returns or promotional offers."
+      }
+    ]
+  },
+  {
+    "number": "6",
+    "title": "Vendor and Service Provider Responsibilities",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Vendors, artisans, professional service providers and workspace owners are responsible for:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Maintaining accurate listings, prices, descriptions and availability.",
+          "Providing products, services and spaces that comply with applicable laws and safety requirements.",
+          "Obtaining required licences, qualifications and authorisations.",
+          "Honouring confirmed transactions.",
+          "Communicating material changes or delays promptly.",
+          "Cooperating with verification, complaints and dispute resolution.",
+          "Meeting applicable tax, business and regulatory obligations."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Workspace owners must possess the legal right or appropriate authorisation to offer the listed spaces."
+      }
+    ]
+  },
+  {
+    "number": "7",
+    "title": "Listings and Availability",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Providers are responsible for the accuracy of their listings."
+      },
+      {
+        "type": "p",
+        "text": "DemandPoint may review, restrict or remove listings that violate applicable laws, marketplace policies or safety requirements."
+      },
+      {
+        "type": "p",
+        "text": "Product availability, professional availability and workspace availability may change."
+      },
+      {
+        "type": "p",
+        "text": "A listing does not constitute a guaranteed reservation or confirmed order until the applicable confirmation requirements have been satisfied."
+      }
+    ]
+  },
+  {
+    "number": "8",
+    "title": "Product Purchases",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Customers may purchase products from independent marketplace vendors."
+      },
+      {
+        "type": "p",
+        "text": "Applicable prices, quantities, delivery charges and transaction conditions will be presented before payment or otherwise disclosed as permitted by law."
+      },
+      {
+        "type": "p",
+        "text": "Vendors are responsible for preparing, packaging and dispatching products in accordance with the agreed transaction conditions."
+      },
+      {
+        "type": "p",
+        "text": "Orders involving multiple vendors may be fulfilled through separate shipments."
+      },
+      {
+        "type": "p",
+        "text": "Product returns and related remedies are governed by the Returns Policy and Refunds, Cancellations and Dispute Resolution Policy."
+      }
+    ]
+  },
+  {
+    "number": "9",
+    "title": "Artisan and Professional Service Bookings",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Customers may request or book services offered by independent artisans and professional service providers."
+      },
+      {
+        "type": "p",
+        "text": "Relevant service descriptions, agreed prices, schedules and other conditions form part of the transaction."
+      },
+      {
+        "type": "p",
+        "text": "Providers are responsible for performing agreed services with appropriate care, competence and compliance with applicable requirements."
+      },
+      {
+        "type": "p",
+        "text": "Changes to the scope of work, materials, prices or schedules should be communicated and agreed before additional obligations are incurred."
+      },
+      {
+        "type": "p",
+        "text": "Completion confirmations do not remove statutory consumer rights."
+      }
+    ]
+  },
+  {
+    "number": "10",
+    "title": "Space and Workspace Reservations",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Customers may reserve eligible spaces subject to availability, disclosed booking conditions and applicable payment requirements."
+      },
+      {
+        "type": "p",
+        "text": "Customers must comply with reasonable usage, occupancy, safety and property rules communicated before booking."
+      },
+      {
+        "type": "p",
+        "text": "Workspace owners must provide accurate information regarding facilities, access arrangements and restrictions."
+      },
+      {
+        "type": "p",
+        "text": "Cancellation and refund requests are governed by the applicable booking terms, marketplace policies and law."
+      }
+    ]
+  },
+  {
+    "number": "11",
+    "title": "Prices, Fees and Subscriptions",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Applicable product prices, service charges, reservation fees, delivery charges and marketplace fees will be disclosed where relevant before transaction confirmation."
+      },
+      {
+        "type": "p",
+        "text": "DemandPoint may offer subscription plans or paid marketplace features to eligible providers."
+      },
+      {
+        "type": "p",
+        "text": "Subscription prices, billing periods, renewal conditions and cancellation requirements will be communicated before purchase."
+      },
+      {
+        "type": "p",
+        "text": "Fees and charges must comply with applicable legal requirements."
+      },
+      {
+        "type": "p",
+        "text": "Changes to fees will not retrospectively alter confirmed transactions unless lawfully agreed."
+      }
+    ]
+  },
+  {
+    "number": "12",
+    "title": "Payments",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Transactions must be completed through authorised payment methods where required by the platform."
+      },
+      {
+        "type": "p",
+        "text": "Payments may be processed by independent payment service providers."
+      },
+      {
+        "type": "p",
+        "text": "A transaction is not considered successfully paid solely because a user returns from a payment page or receives an unverified payment notification."
+      },
+      {
+        "type": "p",
+        "text": "Payment confirmation is subject to the relevant payment provider's verification and transaction records."
+      },
+      {
+        "type": "p",
+        "text": "Users must not submit fraudulent payment claims or attempt to circumvent applicable payment procedures."
+      }
+    ]
+  },
+  {
+    "number": "13",
+    "title": "Provider Settlements and Escrow",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Eligible provider settlements will be administered in accordance with applicable marketplace arrangements, payment-provider requirements and legal obligations."
+      },
+      {
+        "type": "p",
+        "text": "Verification requirements may apply before settlements are processed."
+      },
+      {
+        "type": "p",
+        "text": "Where an approved escrow option is expressly offered, the transaction will be governed by the relevant escrow provider's arrangements and agreed release conditions."
+      },
+      {
+        "type": "p",
+        "text": "DemandPoint does not represent that every transaction is escrow-protected."
+      }
+    ]
+  },
+  {
+    "number": "14",
+    "title": "Shipping and Delivery",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Products may be dispatched directly by independent vendors through approved logistics providers or other supported delivery arrangements."
+      },
+      {
+        "type": "p",
+        "text": "Delivery charges and estimated timelines depend on relevant transaction circumstances."
+      },
+      {
+        "type": "p",
+        "text": "Customers must provide accurate delivery information and promptly report delivery-related concerns."
+      },
+      {
+        "type": "p",
+        "text": "The Shipping and Delivery Policy provides further details."
+      }
+    ]
+  },
+  {
+    "number": "15",
+    "title": "Returns, Cancellations and Refunds",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Returns, cancellations and refunds are governed by the applicable marketplace policies, disclosed transaction conditions and statutory consumer rights."
+      },
+      {
+        "type": "p",
+        "text": "Most eligible physical products may be subject to the commercial seven-calendar-day return window described in the Returns Policy."
+      },
+      {
+        "type": "p",
+        "text": "This commercial return window does not exclude statutory rights that may apply beyond that period."
+      },
+      {
+        "type": "p",
+        "text": "Professional services and space reservations are subject to their applicable cancellation and refund arrangements."
+      }
+    ]
+  },
+  {
+    "number": "16",
+    "title": "Reviews, Ratings and User Content",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Users may submit genuine reviews, ratings, listings, images and other permitted content."
+      },
+      {
+        "type": "p",
+        "text": "Users must not publish fraudulent, misleading, defamatory, unlawful or otherwise prohibited content."
+      },
+      {
+        "type": "p",
+        "text": "Users retain applicable ownership rights in their original content."
+      },
+      {
+        "type": "p",
+        "text": "By submitting content, users grant DemandPoint a non-exclusive licence to host, reproduce, display and distribute that content to the extent reasonably necessary to operate, promote and provide the relevant marketplace services."
+      },
+      {
+        "type": "p",
+        "text": "DemandPoint may remove content that violates applicable laws or marketplace policies."
+      }
+    ]
+  },
+  {
+    "number": "17",
+    "title": "Acceptable Use",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Users must comply with the Acceptable Use Policy."
+      },
+      {
+        "type": "p",
+        "text": "Prohibited conduct includes fraud, impersonation, unlawful listings, counterfeit products, harassment, unauthorised access, misleading reviews, intellectual property infringement and circumvention of marketplace security or payment procedures."
+      }
+    ]
+  },
+  {
+    "number": "18",
+    "title": "Intellectual Property",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "DemandPoint's branding, website design, application design, software and other proprietary materials are protected by applicable intellectual property laws."
+      },
+      {
+        "type": "p",
+        "text": "Users may not reproduce, distribute, modify or commercially exploit protected materials without appropriate authorisation, except where permitted by law."
+      },
+      {
+        "type": "p",
+        "text": "Third-party trademarks and provider content remain subject to their respective ownership rights."
+      }
+    ]
+  },
+  {
+    "number": "19",
+    "title": "Privacy and Data Protection",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Personal information is processed in accordance with DemandPoint's Privacy Policy and applicable data protection legislation."
+      },
+      {
+        "type": "p",
+        "text": "Users are encouraged to review the Privacy Policy to understand how their information is collected, used and protected."
+      },
+      {
+        "type": "p",
+        "text": "Marketplace providers receiving customer information must use it responsibly and only for lawful, relevant purposes."
+      }
+    ]
+  },
+  {
+    "number": "20",
+    "title": "Account Restrictions and Termination",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "DemandPoint may restrict, suspend or terminate accounts where reasonably necessary to address fraud, security concerns, unlawful activity, serious policy violations or other legitimate operational and legal requirements."
+      },
+      {
+        "type": "p",
+        "text": "Where appropriate, affected users will be informed of the reasons and available review procedures."
+      },
+      {
+        "type": "p",
+        "text": "Account restrictions or termination do not automatically extinguish existing transaction obligations, statutory rights or lawful settlement entitlements."
+      },
+      {
+        "type": "p",
+        "text": "Users may request account closure through available account-management or support channels."
+      }
+    ]
+  },
+  {
+    "number": "21",
+    "title": "Platform Availability",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "DemandPoint aims to provide reliable marketplace services."
+      },
+      {
+        "type": "p",
+        "text": "Temporary interruptions may occur due to maintenance, technical failures, third-party service disruptions or circumstances beyond reasonable control."
+      },
+      {
+        "type": "p",
+        "text": "DemandPoint may update or discontinue features where reasonably necessary, subject to applicable contractual and legal obligations."
+      }
+    ]
+  },
+  {
+    "number": "22",
+    "title": "Responsibility and Liability",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Independent marketplace providers remain responsible for the products, services and spaces they supply."
+      },
+      {
+        "type": "p",
+        "text": "DemandPoint is responsible for its own marketplace operations and obligations under applicable law."
+      },
+      {
+        "type": "p",
+        "text": "To the extent permitted by law, DemandPoint will not be responsible for losses arising solely from matters outside its reasonable control or from independent provider conduct for which DemandPoint is not legally responsible."
+      },
+      {
+        "type": "p",
+        "text": "Nothing in these terms excludes or limits liability where such exclusion or limitation is prohibited by law."
+      },
+      {
+        "type": "p",
+        "text": "Nothing in these terms restricts statutory consumer rights or remedies."
+      }
+    ]
+  },
+  {
+    "number": "23",
+    "title": "Dispute Resolution",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Users are encouraged to first attempt to resolve transaction-related concerns through the available communication channels."
+      },
+      {
+        "type": "p",
+        "text": "Unresolved matters may be submitted to DemandPoint through its customer support or dispute resolution channels."
+      },
+      {
+        "type": "p",
+        "text": "DemandPoint may review relevant transaction information and facilitate an appropriate resolution in accordance with its Refunds, Cancellations and Dispute Resolution Policy."
+      },
+      {
+        "type": "p",
+        "text": "Users retain the right to seek assistance from relevant regulatory authorities, consumer protection bodies and competent courts."
+      }
+    ]
+  },
+  {
+    "number": "24",
+    "title": "Governing Law",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "These Terms of Service are governed by the applicable laws of the Federal Republic of Nigeria."
+      },
+      {
+        "type": "p",
+        "text": "Nothing in these terms prevents users from exercising rights or seeking remedies available under the Federal Competition and Consumer Protection Act 2018, the Nigeria Data Protection Act 2023 or other applicable legislation."
+      }
+    ]
+  },
+  {
+    "number": "25",
+    "title": "Changes to These Terms",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "DemandPoint may update these terms to reflect changes in its operations, marketplace features or applicable legal requirements."
+      },
+      {
+        "type": "p",
+        "text": "Material changes will be communicated where appropriate."
+      },
+      {
+        "type": "p",
+        "text": "The current version will remain publicly accessible on the DemandPoint website."
+      }
+    ]
+  },
+  {
+    "number": "26",
+    "title": "Related Policies",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "These Terms of Service should be read together with the following policies:"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Privacy Policy.",
+          "Acceptable Use Policy.",
+          "Returns Policy.",
+          "Shipping and Delivery Policy.",
+          "Refunds, Cancellations and Dispute Resolution Policy."
+        ]
+      }
+    ]
+  },
+  {
+    "number": "27",
+    "title": "Contact Information",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Questions concerning these terms may be submitted to Demand Point Skills and Services Ltd by emailing support@demandpoint.app."
+      }
+    ]
+  }
+]

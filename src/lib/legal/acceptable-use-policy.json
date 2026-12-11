@@ -1,0 +1,189 @@
+[
+  {
+    "number": "1",
+    "title": "Purpose and Scope",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "This Acceptable Use Policy establishes the rules governing the use of Demand Point, an online marketplace operated by Demand Point Skills and Services Ltd, hereinafter referred to as \"Demand Point\"."
+      },
+      {
+        "type": "p",
+        "text": "This policy applies to all users of the platform, including customers, businesses, vendors, artisans, professional service providers and workspace owners."
+      },
+      {
+        "type": "p",
+        "text": "All users are expected to conduct themselves lawfully, honestly and responsibly when using the platform."
+      }
+    ]
+  },
+  {
+    "number": "2",
+    "title": "Prohibited Activities and Content",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Users must not:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "List, sell, advertise or provide illegal, counterfeit, stolen, hazardous or prohibited products and services.",
+          "Offer prescription medicines without appropriate authorisation, illegal narcotics, weapons, ammunition, explosives, protected wildlife, human organs or other products prohibited under applicable Nigerian law.",
+          "Engage in fraud, scams, identity theft, impersonation, misrepresentation or deceptive business practices.",
+          "Publish fake reviews, misleading advertisements or inaccurate information about products, services or spaces.",
+          "Publish offensive, discriminatory, threatening, harassing, sexually exploitative or unlawful content.",
+          "Engage in money laundering, terrorist financing or other unlawful financial activities.",
+          "Circumvent platform fees, verification requirements, payment procedures or security measures.",
+          "Use the platform for spam, unauthorised solicitation or malicious activity.",
+          "Infringe intellectual property rights or violate applicable laws and regulations.",
+          "Attempt to gain unauthorised access to accounts, systems or confidential information."
+        ]
+      }
+    ]
+  },
+  {
+    "number": "3",
+    "title": "Vendor and Provider Responsibilities",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Businesses, vendors, artisans, professional service providers and workspace owners must:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Provide accurate descriptions, images, prices and availability information.",
+          "Maintain valid and accurate account and verification information.",
+          "Obtain any licences, permits, qualifications or authorisations required for their activities.",
+          "Ensure products, services and spaces comply with applicable safety and regulatory standards.",
+          "Honour confirmed orders and bookings.",
+          "Communicate professionally and promptly with customers.",
+          "Avoid misleading claims regarding their qualifications, experience, products or facilities.",
+          "Cooperate with reasonable verification, complaint and dispute resolution processes."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Workspace owners must have the legal right or appropriate authorisation to offer the listed spaces."
+      }
+    ]
+  },
+  {
+    "number": "4",
+    "title": "Customer Responsibilities",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Customers must:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Provide accurate personal, contact and delivery information.",
+          "Use the platform for legitimate purposes.",
+          "Make payments through authorised payment channels.",
+          "Treat vendors and service providers respectfully.",
+          "Avoid fraudulent payment claims, abusive returns or misuse of dispute resolution procedures.",
+          "Comply with reasonable safety and usage requirements associated with booked services and spaces."
+        ]
+      }
+    ]
+  },
+  {
+    "number": "5",
+    "title": "Account Verification",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Demand Point may require users to complete identity, business, professional or ownership verification before accessing certain platform features."
+      },
+      {
+        "type": "p",
+        "text": "Verification may involve approved third-party verification providers and relevant supporting documents."
+      },
+      {
+        "type": "p",
+        "text": "Users must not submit false, altered or misleading verification information."
+      }
+    ]
+  },
+  {
+    "number": "6",
+    "title": "Reporting Violations",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Users are encouraged to report suspicious accounts, prohibited listings, fraudulent transactions and other violations through the reporting or customer support channels available on the platform."
+      },
+      {
+        "type": "p",
+        "text": "Demand Point may investigate reported activities and request additional information where necessary."
+      }
+    ]
+  },
+  {
+    "number": "7",
+    "title": "Enforcement",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Depending on the nature and severity of a violation, Demand Point may:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Issue warnings.",
+          "Remove or restrict listings.",
+          "Limit access to platform features.",
+          "Suspend or terminate accounts.",
+          "Cancel affected transactions where appropriate.",
+          "Request restrictions on settlements where permitted by law and applicable payment-provider arrangements.",
+          "Report suspected unlawful activities to relevant authorities."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Users may request a review of account restrictions through Demand Point's customer support channels."
+      }
+    ]
+  },
+  {
+    "number": "8",
+    "title": "Compliance with Applicable Law",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Users remain responsible for complying with applicable Nigerian laws, regulatory requirements and professional obligations."
+      },
+      {
+        "type": "p",
+        "text": "Nothing in this policy excludes or limits rights, protections or obligations established under applicable law."
+      }
+    ]
+  },
+  {
+    "number": "9",
+    "title": "Changes to this Policy",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Demand Point may update this policy to reflect changes in its operations, applicable laws or platform requirements."
+      },
+      {
+        "type": "p",
+        "text": "Material changes will be communicated where appropriate."
+      }
+    ]
+  },
+  {
+    "number": "10",
+    "title": "Contact",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Questions or reports concerning this policy may be submitted by emailing support@demandpoint.app."
+      }
+    ]
+  }
+]

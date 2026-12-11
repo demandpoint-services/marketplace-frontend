@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { policyLinks } from "@/lib/legal";
 import { Moon, Sun, Monitor } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -21,21 +22,15 @@ export default function Footer() {
     ],
     Resources: ["Blog", "Guides", "Help Center", "Success Stories", "Pricing"],
     Company: ["About Us", "Careers", "Partners", "Contact"],
-    Legal: [
-      "Privacy Policy",
-      "Terms of Service",
-      "Refund Policy",
-      "Vendor Agreement",
-    ],
   };
 
   return (
-    <footer className="hidden md:block relative border-t border-white/5 bg-black text-white overflow-hidden">
+    <footer className="relative pb-24 md:pb-0 border-t border-white/5 bg-black text-white overflow-hidden">
       {" "}
       <div className="absolute inset-0 bg-black" />
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
         {/* Top */}
-        <div className="border-x border-white/5 border-b border-white/5 px-5 sm:px-8 md:px-12 py-8 sm:py-10">
+        <div className="hidden border-x border-white/5 border-b border-white/5 px-5 sm:px-8 md:block md:px-12 py-8 sm:py-10">
           <div className="flex flex-col gap-6 sm:gap-8 md:flex-row md:items-center md:justify-between">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-3">
@@ -75,7 +70,7 @@ export default function Footer() {
         <div className="border-x border-white/5 border-b border-white/5 px-5 sm:px-8 md:px-12 py-10 sm:py-14">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-y-10 gap-x-8 sm:gap-12">
             {Object.entries(footerLinks).map(([title, links]) => (
-              <div key={title}>
+              <div key={title} className="hidden md:block">
                 <h3 className="text-[11px] sm:text-xs uppercase tracking-[0.18em] text-white/35 mb-5 sm:mb-6">
                   {title}
                 </h3>
@@ -94,11 +89,24 @@ export default function Footer() {
                 </ul>
               </div>
             ))}
+            <nav aria-label="Legal policies" className="col-span-2 md:col-span-1">
+              <h3 className="mb-5 text-xs uppercase tracking-[0.18em] text-white/60">Legal</h3>
+              <ul className="grid gap-x-5 gap-y-3 sm:grid-cols-2 md:grid-cols-1">
+                {policyLinks.map(({ slug, title }) => (
+                  <li key={slug}>
+                    <Link href={"/" + slug} className="text-sm text-white/75 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-4">
+                      {title}
+                    </Link>
+                  </li>
+                ))}
+                <li className="hidden md:block"><a href="/comingsoon" className="text-sm text-white/75 hover:text-white">Vendor Agreement</a></li>
+              </ul>
+            </nav>
           </div>
         </div>
 
         {/* Bottom */}
-        <div className="border-x border-white/5 px-5 sm:px-8 md:px-12 py-6 sm:py-8 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+        <div className="border-x border-white/5 hidden px-5 sm:px-8 md:px-12 py-6 sm:py-8 md:flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           {/* Copyright */}
           <p className="text-xs sm:text-sm text-center md:text-left text-white/40">
             © 2026 Demand Point. All rights reserved.

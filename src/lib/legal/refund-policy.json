@@ -1,0 +1,336 @@
+[
+  {
+    "number": "1",
+    "title": "Purpose and Scope",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "This policy establishes the procedures governing refunds, cancellations and disputes arising from transactions conducted through Demand Point."
+      },
+      {
+        "type": "p",
+        "text": "It applies to product purchases, artisan and professional service bookings, and workspace reservations."
+      },
+      {
+        "type": "p",
+        "text": "Demand Point aims to facilitate fair, transparent and timely resolution of transaction-related issues."
+      }
+    ]
+  },
+  {
+    "number": "2",
+    "title": "Customer Cancellations",
+    "blocks": [
+      {
+        "type": "heading",
+        "text": "2.1 Product Orders"
+      },
+      {
+        "type": "p",
+        "text": "Customers may request cancellation before an order is dispatched."
+      },
+      {
+        "type": "p",
+        "text": "Where an order has already been dispatched or delivered, the request may be handled under the Returns Policy."
+      },
+      {
+        "type": "p",
+        "text": "Reasonable charges may apply where costs have already been incurred, provided such charges are disclosed and permitted by applicable law."
+      },
+      {
+        "type": "heading",
+        "text": "2.2 Artisan and Professional Services"
+      },
+      {
+        "type": "p",
+        "text": "Customers may request cancellation before an agreed service commences."
+      },
+      {
+        "type": "p",
+        "text": "Where work has commenced, any applicable refund or cancellation charge may take into consideration:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Work already completed.",
+          "Reasonable costs already incurred.",
+          "Materials purchased with the customer's authorisation.",
+          "The agreed service terms.",
+          "Applicable consumer protection requirements."
+        ]
+      },
+      {
+        "type": "heading",
+        "text": "2.3 Workspace Bookings"
+      },
+      {
+        "type": "p",
+        "text": "Customers may request cancellation of workspace reservations."
+      },
+      {
+        "type": "p",
+        "text": "Applicable cancellation charges will depend on the disclosed booking terms, notice provided and reasonable costs incurred."
+      },
+      {
+        "type": "p",
+        "text": "Cancellation conditions must be communicated before booking confirmation and must comply with applicable law."
+      }
+    ]
+  },
+  {
+    "number": "3",
+    "title": "Vendor and Provider Cancellations",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Vendors, artisans and workspace owners are expected to honour confirmed orders and bookings."
+      },
+      {
+        "type": "p",
+        "text": "Where a provider is unable to fulfil a confirmed transaction, they must promptly notify the customer and Demand Point."
+      },
+      {
+        "type": "p",
+        "text": "Customers will be entitled to an appropriate refund or alternative resolution where the provider fails to fulfil the agreed transaction."
+      },
+      {
+        "type": "p",
+        "text": "Repeated or unjustified cancellations may result in account restrictions or other enforcement action."
+      }
+    ]
+  },
+  {
+    "number": "4",
+    "title": "Platform-Initiated Cancellations",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Demand Point may cancel transactions where reasonably necessary due to:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Suspected fraud.",
+          "Security concerns.",
+          "Prohibited products or services.",
+          "Unavailable products or facilities.",
+          "Verification issues.",
+          "Material policy violations.",
+          "Circumstances preventing lawful or safe fulfilment."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Affected parties will be notified and eligible payments will be refunded in accordance with applicable payment arrangements and law."
+      }
+    ]
+  },
+  {
+    "number": "5",
+    "title": "Refund Eligibility",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Customers may qualify for a refund where:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "A purchased product is not delivered.",
+          "A product is defective, unsafe, incorrect or materially misdescribed.",
+          "An approved return has been completed.",
+          "A service provider fails to perform the agreed service.",
+          "A workspace is unavailable or materially differs from its listing.",
+          "A provider cancels a confirmed transaction.",
+          "A dispute is resolved in the customer's favour.",
+          "Another valid refund entitlement exists under applicable law."
+        ]
+      }
+    ]
+  },
+  {
+    "number": "6",
+    "title": "Refund Methods and Timelines",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Approved refunds will ordinarily be processed through the original payment method, subject to the relevant payment provider's procedures."
+      },
+      {
+        "type": "p",
+        "text": "Where this is not reasonably possible, an alternative lawful refund method may be arranged with the customer."
+      },
+      {
+        "type": "p",
+        "text": "Demand Point aims to initiate approved refunds promptly. Customers will be informed of the expected processing period."
+      },
+      {
+        "type": "p",
+        "text": "Depending on the payment provider, banking arrangements and circumstances of the transaction, refunds may take several business days to reflect in the customer's account."
+      }
+    ]
+  },
+  {
+    "number": "7",
+    "title": "Full and Partial Refunds",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Refund amounts will be determined according to the circumstances of the transaction, applicable booking or purchase terms and statutory consumer rights."
+      },
+      {
+        "type": "p",
+        "text": "Full refunds may apply where products or services are not supplied as agreed."
+      },
+      {
+        "type": "p",
+        "text": "Partial refunds may be appropriate where a portion of a service has been satisfactorily completed or where another fair resolution is agreed."
+      },
+      {
+        "type": "p",
+        "text": "Any applicable deductions or charges must be reasonable, disclosed and legally permitted."
+      }
+    ]
+  },
+  {
+    "number": "8",
+    "title": "Escrow-Protected Transactions",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Where an approved escrow payment option is available, funds will be managed under the applicable escrow provider's arrangements."
+      },
+      {
+        "type": "p",
+        "text": "Release of funds will be subject to the agreed transaction conditions, completion requirements and applicable dispute resolution procedures."
+      },
+      {
+        "type": "p",
+        "text": "Where a valid dispute is raised, fund release may be restricted or delayed where permitted by the approved escrow arrangement and applicable law."
+      },
+      {
+        "type": "p",
+        "text": "Demand Point does not guarantee escrow protection for transactions where an escrow payment option has not been expressly provided."
+      }
+    ]
+  },
+  {
+    "number": "9",
+    "title": "Dispute Resolution Process",
+    "blocks": [
+      {
+        "type": "heading",
+        "text": "Stage 1: Direct Resolution"
+      },
+      {
+        "type": "p",
+        "text": "Customers and providers are encouraged to first attempt to resolve transaction-related issues through available communication channels."
+      },
+      {
+        "type": "heading",
+        "text": "Stage 2: Formal Complaint"
+      },
+      {
+        "type": "p",
+        "text": "Where direct resolution is unsuccessful, either party may submit a formal complaint through Demand Point's customer support or dispute management channels."
+      },
+      {
+        "type": "p",
+        "text": "Complaints should be raised promptly and include relevant information such as:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Order or booking references.",
+          "Photographs or videos.",
+          "Transaction records.",
+          "Communication history.",
+          "Delivery or service completion evidence.",
+          "Other relevant supporting documents."
+        ]
+      },
+      {
+        "type": "heading",
+        "text": "Stage 3: Review and Mediation"
+      },
+      {
+        "type": "p",
+        "text": "Demand Point will review the available information and may request additional evidence from the parties involved."
+      },
+      {
+        "type": "p",
+        "text": "The objective is to facilitate a fair resolution consistent with the agreed transaction terms and applicable laws."
+      },
+      {
+        "type": "heading",
+        "text": "Stage 4: Resolution"
+      },
+      {
+        "type": "p",
+        "text": "Possible resolutions include:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Full refund.",
+          "Partial refund.",
+          "Product replacement.",
+          "Corrective service performance.",
+          "Completion of outstanding obligations.",
+          "Release of eligible funds under applicable payment arrangements.",
+          "Rejection of unsupported claims."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Affected parties will be informed of the outcome."
+      },
+      {
+        "type": "heading",
+        "text": "Stage 5: External Escalation"
+      },
+      {
+        "type": "p",
+        "text": "Where a matter remains unresolved, either party may seek assistance from relevant regulatory authorities, consumer protection bodies or other lawful dispute resolution channels."
+      },
+      {
+        "type": "p",
+        "text": "Customers may contact the Federal Competition and Consumer Protection Commission where appropriate."
+      }
+    ]
+  },
+  {
+    "number": "10",
+    "title": "Fraud and Serious Misconduct",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Where fraud or serious misconduct is suspected, Demand Point may restrict accounts, investigate relevant transactions and request appropriate payment restrictions through authorised payment providers."
+      },
+      {
+        "type": "p",
+        "text": "Suspected unlawful activities may be reported to relevant authorities."
+      }
+    ]
+  },
+  {
+    "number": "11",
+    "title": "Statutory Rights",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Nothing in this policy limits or excludes rights and remedies available under the Federal Competition and Consumer Protection Act 2018 or other applicable Nigerian laws."
+      }
+    ]
+  },
+  {
+    "number": "12",
+    "title": "Contact",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Refund requests, cancellation enquiries and disputes may be submitted by emailing support@demandpoint.app."
+      }
+    ]
+  }
+]

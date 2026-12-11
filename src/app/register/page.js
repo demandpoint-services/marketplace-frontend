@@ -1,5 +1,7 @@
 "use client";
 
+import AuthPolicyLinks from "@/components/AuthPolicyLinks";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { GoogleLogin } from "@react-oauth/google";
@@ -330,6 +332,7 @@ export default function RegisterPage() {
               </button>
             </p>
           </form>
+          <AuthPolicyLinks />
         </section>
       </div>
     </main>

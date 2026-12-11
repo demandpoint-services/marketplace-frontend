@@ -1,0 +1,212 @@
+[
+  {
+    "number": "1",
+    "title": "Purpose",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Demand Point is committed to promoting fair and reliable transactions between customers and independent marketplace vendors."
+      },
+      {
+        "type": "p",
+        "text": "This policy outlines the conditions and procedures for returning eligible products purchased through the platform."
+      }
+    ]
+  },
+  {
+    "number": "2",
+    "title": "Return Window",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Customers may request returns for most eligible physical products within seven calendar days of delivery or confirmed receipt."
+      },
+      {
+        "type": "p",
+        "text": "Return requests involving defective, unsafe, incorrect, damaged or materially misdescribed products will be assessed in accordance with applicable consumer protection laws."
+      },
+      {
+        "type": "p",
+        "text": "The commercial seven-day return window does not exclude statutory rights that may apply beyond this period."
+      }
+    ]
+  },
+  {
+    "number": "3",
+    "title": "Eligible Returns",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Products may qualify for return where:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "The incorrect product was delivered.",
+          "The product is defective or unsafe.",
+          "The product was damaged during delivery.",
+          "The product materially differs from its description.",
+          "Components or accessories included in the purchase are missing.",
+          "The customer changes their mind and the product category permits such returns.",
+          "Another valid reason exists under applicable law."
+        ]
+      }
+    ]
+  },
+  {
+    "number": "4",
+    "title": "Product Condition",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "For approved change-of-mind returns, products should generally be:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Unused or used only to the extent necessary for reasonable inspection.",
+          "In their original packaging, where reasonably possible.",
+          "Returned with applicable accessories, manuals, tags and accompanying items."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Original packaging requirements will not automatically invalidate legitimate claims involving defective, unsafe or misrepresented products."
+      }
+    ]
+  },
+  {
+    "number": "5",
+    "title": "Restricted Returns",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Change-of-mind returns may be restricted for:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Hygiene and personal care products that have been opened or used.",
+          "Perishable goods, groceries and food products.",
+          "Custom-made or personalised products.",
+          "Digital products and redeemed vouchers.",
+          "Products damaged through customer misuse or unauthorised modification.",
+          "Other categories for which reasonable restrictions were disclosed before purchase."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "These restrictions do not remove statutory rights concerning defective, unsafe, incorrect or misdescribed products."
+      }
+    ]
+  },
+  {
+    "number": "6",
+    "title": "Services and Workspace Bookings",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Artisan services and workspace bookings are generally not subject to physical product return procedures."
+      },
+      {
+        "type": "p",
+        "text": "However, customers may qualify for cancellation, corrective performance, partial refunds or full refunds where a service or booking is not provided as agreed."
+      },
+      {
+        "type": "p",
+        "text": "Such requests will be handled under the Refunds, Cancellations and Dispute Resolution Policy and applicable law."
+      }
+    ]
+  },
+  {
+    "number": "7",
+    "title": "How to Request a Return",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Customers should:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Access their Demand Point account and identify the relevant order.",
+          "Submit a return request through the available order-management or customer support channels.",
+          "Provide the order reference, reason for return and relevant supporting information.",
+          "Provide photographs, videos or other evidence where reasonably necessary.",
+          "Follow the return instructions provided after review.",
+          "Retain proof of return shipment or collection."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Demand Point aims to review return requests within one to three business days, although additional investigation may be required."
+      }
+    ]
+  },
+  {
+    "number": "8",
+    "title": "Return Shipping Costs",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "For approved returns involving defective, incorrect, materially misdescribed or damaged products, reasonable return shipping costs will ordinarily be borne by the responsible vendor or other responsible party."
+      },
+      {
+        "type": "p",
+        "text": "Demand Point will coordinate the appropriate arrangements."
+      },
+      {
+        "type": "p",
+        "text": "For approved change-of-mind returns, customers may be responsible for reasonable return shipping costs where these conditions have been disclosed."
+      }
+    ]
+  },
+  {
+    "number": "9",
+    "title": "Inspection and Resolution",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Returned products may be inspected to determine their condition and confirm the reason for return."
+      },
+      {
+        "type": "p",
+        "text": "Depending on the circumstances, an appropriate resolution may include:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Replacement.",
+          "Repair, where appropriate and legally permitted.",
+          "Partial refund.",
+          "Full refund.",
+          "Another remedy agreed with the customer."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Approved refunds will be processed in accordance with the Refunds, Cancellations and Dispute Resolution Policy."
+      }
+    ]
+  },
+  {
+    "number": "10",
+    "title": "Consumer Protection",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Nothing in this policy excludes or restricts the rights and remedies available to consumers under the Federal Competition and Consumer Protection Act 2018 or other applicable Nigerian laws."
+      }
+    ]
+  },
+  {
+    "number": "11",
+    "title": "Contact",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Return requests and related enquiries may be submitted by emailing support@demandpoint.app."
+      }
+    ]
+  }
+]
