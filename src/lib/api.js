@@ -241,16 +241,28 @@ export async function getOrderById(orderId) {
 // Google Login, Account Deletion, Email Verification, and Notifications
 // ============================================================
 
-export async function googleLogin(body) {
-  const res = await fetch(`${API_URL}/auth/google`, {
+async function requestGoogleAuth(path, body, token) {
+  const res = await fetch(`${API_URL}${path}`, {
     method: "POST",
+    redirect: "error",
     headers: {
       "Content-Type": "application/json",
+      ...(token && { Authorization: `Bearer ${token}` }),
     },
     body: JSON.stringify(body),
   });
 
   return res.json();
+}
+
+export function googleLogin(body) {
+  return requestGoogleAuth("/auth/google", body);
+}
+
+export function googleLink(body) {
+  const token = localStorage.getItem("token");
+  if (!token) return Promise.resolve({ success: false, code: "GOOGLE_SESSION_EXPIRED" });
+  return requestGoogleAuth("/auth/google/link", body, token);
 }
 
 export async function deleteMyAccount() {

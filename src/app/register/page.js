@@ -102,7 +102,7 @@ export default function RegisterPage() {
       >
         <GoogleLogin
           onSuccess={(credentialResponse) =>
-            handleGoogleLogin(credentialResponse, router)
+            handleGoogleLogin(credentialResponse, router, setError)
           }
           onError={() => setError("Google authentication failed")}
           text="signup_with"

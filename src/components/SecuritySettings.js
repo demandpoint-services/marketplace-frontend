@@ -1,5 +1,10 @@
 "use client";
 
+import { useState } from "react";
+import { GoogleLogin } from "@react-oauth/google";
+import { googleLink } from "@/lib/api";
+import { googleErrorMessage } from "@/lib/googleAuth";
+
 import {
   BadgeCheck,
   KeyRound,
@@ -11,9 +16,50 @@ import {
 
 export default function SecuritySettings({ user }) {
   const isGoogleAccount = user?.provider === "google";
+  const [password, setPassword] = useState("");
+  const [status, setStatus] = useState("");
+  const [linked, setLinked] = useState(false);
+  const [linking, setLinking] = useState(false);
+
+  async function linkGoogle({ credential }) {
+    if (!credential || !password || linking) return;
+    setLinking(true);
+    setStatus("");
+    try {
+      const result = await googleLink({ credential, password });
+      if (!result?.success) {
+        setStatus(googleErrorMessage(result?.code));
+        return;
+      }
+      setLinked(true);
+      setStatus("Google is linked to your DemandPoint account.");
+    } catch {
+      setStatus("Could not link Google. Please try again.");
+    } finally {
+      setPassword("");
+      setLinking(false);
+    }
+  }
 
   return (
     <div className="space-y-7">
+      {!isGoogleAccount && process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && (
+        <section className="space-y-4 rounded-3xl border border-white/10 bg-white/[0.035] p-5 sm:p-7">
+          <h3 className="font-semibold">Link Google</h3>
+          {!linked && <>
+            <p className="text-sm text-white/60">Enter your current password, then choose the Google account with the same email address.</p>
+            <label className="block max-w-sm text-sm">
+              Current password
+              <input type="password" autoComplete="current-password" value={password}
+                disabled={linking} onChange={(event) => setPassword(event.target.value)}
+                className="mt-2 block w-full rounded-xl border border-white/15 bg-black/30 px-4 py-3" />
+            </label>
+            {password && !linking && <GoogleLogin onSuccess={linkGoogle}
+              onError={() => setStatus(googleErrorMessage())} />}
+          </>}
+          {(linking || status) && <p role="status" className="text-sm text-white/70">{linking ? "Linking Google…" : status}</p>}
+        </section>
+      )}
       <section className="rounded-3xl border border-white/10 bg-white/[0.035] p-5 sm:p-7">
         <div className="mb-7">
           <h2 className="text-2xl font-semibold">Security</h2>

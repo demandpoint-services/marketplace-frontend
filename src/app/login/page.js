@@ -104,7 +104,7 @@ export default function LoginPage() {
       >
         <GoogleLogin
           onSuccess={(credentialResponse) =>
-            handleGoogleLogin(credentialResponse, router)
+            handleGoogleLogin(credentialResponse, router, setError)
           }
           onError={() => setError("Google authentication failed")}
           text="signin_with"
