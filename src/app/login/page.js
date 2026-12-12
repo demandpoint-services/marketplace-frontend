@@ -1,10 +1,9 @@
 "use client";
 
-import AuthPolicyLinks from "@/components/AuthPolicyLinks";
+import AuthFormPanel, { AuthGoogleButton } from "@/components/AuthFormPanel";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { GoogleLogin } from "@react-oauth/google";
 import { loginUser, getCurrentUser } from "@/lib/api";
 import { handleGoogleLogin } from "@/lib/googleAuth";
 import { redirectAuthenticatedUser } from "@/lib/authRedirect";
@@ -90,39 +89,12 @@ export default function LoginPage() {
 
   const [showPassword, setShowPassword] = useState(false);
 
-  const GoogleButton = () => {
-    const [buttonWidth, setButtonWidth] = useState(320);
-
-    return (
-      <div
-        ref={(el) => {
-          if (!el) return;
-          const width = Math.min(el.offsetWidth, 380);
-          setButtonWidth(width);
-        }}
-        className="mb-5 w-full overflow-hidden rounded-full"
-      >
-        <GoogleLogin
-          onSuccess={(credentialResponse) =>
-            handleGoogleLogin(credentialResponse, router, setError)
-          }
-          onError={() => setError("Google authentication failed")}
-          text="signin_with"
-          shape="pill"
-          size="large"
-          width={buttonWidth}
-          theme="outline"
-        />
-      </div>
-    );
-  };
-
   return (
-    <main className="h-screen overflow-hidden bg-black text-white">
+    <main className="bg-black text-white">
       {" "}
-      <div className="grid h-full lg:grid-cols-[0.95fr_1.05fr]">
+      <div className="grid min-h-dvh lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
         {/* LEFT PANEL */}
-        <section className="relative hidden h-full overflow-hidden border-r border-white/10 bg-[#050505] px-10 py-10 lg:flex lg:flex-col">
+        <section className="relative hidden min-w-0 overflow-hidden border-r border-white/10 bg-[#050505] px-10 py-10 lg:flex lg:flex-col">
           {" "}
           <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[size:64px_64px]" />
           <div className="absolute -left-40 top-24 h-96 w-96 rounded-full bg-[#6100FF]/20 blur-3xl" />
@@ -193,20 +165,19 @@ export default function LoginPage() {
         </section>
 
         {/* RIGHT PANEL */}
-        <section className="relative flex h-full items-center justify-center overflow-hidden px-5 py-8">
-          <div className="absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[#6100FF]/20 blur-3xl lg:hidden" />
-
-          <form
-            onSubmit={handleSubmit}
-            className="relative w-full max-w-md p-6 shadow-2xl shadow-[#000]/10 backdrop-blur-2xl md:p-8"
-          >
+        <AuthFormPanel>
+          <form onSubmit={handleSubmit}>
             {error && (
               <div className="mb-5 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
                 {error}
               </div>
             )}
 
-            <GoogleButton />
+            <AuthGoogleButton
+              text="signin_with"
+              onSuccess={(credentialResponse) => handleGoogleLogin(credentialResponse, router, setError)}
+              onError={() => setError("Google authentication failed")}
+            />
 
             <div className="mb-6 flex items-center gap-4">
               <div className="h-px flex-1 bg-white/10" />
@@ -282,8 +253,7 @@ export default function LoginPage() {
               </button>
             </p>
           </form>
-          <AuthPolicyLinks />
-        </section>
+        </AuthFormPanel>
       </div>
     </main>
   );
